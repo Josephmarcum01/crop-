@@ -717,7 +717,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 07.7</strong>
+      <strong>HYDRO STUDIO / 07.8</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -1031,22 +1031,16 @@
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
-              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
-                📷 Take Photo
-                <input type="file" id="diag-photo-cam-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'image')" />
-              </label>
-              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:#fff;font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
-                🖼️ Upload Photo
-                <input type="file" id="diag-photo-input" accept="image/jpeg,image/png,image/webp" hidden onchange="handleDiagMediaSelect(event, 'image')" />
-              </label>
-              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
-                🎥 Record Video
-                <input type="file" id="diag-video-cam-input" accept="video/mp4,video/webm,video/quicktime,video/*" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'video')" />
-              </label>
-              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:#fff;font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
-                📁 Upload Video
-                <input type="file" id="diag-video-input" accept="video/mp4,video/webm,video/quicktime,video/*" hidden onchange="handleDiagMediaSelect(event, 'video')" />
-              </label>
+              <button type="button" onclick="triggerDiagPicker('diag-photo-cam-input')" style="background:var(--wash);">📷 Take Photo</button>
+              <button type="button" onclick="triggerDiagPicker('diag-photo-input')">🖼️ Browse / Upload Photo</button>
+              <button type="button" onclick="triggerDiagPicker('diag-video-cam-input')" style="background:var(--wash);">🎥 Record Video</button>
+              <button type="button" onclick="triggerDiagPicker('diag-video-input')">📁 Browse / Upload Video</button>
+
+              <input type="file" id="diag-photo-cam-input" accept="image/*" capture="environment" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" onchange="handleDiagMediaSelect(event, 'image')" />
+              <input type="file" id="diag-photo-input" accept="*/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" onchange="handleDiagMediaSelect(event, 'image')" />
+              <input type="file" id="diag-video-cam-input" accept="video/*" capture="environment" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" onchange="handleDiagMediaSelect(event, 'video')" />
+              <input type="file" id="diag-video-input" accept="*/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" onchange="handleDiagMediaSelect(event, 'video')" />
+
               <button type="button" id="btn-run-ai-vision" class="primary" onclick="analyzeMediaWithAI()" disabled>
                 🤖 Analyze Media + Telemetry with AI
               </button>
@@ -1140,7 +1134,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v7.7 / local record</div>
+      <div class="sub">v7.8 / local record</div>
     </div>
 
     <div class="meta">
@@ -2498,10 +2492,18 @@
       } catch (e) {}
     }
 
+    function triggerDiagPicker(inputId) {
+      const inp = $(inputId);
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
     function compressImageForAI(file) {
       return new Promise((resolve, reject) => {
-        if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-          reject(Error('Please select a JPEG, PNG, or WebP image.'));
+        const isImgType = file && (file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|bmp)$/i.test(file.name || ''));
+        if (!isImgType) {
+          reject(Error('Selected file is not a supported image (JPEG, PNG, or WebP).'));
           return;
         }
         const reader = new FileReader();
@@ -2561,7 +2563,10 @@
           $('diag-photo-meta').textContent = `Photo: ${file.name} (${res.width}×${res.height}px optimized)`;
           $('diag-media-sub').textContent = 'Compressed to ≤1024px JPEG. Ready for AI Vision analysis.';
         } else {
-          // Video walkthrough (up to 100 MB supported via Gemini File API or inline <= 15 MB)
+          const isVidType = file && (file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi|3gp|m4v)$/i.test(file.name || ''));
+          if (!isVidType) {
+            throw Error('Selected file is not a supported video (MP4, MOV, WebM).');
+          }
           if (file.size > 500 * 1024 * 1024) {
             throw Error('Video exceeds 500 MB limit.');
           }
