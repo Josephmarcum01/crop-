@@ -717,7 +717,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 07.8</strong>
+      <strong>HYDRO STUDIO / 07.9</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -1024,9 +1024,11 @@
                 onchange="saveApiKeyLocal(this.value)"
                 style="flex:1;min-width:210px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px;" />
               <select id="gemini-model-select" style="min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;font-weight:600;">
-                <option value="gemini-4-neon" selected>Gemini 4 Neon (Fast Photo &amp; Video)</option>
-                <option value="gemini-4-carbon">Gemini 4 Carbon (Deep Reasoning)</option>
-                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Lightweight)</option>
+                <option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen (Free Tier · Fast Vision)</option>
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Free Tier · Multimodal)</option>
+                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier · High Quota)</option>
+                <option value="gemini-4-neon">Gemini 4 Neon (Paid Billing Required)</option>
+                <option value="gemini-4-carbon">Gemini 4 Carbon (Paid Billing Required)</option>
               </select>
             </div>
 
@@ -1134,7 +1136,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v7.8 / local record</div>
+      <div class="sub">v7.9 / local record</div>
     </div>
 
     <div class="meta">
@@ -2685,7 +2687,7 @@
       const temp = $('diag-temp').value;
       const selectedSyms = [...diagSyms].join(', ') || 'none selected';
       const ruleBasedTop = activeDiagResult ? activeDiagResult.name : 'None';
-      const model = $('gemini-model-select').value || 'gemini-4-neon';
+      const model = $('gemini-model-select').value || 'gemini-4-hydrogen';
 
       const mediaIntro = diagMediaKind === 'video'
         ? 'Analyze the attached canopy/plant video walkthrough (noting spatial progression from lower older fan leaves to upper new shoots, leaf posture/turgor, airflow movement, and any visible pests/mildew/bud rot) together with the grower\'s live telemetry:'
@@ -2730,26 +2732,54 @@
         }
 
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const resp = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: promptText },
-                mediaPart
-              ]
-            }],
-            generationConfig: { temperature: 0.25, maxOutputTokens: 1000 }
-          })
-        });
+        const callGemini = async (useLowThinking) => {
+          const genCfg = { temperature: 0.25, maxOutputTokens: 4096 };
+          if (useLowThinking) {
+            genCfg.thinkingConfig = { thinkingLevel: 'low' };
+          }
+          const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: promptText },
+                  mediaPart
+                ]
+              }],
+              generationConfig: genCfg
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw Error(data?.error?.message || `API HTTP ${resp.status}`);
+          }
+          return data;
+        };
 
-        const data = await resp.json();
-        if (!resp.ok) {
-          throw Error(data?.error?.message || `API HTTP ${resp.status}`);
+        let data = await callGemini(true);
+        let candidate = data?.candidates?.[0];
+        let rawText = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
+
+        // Automatic fallback retry without thinkingConfig if endpoint rejected or returned empty parts
+        if (!rawText) {
+          display('ai-vision-status', '⏳ Retrying vision request with expanded output budget...');
+          data = await callGemini(false);
+          candidate = data?.candidates?.[0];
+          rawText = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim();
         }
-        const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
-        if (!rawText) throw Error('Empty response returned from Gemini API.');
+
+        if (!rawText) {
+          const blockReason = data?.promptFeedback?.blockReason;
+          const finishReason = candidate?.finishReason;
+          const thoughtsUsed = data?.usageMetadata?.thoughtsTokenCount;
+          const details = [
+            blockReason ? `Block reason: ${blockReason}` : '',
+            finishReason ? `Finish reason: ${finishReason}` : '',
+            thoughtsUsed ? `Reasoning tokens used: ${thoughtsUsed}` : ''
+          ].filter(Boolean).join(' · ');
+          throw Error(`Empty response returned from Gemini API${details ? ' (' + details + ')' : ''}. Try switching to Gemini 3.8 Flash or Gemini 3.5 Flash-Lite in the dropdown.`);
+        }
 
         lastAiDiagnosisSummary = rawText.replace(/\*\*/g, '').slice(0, 320).replace(/\s+/g, ' ');
         const formattedHtml = esc(rawText)

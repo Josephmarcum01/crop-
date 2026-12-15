@@ -1,6 +1,7 @@
-HYDRO STUDIO ELITE v7.8 — ANDROID GALLERY / FILE PICKER BYPASS FIX
-=================================================================
-New in v7.8:
-- Replaced hidden <label> file inputs with explicit <button> triggers and `accept="*/*"` on "Browse / Upload Photo" and "Browse / Upload Video" so Android Chrome / PWA opens the Android File & Gallery Picker directly instead of forcing the Camera intent.
-- Added filename extension fallback validation (.jpg, .png, .webp, .mp4, .mov, .webm) for Android file managers that omit MIME headers.
-- Bumped Service Worker cache to hydro-studio-elite-7-8.
+HYDRO STUDIO ELITE v7.9 — GEMINI THINKING TOKEN BUDGET & FREE-TIER FIX
+======================================================================
+New in v7.9:
+- Fixed "Empty response returned from Gemini API" on Gemini 4 Hydrogen: raised maxOutputTokens from 1000 to 4096 and set thinkingLevel: "low" so internal reasoning tokens do not consume the entire output budget before the diagnosis text is emitted.
+- Added automatic retry and explicit finishReason / blockReason / thoughtsTokenCount diagnostics if an empty response ever occurs.
+- Set Gemini 4 Hydrogen (Free Tier) as the default model and added Gemini 3.8 Flash and Gemini 3.5 Flash-Lite free-tier fallbacks.
+- Bumped Service Worker cache to hydro-studio-elite-7-9.
