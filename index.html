@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 9.6 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 9.6.1 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1200,7 +1200,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 09.6</strong>
+      <strong>HYDRO STUDIO / 09.6.1</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1999,7 +1999,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v9.6 / continuous grow record</div>
+      <div class="sub">v9.6.1 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -6324,8 +6324,7 @@
         'Extract any hydroponic or environmental meter readings visible in this image.',
         'Return ONLY valid raw JSON (no markdown fences) with numeric values (or null if not visible) for:',
         '{"ph": null, "ec": null, "ppm": null, "tempF": null, "rh": null, "vpd": null, "ppfd": null, "waterTempF": null, "notes": "short summary of meters seen"}'
-      ].join('
-');
+      ].join('\n');
 
       try {
         const model = $('gemini-model-select')?.value || 'gemini-3.5-flash-lite';
