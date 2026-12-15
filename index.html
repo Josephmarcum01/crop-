@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Measurement Studio 7 — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Measurement Studio 8.0 — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -717,7 +717,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 07.9</strong>
+      <strong>HYDRO STUDIO / 08.0</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -1024,11 +1024,11 @@
                 onchange="saveApiKeyLocal(this.value)"
                 style="flex:1;min-width:210px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px;" />
               <select id="gemini-model-select" style="min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;font-weight:600;">
-                <option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen (Free Tier · Fast Vision)</option>
-                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Free Tier · Multimodal)</option>
+                <option value="gemini-3.8-flash" selected>Gemini 3.8 Flash (Free Tier · Reliable Default)</option>
                 <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier · High Quota)</option>
+                <option value="gemini-3.6-flash">Gemini 3.6 Flash (Free Tier · Backup)</option>
+                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Free Tier · Newer / High Traffic)</option>
                 <option value="gemini-4-neon">Gemini 4 Neon (Paid Billing Required)</option>
-                <option value="gemini-4-carbon">Gemini 4 Carbon (Paid Billing Required)</option>
               </select>
             </div>
 
@@ -1136,7 +1136,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v7.9 / local record</div>
+      <div class="sub">v8.0 / local record</div>
     </div>
 
     <div class="meta">
@@ -2687,7 +2687,7 @@
       const temp = $('diag-temp').value;
       const selectedSyms = [...diagSyms].join(', ') || 'none selected';
       const ruleBasedTop = activeDiagResult ? activeDiagResult.name : 'None';
-      const model = $('gemini-model-select').value || 'gemini-4-hydrogen';
+      const primaryModel = $('gemini-model-select').value || 'gemini-3.8-flash';
 
       const mediaIntro = diagMediaKind === 'video'
         ? 'Analyze the attached canopy/plant video walkthrough (noting spatial progression from lower older fan leaves to upper new shoots, leaf posture/turgor, airflow movement, and any visible pests/mildew/bud rot) together with the grower\'s live telemetry:'
@@ -2731,8 +2731,8 @@
           }
         }
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const callGemini = async (useLowThinking) => {
+        const callGeminiModel = async (targetModel, useLowThinking) => {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const genCfg = { temperature: 0.25, maxOutputTokens: 4096 };
           if (useLowThinking) {
             genCfg.thinkingConfig = { thinkingLevel: 'low' };
@@ -2752,21 +2752,42 @@
           });
           const data = await resp.json();
           if (!resp.ok) {
-            throw Error(data?.error?.message || `API HTTP ${resp.status}`);
+            const err = new Error(data?.error?.message || `API HTTP ${resp.status}`);
+            err.status = resp.status;
+            throw err;
           }
           return data;
         };
 
-        let data = await callGemini(true);
-        let candidate = data?.candidates?.[0];
-        let rawText = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
+        // Build automatic fallback chain of free-tier models if the chosen model hits a 503 high-demand spike
+        const fallbackPool = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-4-hydrogen'];
+        const modelsToTry = [primaryModel, ...fallbackPool.filter(m => m !== primaryModel)];
 
-        // Automatic fallback retry without thinkingConfig if endpoint rejected or returned empty parts
-        if (!rawText) {
-          display('ai-vision-status', '⏳ Retrying vision request with expanded output budget...');
-          data = await callGemini(false);
-          candidate = data?.candidates?.[0];
-          rawText = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim();
+        let data = null, candidate = null, rawText = '', usedModel = primaryModel, lastErr = null;
+        for (let idx = 0; idx < modelsToTry.length; idx++) {
+          const m = modelsToTry[idx];
+          usedModel = m;
+          if (idx > 0) {
+            display('ai-vision-status', `⏳ High demand on previous model — auto-switching to ${m}...`);
+            await new Promise(r => setTimeout(r, 900));
+          }
+          try {
+            data = await callGeminiModel(m, true);
+            candidate = data?.candidates?.[0];
+            rawText = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
+            if (!rawText) {
+              data = await callGeminiModel(m, false);
+              candidate = data?.candidates?.[0];
+              rawText = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim();
+            }
+            if (rawText) break;
+          } catch (err) {
+            lastErr = err;
+            const isTransient = err.status === 503 || err.status === 429 || /high demand|overloaded|temporarily unavailable|try again/i.test(err.message);
+            if (!isTransient || idx === modelsToTry.length - 1) {
+              throw err;
+            }
+          }
         }
 
         if (!rawText) {
@@ -2790,7 +2811,7 @@
         const resBox = $('ai-vision-result');
         resBox.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid #c5d6cd;padding-bottom:6px;">
-            <strong style="color:var(--ink);">🤖 AI ${modeTag} Diagnosis (${esc(plantCtx.label)})</strong>
+            <strong style="color:var(--ink);">🤖 AI ${modeTag} Diagnosis · ${esc(plantCtx.label)} <span class="mono sub">(${esc(usedModel)})</span></strong>
             <button type="button" onclick="sendAiDiagnosisToLog()" style="font-size:11px;padding:3px 8px;min-height:28px;">📋 Copy AI Note to Section 06</button>
           </div>
           <div style="line-height:1.45;">${formattedHtml}</div>

@@ -1,7 +1,8 @@
-HYDRO STUDIO ELITE v7.9 — GEMINI THINKING TOKEN BUDGET & FREE-TIER FIX
-======================================================================
-New in v7.9:
-- Fixed "Empty response returned from Gemini API" on Gemini 4 Hydrogen: raised maxOutputTokens from 1000 to 4096 and set thinkingLevel: "low" so internal reasoning tokens do not consume the entire output budget before the diagnosis text is emitted.
-- Added automatic retry and explicit finishReason / blockReason / thoughtsTokenCount diagnostics if an empty response ever occurs.
-- Set Gemini 4 Hydrogen (Free Tier) as the default model and added Gemini 3.8 Flash and Gemini 3.5 Flash-Lite free-tier fallbacks.
-- Bumped Service Worker cache to hydro-studio-elite-7-9.
+HYDRO STUDIO ELITE v8.0 — FULL SUITE RELEASE
+==========================================
+Release v8.0 includes:
+- 6-Workspace Architecture: Dashboard, Daily Log, Crop Diagnostics, 14-Week History, Observation Review, and Photo & Equipment Journal.
+- Plant-Specific & Room-Wide Crop Diagnostic Engine with pH-Lockout Gatekeeper, Mobile vs. Immobile Nutrient Triage, 12-Element Matrix, and Live Telemetry Sync.
+- Step 4 AI Vision Photo & Video Walkthrough Diagnosis with separate Camera Capture and Android File/Gallery Upload buttons, 50 MB photo auto-compression, 500 MB video Files API support, and automatic failover across free-tier multimodal models.
+- Photo & Equipment Journal with Last 5 Recent Entries quick reference, full-resolution tap-to-enlarge viewer, and video playback.
+- Service Worker cache: hydro-studio-elite-8-0 (100% backward-compatible with all v2–v7 local records and JSON backups).
