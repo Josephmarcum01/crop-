@@ -717,7 +717,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 07.2</strong>
+      <strong>HYDRO STUDIO / 07.4</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -996,6 +996,51 @@
           <div class="bar"><span>STEP 3 / Observed Visual Symptom Patterns</span></div>
           <div class="diag-pad chip-grid" id="diag-sym-grid"></div>
         </div>
+
+        <div class="diag-box" style="border:1.5px solid #24594a;">
+          <div class="bar">
+            <span>STEP 4 / AI Vision Photo &amp; Video Walkthrough Diagnosis (Optional · Requires Gemini API Key)</span>
+          </div>
+          <div class="diag-pad">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+              <input type="password" id="gemini-api-key" placeholder="Paste Gemini API Key (AIza...) — stored locally on device"
+                onchange="saveApiKeyLocal(this.value)"
+                style="flex:1;min-width:210px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px;" />
+              <select id="gemini-model-select" style="min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;font-weight:600;">
+                <option value="gemini-4-neon" selected>Gemini 4 Neon (Fast Photo &amp; Video)</option>
+                <option value="gemini-4-carbon">Gemini 4 Carbon (Deep Reasoning)</option>
+                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Lightweight)</option>
+              </select>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 12px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:6px;">
+                📷 Take / Upload Photo
+                <input type="file" id="diag-photo-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'image')" />
+              </label>
+              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 12px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:6px;">
+                🎥 Record / Upload Video
+                <input type="file" id="diag-video-input" accept="video/mp4,video/webm,video/quicktime,video/*" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'video')" />
+              </label>
+              <button type="button" id="btn-run-ai-vision" class="primary" onclick="analyzeMediaWithAI()" disabled>
+                🤖 Analyze Media + Telemetry with AI
+              </button>
+              <button type="button" id="btn-clear-diag-photo" hidden onclick="clearDiagMedia()" style="font-size:12px;">✕ Clear Media</button>
+            </div>
+
+            <div id="diag-photo-preview-wrap" hidden style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fafcfb;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;">
+              <img id="diag-photo-preview" alt="Plant symptom preview" hidden style="width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line);" />
+              <video id="diag-video-preview" controls playsinline muted hidden style="width:180px;max-height:110px;border-radius:6px;border:1px solid var(--line);background:#000;"></video>
+              <div style="flex:1;min-width:180px;font-size:12px;">
+                <strong id="diag-photo-meta" style="color:var(--ink);">Media ready</strong>
+                <div id="diag-media-sub" class="sub">Supports close-up leaf/root photos (compressed to &le;1024px) or short canopy/underside video walkthroughs (MP4/WebM/MOV). Sent directly to Gemini Vision alongside your selected plant's live telemetry.</div>
+              </div>
+            </div>
+
+            <div id="ai-vision-status" class="sub" role="status"></div>
+            <div id="ai-vision-result" hidden style="margin-top:10px;background:#f7faf8;border:1px solid #9ecbb2;border-radius:8px;padding:12px;font-size:12.5px;"></div>
+          </div>
+        </div>
       </div>
 
       <!-- RIGHT COLUMN: DIFFERENTIAL OUTPUT & pH CHART -->
@@ -1070,7 +1115,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v7.2 / local record</div>
+      <div class="sub">v7.4 / local record</div>
     </div>
 
     <div class="meta">
@@ -2317,6 +2362,316 @@
     $('install').onclick = async () => { if (!installPrompt) return; await installPrompt.prompt(); installPrompt = null; $('install').hidden = true; };
     window.addEventListener('appinstalled', () => { $('install').hidden = true; });
 
+    // =========================================================================
+    // AI VISION PHOTO & VIDEO DIAGNOSIS (Direct Client-Side Gemini Multimodal API)
+    // =========================================================================
+    const API_KEY_STORAGE = 'hydro-studio-gemini-key-v1';
+    let diagMediaKind = null; // 'image' | 'video'
+    let diagMediaBase64 = null;
+    let diagMediaMime = 'image/jpeg';
+    let diagVideoFile = null;
+    let diagVideoObjectUrl = null;
+    let lastAiDiagnosisSummary = '';
+
+    function loadSavedApiKey() {
+      try {
+        const k = localStorage.getItem(API_KEY_STORAGE);
+        if (k && $('gemini-api-key')) $('gemini-api-key').value = k;
+      } catch (e) {}
+    }
+
+    function saveApiKeyLocal(val) {
+      try {
+        const trimmed = String(val || '').trim();
+        if (trimmed) localStorage.setItem(API_KEY_STORAGE, trimmed);
+        else localStorage.removeItem(API_KEY_STORAGE);
+      } catch (e) {}
+    }
+
+    function compressImageForAI(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          reject(Error('Please select a JPEG, PNG, or WebP image.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(Error('Could not read image file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(Error('Invalid image data.'));
+          img.onload = () => {
+            const maxDim = 1024;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+            const base64 = dataUrl.split(',')[1];
+            resolve({ dataUrl, base64, mime: 'image/jpeg', width: w, height: h });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readVideoAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(Error('Could not read video file.'));
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.split(',')[1];
+          resolve({ base64, mime: file.type || 'video/mp4' });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleDiagMediaSelect(e, kind) {
+      const file = e.target.files[0];
+      if (!file) return;
+      clearDiagMedia(false);
+      try {
+        if (kind === 'image') {
+          display('ai-vision-status', 'Optimizing photo for mobile vision analysis...');
+          const res = await compressImageForAI(file);
+          diagMediaKind = 'image';
+          diagMediaBase64 = res.base64;
+          diagMediaMime = res.mime;
+          $('diag-photo-preview').src = res.dataUrl;
+          $('diag-photo-preview').hidden = false;
+          $('diag-video-preview').hidden = true;
+          $('diag-photo-meta').textContent = `Photo: ${file.name} (${res.width}×${res.height}px optimized)`;
+          $('diag-media-sub').textContent = 'Compressed to ≤1024px JPEG. Ready for AI Vision analysis.';
+        } else {
+          // Video walkthrough (up to 100 MB supported via Gemini File API or inline <= 15 MB)
+          if (file.size > 100 * 1024 * 1024) {
+            throw Error('Video exceeds 100 MB limit. Trim to a 10–30 second canopy walkthrough clip.');
+          }
+          diagMediaKind = 'video';
+          diagVideoFile = file;
+          diagMediaMime = file.type || 'video/mp4';
+          diagVideoObjectUrl = URL.createObjectURL(file);
+          const vidEl = $('diag-video-preview');
+          vidEl.src = diagVideoObjectUrl;
+          vidEl.hidden = false;
+          $('diag-photo-preview').hidden = true;
+          const mb = (file.size / (1024 * 1024)).toFixed(1);
+          $('diag-photo-meta').textContent = `Video: ${file.name} (${mb} MB · ${diagMediaMime})`;
+          $('diag-media-sub').textContent = file.size <= 15 * 1024 * 1024
+            ? 'Direct fast upload (≤15 MB). Tip: pan slowly across upper colas, lower fan leaves, and leaf undersides.'
+            : 'Large video (>15 MB): will upload via Gemini Files API automatically.';
+        }
+        $('diag-photo-preview-wrap').hidden = false;
+        $('btn-clear-diag-photo').hidden = false;
+        $('btn-run-ai-vision').disabled = false;
+        display('ai-vision-status', `${kind === 'video' ? 'Video walkthrough' : 'Photo'} loaded. Ready for AI Vision analysis.`);
+      } catch (err) {
+        display('ai-vision-status', '⚠️ ' + err.message);
+      }
+    }
+
+    function clearDiagMedia(resetInputs = true) {
+      diagMediaKind = null;
+      diagMediaBase64 = null;
+      diagVideoFile = null;
+      if (diagVideoObjectUrl) {
+        URL.revokeObjectURL(diagVideoObjectUrl);
+        diagVideoObjectUrl = null;
+      }
+      if (resetInputs) {
+        if ($('diag-photo-input')) $('diag-photo-input').value = '';
+        if ($('diag-video-input')) $('diag-video-input').value = '';
+      }
+      $('diag-photo-preview').hidden = true;
+      $('diag-video-preview').hidden = true;
+      $('diag-video-preview').removeAttribute('src');
+      $('diag-photo-preview-wrap').hidden = true;
+      $('btn-clear-diag-photo').hidden = true;
+      $('btn-run-ai-vision').disabled = true;
+      $('ai-vision-result').hidden = true;
+      display('ai-vision-status', '');
+    }
+
+    async function uploadVideoToGeminiFilesAPI(file, apiKey) {
+      const startResp = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: {
+          'X-Goog-Upload-Protocol': 'resumable',
+          'X-Goog-Upload-Command': 'start',
+          'X-Goog-Upload-Header-Content-Length': String(file.size),
+          'X-Goog-Upload-Header-Content-Type': file.type || 'video/mp4',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ file: { display_name: file.name } })
+      });
+      if (!startResp.ok) throw Error(`Video upload init failed (HTTP ${startResp.status})`);
+      const uploadUrl = startResp.headers.get('X-Goog-Upload-URL');
+      if (!uploadUrl) throw Error('Missing resumable upload URL from Gemini Files API.');
+
+      const uploadResp = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Length': String(file.size),
+          'X-Goog-Upload-Offset': '0',
+          'X-Goog-Upload-Command': 'upload, finalize'
+        },
+        body: file
+      });
+      const fileMeta = await uploadResp.json();
+      if (!uploadResp.ok) throw Error(fileMeta?.error?.message || `Video upload failed (HTTP ${uploadResp.status})`);
+
+      let fileInfo = fileMeta.file;
+      // Poll until video processing state becomes ACTIVE
+      for (let attempt = 0; attempt < 25; attempt++) {
+        if (fileInfo.state === 'ACTIVE') return fileInfo;
+        if (fileInfo.state === 'FAILED') throw Error('Gemini video processing failed.');
+        await new Promise(r => setTimeout(r, 2000));
+        const pollResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileInfo.name}?key=${encodeURIComponent(apiKey)}`);
+        if (pollResp.ok) fileInfo = await pollResp.json();
+      }
+      throw Error('Video processing timed out. Try a shorter 10–20 second clip.');
+    }
+
+    async function analyzeMediaWithAI() {
+      const apiKey = ($('gemini-api-key').value || '').trim();
+      if (!apiKey) {
+        display('ai-vision-status', '⚠️ Paste your free Google AI Studio Gemini API key above first.');
+        $('gemini-api-key').focus();
+        return;
+      }
+      if (!diagMediaKind) {
+        display('ai-vision-status', '⚠️ Take or upload a plant photo or video clip first.');
+        return;
+      }
+      if (!navigator.onLine) {
+        display('ai-vision-status', '⚠️ Device is offline. Reconnect to internet to run AI Vision analysis.');
+        return;
+      }
+
+      const btn = $('btn-run-ai-vision');
+      btn.disabled = true;
+
+      const plantCtx = getSelectedPlantContext();
+      const medium = $('diag-medium').value;
+      const stage = $('diag-stage').value;
+      const ph = $('diag-ph').value;
+      const ecDelta = $('diag-ec').value;
+      const vpd = $('diag-vpd').value;
+      const temp = $('diag-temp').value;
+      const selectedSyms = [...diagSyms].join(', ') || 'none selected';
+      const ruleBasedTop = activeDiagResult ? activeDiagResult.name : 'None';
+      const model = $('gemini-model-select').value || 'gemini-4-neon';
+
+      const mediaIntro = diagMediaKind === 'video'
+        ? 'Analyze the attached canopy/plant video walkthrough (noting spatial progression from lower older fan leaves to upper new shoots, leaf posture/turgor, airflow movement, and any visible pests/mildew/bud rot) together with the grower\'s live telemetry:'
+        : 'Analyze the attached plant photo together with the grower\'s live telemetry:';
+
+      const promptText = [
+        'You are an expert commercial cannabis & hydroponic plant pathologist and agronomist.',
+        mediaIntro,
+        `- Target Plant / Cultivar: ${plantCtx.label}`,
+        `- Growing Medium: ${medium}`,
+        `- Growth Stage: ${stage}`,
+        `- Active Root/Runoff pH: ${ph}`,
+        `- EC Delta (Runoff - Input): ${ecDelta} mS/cm`,
+        `- Canopy VPD: ${vpd} kPa`,
+        `- Canopy Temp: ${temp} °F`,
+        `- Canopy Zone Reported: ${diagLoc}`,
+        `- Grower Checked Symptoms: ${selectedSyms}`,
+        `- Rule-Based Gatekeeper Top Match: ${ruleBasedTop}`,
+        '',
+        'Provide a concise, practical, field-ready diagnosis structured into 4 short sections:',
+        '1. Visual & Telemetry Assessment (what you observe across the leaves/canopy and whether pH/EC lockout or VPD explains it)',
+        '2. Primary Diagnosis & Top Differential (ranked likelihood)',
+        '3. Immediate Corrective Action Protocol (exact pH, EC, environmental, or IPM steps)',
+        '4. Verification Check (what to inspect with a loupe, root check, or runoff test over the next 3-5 days)'
+      ].join('\n');
+
+      try {
+        let mediaPart = null;
+        if (diagMediaKind === 'image') {
+          display('ai-vision-status', '⏳ Analyzing photo + root-zone telemetry with Gemini Vision...');
+          mediaPart = { inline_data: { mime_type: diagMediaMime, data: diagMediaBase64 } };
+        } else {
+          if (diagVideoFile.size <= 15 * 1024 * 1024) {
+            display('ai-vision-status', '⏳ Encoding & analyzing video walkthrough with Gemini Vision...');
+            const vidData = await readVideoAsBase64(diagVideoFile);
+            mediaPart = { inline_data: { mime_type: vidData.mime, data: vidData.base64 } };
+          } else {
+            display('ai-vision-status', '⏳ Uploading video to Gemini Files API & processing frames...');
+            const uploaded = await uploadVideoToGeminiFilesAPI(diagVideoFile, apiKey);
+            mediaPart = { file_data: { mime_type: uploaded.mimeType || diagMediaMime, file_uri: uploaded.uri } };
+          }
+        }
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                mediaPart
+              ]
+            }],
+            generationConfig: { temperature: 0.25, maxOutputTokens: 1000 }
+          })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw Error(data?.error?.message || `API HTTP ${resp.status}`);
+        }
+        const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
+        if (!rawText) throw Error('Empty response returned from Gemini API.');
+
+        lastAiDiagnosisSummary = rawText.replace(/\*\*/g, '').slice(0, 320).replace(/\s+/g, ' ');
+        const formattedHtml = esc(rawText)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br>');
+
+        const modeTag = diagMediaKind === 'video' ? 'Video Walkthrough' : 'Photo';
+        const resBox = $('ai-vision-result');
+        resBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid #c5d6cd;padding-bottom:6px;">
+            <strong style="color:var(--ink);">🤖 AI ${modeTag} Diagnosis (${esc(plantCtx.label)})</strong>
+            <button type="button" onclick="sendAiDiagnosisToLog()" style="font-size:11px;padding:3px 8px;min-height:28px;">📋 Copy AI Note to Section 06</button>
+          </div>
+          <div style="line-height:1.45;">${formattedHtml}</div>
+        `;
+        resBox.hidden = false;
+        display('ai-vision-status', `✅ AI ${modeTag} analysis complete.`);
+      } catch (err) {
+        display('ai-vision-status', '❌ AI Vision failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function sendAiDiagnosisToLog() {
+      if (!lastAiDiagnosisSummary) return;
+      const plantCtx = getSelectedPlantContext();
+      const tag = diagMediaKind === 'video' ? 'AI Video' : 'AI Vision';
+      const prefix = plantCtx.val === 'all' ? `[${tag}]` : `[${tag} · ${plantCtx.shortName}]`;
+      const prevExtra = (rec.fields['note-extra'] || '').trim();
+      const entry = `${prefix} ${lastAiDiagnosisSummary}`;
+      rec.fields['note-extra'] = prevExtra ? `${prevExtra}\n${entry}` : entry;
+      render();
+      save();
+      workspace('log');
+      setStatus(`Copied ${tag} diagnosis for ${plantCtx.label} to Section 06 Additional Notes.`);
+    }
+
+    loadSavedApiKey();
     initDiagnostics();
     const loaded = load();
     render();
