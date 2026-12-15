@@ -717,7 +717,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 07.6</strong>
+      <strong>HYDRO STUDIO / 07.7</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -1031,13 +1031,21 @@
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
-              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 12px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:6px;">
-                📷 Take / Upload Photo
-                <input type="file" id="diag-photo-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'image')" />
+              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
+                📷 Take Photo
+                <input type="file" id="diag-photo-cam-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'image')" />
               </label>
-              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 12px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:6px;">
-                🎥 Record / Upload Video
-                <input type="file" id="diag-video-input" accept="video/mp4,video/webm,video/quicktime,video/*" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'video')" />
+              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:#fff;font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
+                🖼️ Upload Photo
+                <input type="file" id="diag-photo-input" accept="image/jpeg,image/png,image/webp" hidden onchange="handleDiagMediaSelect(event, 'image')" />
+              </label>
+              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:var(--wash);font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
+                🎥 Record Video
+                <input type="file" id="diag-video-cam-input" accept="video/mp4,video/webm,video/quicktime,video/*" capture="environment" hidden onchange="handleDiagMediaSelect(event, 'video')" />
+              </label>
+              <label class="btn" style="cursor:pointer;border:1px solid #9eb5a8;border-radius:8px;padding:7px 11px;background:#fff;font-weight:600;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;gap:5px;">
+                📁 Upload Video
+                <input type="file" id="diag-video-input" accept="video/mp4,video/webm,video/quicktime,video/*" hidden onchange="handleDiagMediaSelect(event, 'video')" />
               </label>
               <button type="button" id="btn-run-ai-vision" class="primary" onclick="analyzeMediaWithAI()" disabled>
                 🤖 Analyze Media + Telemetry with AI
@@ -1132,7 +1140,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v7.6 / local record</div>
+      <div class="sub">v7.7 / local record</div>
     </div>
 
     <div class="meta">
@@ -2589,7 +2597,9 @@
         diagVideoObjectUrl = null;
       }
       if (resetInputs) {
+        if ($('diag-photo-cam-input')) $('diag-photo-cam-input').value = '';
         if ($('diag-photo-input')) $('diag-photo-input').value = '';
+        if ($('diag-video-cam-input')) $('diag-video-cam-input').value = '';
         if ($('diag-video-input')) $('diag-video-input').value = '';
       }
       $('diag-photo-preview').hidden = true;
