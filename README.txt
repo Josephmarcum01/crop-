@@ -1,9 +1,8 @@
-HYDRO STUDIO ELITE v8.1 — STRAIN ENCYCLOPEDIA & CULTIVAR LIBRARY
-================================================================
-New in v8.1:
-- Added the 7th Workspace: 🧬 Strain Encyclopedia & Cultivar Agronomy Library.
-- Includes detailed agronomy cards for your 4 active room cultivars (Lion Strength, GG4, GMO x Rootbeer, Dirty Taxi) plus 6 classic commercial benchmarks (MAC 1, GMO Cookies, Super Lemon Haze, Wedding Cake, Blue Dream, Gelato #41).
-- Each profile lists breeder, parent lineage, classification, flowering window, canopy stretch, target hydro EC/pH, dominant terpenes, aroma, and cultivation notes.
-- One-click "Assign to Slot..." dropdown updates your Daily Log cultivar slots directly, and "🩺 Triage" jumps straight into Crop Diagnostics for that plant.
-- Add Custom Cultivars (saved locally) and export your full Strain Library JSON anytime.
-- Bumped Service Worker cache to hydro-studio-elite-8-1.
+HYDRO STUDIO ELITE v8.2 — GROW TENT FOOTPRINT & SPATIAL TELEMETRY
+=================================================================
+New in v8.2:
+- Added interactive Grow Tent Footprint & Plant Placement Map with instant toggle between your 2x2x4 ft tent (4 sq ft / 1 sq ft per plant) and 4x4x8 ft flower tent (16 sq ft / 4 sq ft per plant).
+- Visual 2x2 corner grid (Back-Left, Back-Right, Front-Left Door, Front-Right Door) rendered on the Dashboard, Daily Measurement Log, and Crop Diagnostics workspace.
+- Connected directly to Crop Diagnostics and Step 4 AI Vision: the AI prompt automatically receives your active tent dimensions, sq ft per plant, full corner layout, and the exact corner position of the plant being triaged.
+- Tent layout and active tent selection persist per daily record, export in JSON/CSV, and copy forward when using "Copy references".
+- Bumped Service Worker cache to hydro-studio-elite-8-2.

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Measurement Studio 8.0 — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Measurement Studio 8.2 — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -739,6 +739,180 @@
     }
 
     /* =========================================================================
+       TENT FOOTPRINT & SPATIAL PLACEMENT MAP
+       ========================================================================= */
+    .tent-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f7faf8;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .tent-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tent-toggle-group {
+      display: inline-flex;
+      border: 1px solid #9eb5a8;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .tent-toggle-group button {
+      border: 0;
+      border-radius: 0;
+      min-height: 32px;
+      padding: 4px 11px;
+      font-size: 12px;
+      background: transparent;
+      color: var(--ink);
+    }
+    .tent-toggle-group button[aria-pressed="true"] {
+      background: #234e40;
+      color: #fff;
+    }
+    .tent-layout-wrap {
+      display: grid;
+      grid-template-columns: minmax(250px, 360px) 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .tent-floor {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, #1b3830, #23473d);
+      border: 3px solid #132923;
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
+    }
+    .tent-floor.tent-4x4 {
+      padding: 20px;
+      gap: 16px;
+      border-color: #2f6b58;
+    }
+    .tent-door-label {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #d4eddf;
+      color: #173b31;
+      border: 1px solid #8ab6a0;
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .tent-back-label {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #dce9e2;
+      color: #183d33;
+      border: 1px solid #9eb5a8;
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .tent-pad {
+      border: 1.5px dashed rgba(212, 237, 223, 0.45);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      color: #e6f4ec;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      position: relative;
+      min-width: 0;
+    }
+    .tent-pad:hover {
+      background: rgba(212, 237, 223, 0.16);
+      border-color: #d4eddf;
+    }
+    .tent-pad.occupied {
+      background: rgba(79, 146, 114, 0.42);
+      border: 2px solid #9ad3b5;
+    }
+    .tent-pad.selected-triage {
+      outline: 3px solid #f59e0b;
+      outline-offset: 1px;
+      background: rgba(245, 158, 11, 0.25);
+    }
+    .tent-pad-pos {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a9d1bd;
+      font-weight: 700;
+    }
+    .tent-pad-plant {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 3px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .tent-pad-sub {
+      font-size: 10px;
+      color: #cde6d8;
+      margin-top: 2px;
+    }
+    .tent-legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tent-zone-select {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .tent-zone-select label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .tent-zone-select select {
+      width: 100%;
+      min-height: 30px;
+      border: 1px solid #9eb5a8;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    /* =========================================================================
        MOBILE / ANDROID RESPONSIVE BREAKPOINTS
        ========================================================================= */
     @media screen and (max-width: 820px) {
@@ -749,7 +923,7 @@
       .history .status { width: 100%; max-width: 100%; }
       .navstrip { margin-top: 8px; }
       main, .elite-panel { margin: 8px; padding: 14px; }
-      .grid, .diag-layout, .dashsplit, .journal-fields { grid-template-columns: 1fr; }
+      .grid, .diag-layout, .dashsplit, .journal-fields, .tent-layout-wrap { grid-template-columns: 1fr; }
       .meta { grid-template-columns: 1fr 1fr; }
       .notes { grid-template-columns: 1fr; }
       .dashcards { grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -830,7 +1004,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 08.1</strong>
+      <strong>HYDRO STUDIO / 08.2</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -899,6 +1073,19 @@
         <div id="dash-health"></div>
         <button type="button" id="dash-audit">Check data integrity</button>
       </div>
+    </div>
+    <div class="tile" style="margin-bottom:14px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0;">Active tent footprint</h2>
+          <p class="sub" id="dash-tent-subtitle" style="margin:2px 0 0 0;"></p>
+        </div>
+        <div class="tent-toggle-group">
+          <button type="button" id="dash-btn-tent-2x2" aria-pressed="true" onclick="setActiveTent('2x2x4')">2×2×4 Tent</button>
+          <button type="button" id="dash-btn-tent-4x4" aria-pressed="false" onclick="setActiveTent('4x4x8')">4×4×8 Flower Tent</button>
+        </div>
+      </div>
+      <div id="dash-tent-floor" class="tent-floor" style="max-width:280px;padding:14px;gap:10px;"></div>
     </div>
     <div class="tile">
       <h2>Recent records</h2>
@@ -1049,6 +1236,18 @@
               <select id="diag-plant-select" onchange="onDiagPlantChange()" style="display:block;width:100%;margin-top:6px;min-height:38px;padding:6px 8px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;color:var(--ink);">
                 <option value="all">All Plants / Room Summary</option>
               </select>
+
+              <div style="margin-top:10px;padding-top:9px;border-top:1px dashed #b8cbc0;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                  <span style="font-size:11.5px;font-weight:700;color:var(--ink);">⛺ Tent Position Map (Tap pad to select plant for AI &amp; Triage)</span>
+                  <div class="tent-toggle-group" role="group" aria-label="Diagnostic tent toggle">
+                    <button type="button" id="diag-btn-tent-2x2" aria-pressed="true" onclick="setActiveTent('2x2x4')">2×2×4</button>
+                    <button type="button" id="diag-btn-tent-4x4" aria-pressed="false" onclick="setActiveTent('4x4x8')">4×4×8</button>
+                  </div>
+                </div>
+                <div id="diag-tent-floor" class="tent-floor" style="max-width:255px;padding:12px;gap:9px;"></div>
+                <div id="diag-tent-spatial-note" class="sub" style="margin-top:6px;font-size:11px;"></div>
+              </div>
             </div>
 
             <div class="grid" style="margin-bottom:8px;">
@@ -1316,7 +1515,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v8.1 / local record</div>
+      <div class="sub">v8.2 / local record</div>
     </div>
 
     <div class="meta">
@@ -1344,6 +1543,36 @@
       <span>Midday VPD <b id="sum-vpd">—</b></span>
       <span id="warnings" class="warning" role="status"></span>
     </div>
+
+    <!-- TENT FOOTPRINT & SPATIAL LAYOUT MAP -->
+    <section class="tent-card no-print" aria-label="Grow tent footprint">
+      <div class="tent-head">
+        <div>
+          <strong style="color:var(--ink);font-size:13.5px;">⛺ Grow Tent Footprint &amp; Plant Placement</strong>
+          <span id="tent-dim-badge" class="mono sub" style="margin-left:8px;font-weight:700;">2×2×4 ft (Veg / Compact Canopy · 4 sq ft)</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="tent-toggle-group" role="group" aria-label="Select grow tent size">
+            <button type="button" id="btn-tent-2x2" aria-pressed="true" onclick="setActiveTent('2x2x4')">2×2×4 Tent</button>
+            <button type="button" id="btn-tent-4x4" aria-pressed="false" onclick="setActiveTent('4x4x8')">4×4×8 Flower Tent</button>
+          </div>
+          <button type="button" onclick="autoFillTentDefault()" style="min-height:32px;padding:4px 9px;font-size:11.5px;">Auto-Place Slots 1–4</button>
+        </div>
+      </div>
+
+      <div class="tent-layout-wrap">
+        <div>
+          <div id="daily-tent-floor" class="tent-floor"></div>
+        </div>
+        <div>
+          <div class="sub" style="margin-bottom:8px;">
+            Tap any tent pad on the left (or choose below) to map which plant occupies each corner. Synced automatically with <strong>Crop Diagnostics</strong> &amp; <strong>AI Vision</strong>.
+          </div>
+          <div class="tent-legend-grid" id="daily-tent-selectors"></div>
+          <div id="tent-agronomy-tip" class="sub" style="margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 9px;"></div>
+        </div>
+      </div>
+    </section>
 
     <div class="grid">
       <section class="section">
@@ -1400,7 +1629,23 @@
 
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const blankEvent = () => Object.fromEntries(eventFields.map(k => [k, '']));
-    const blank = () => ({ fields: { week: '', area: '', scale: '500', 'name-0': 'Lion Strength', 'name-1': 'GG4', 'name-2': 'GMO x Rootbeer', 'name-3': 'Dirty Taxi' }, events: Array.from({ length: 5 }, blankEvent) });
+    const blank = () => ({
+      fields: {
+        week: '',
+        area: '',
+        scale: '500',
+        'name-0': 'Lion Strength',
+        'name-1': 'GG4',
+        'name-2': 'GMO x Rootbeer',
+        'name-3': 'Dirty Taxi',
+        'tent-model': '2x2x4',
+        'tent-pos-back-left': '0',
+        'tent-pos-back-right': '1',
+        'tent-pos-front-left': '2',
+        'tent-pos-front-right': '3'
+      },
+      events: Array.from({ length: 5 }, blankEvent)
+    });
 
     let db = { version: 7, active: today(), records: {} }, rec, storageOK = true, errors = [], storageBlocked = false, lastRaw = null;
     let latestTelemetry = { midPh: null, ecDelta: null, midVpd: null, midTemp: null };
@@ -1522,6 +1767,7 @@
       $('notes').innerHTML = noteFields.map(([k, l]) => `<label>${esc(l)}${['health', 'actions', 'extra'].includes(k) ? `<textarea data-field="note-${k}" id="note-${k}" rows="2">${esc(rec.fields['note-' + k] ?? '')}</textarea>` : field('note-' + k, 'text', l)}</label>`).join('');
       calculate();
       populateDiagPlantDropdown();
+      renderTentFootprints();
     }
 
     function checked(raw, min = 0, max = Infinity, element) {
@@ -1762,7 +2008,7 @@
       if (!dates.length) { setStatus('No earlier date available'); return; }
       const source = dates.at(-1);
       if (!confirm('Copy plant names, scale, dry block, unplanted reference and block volume from ' + source + '? Existing reference fields will be replaced.')) return;
-      for (const [k, v] of Object.entries(db.records[source].fields)) if (/^(name-|rw-(dry|unplanted|volume)-)/.test(k) || k === 'scale' || k === 'customScale') rec.fields[k] = v;
+      for (const [k, v] of Object.entries(db.records[source].fields)) if (/^(name-|rw-(dry|unplanted|volume)-|tent-)/.test(k) || k === 'scale' || k === 'customScale') rec.fields[k] = v;
       render();
       save();
     };
@@ -1979,6 +2225,7 @@
       display('coverage-label', n + ' of 98 days contain recorded data.');
       $('dash-health').innerHTML = `<p>Storage: <strong>${storageBlocked ? 'Conflict / recovery required' : storageOK ? 'Available' : 'Unavailable'}</strong></p><p>${esc($('status').textContent)}</p><p>Backup exports are portable; browser storage is not a substitute for a backup.</p>`;
       $('dash-recent').innerHTML = Object.keys(db.records).sort().reverse().slice(0, 7).map(d => `<button data-open-date="${d}"><span>${d}</span><span>${esc(db.records[d].fields.area || 'Unspecified area')} · ${populated(db.records[d]) ? 'Recorded' : 'Blank'}</span></button>`).join('');
+      renderTentFootprints();
     }
     $('dashboard').addEventListener('click', e => { const d = e.target.closest('[data-open-date]')?.dataset.openDate; if (d) { selectDate(d); workspace('log'); } });
 
@@ -2034,7 +2281,8 @@
         });
         if (pInV > 0 && pOutV > 0) evEcDelta = (pOutW / pOutV) - (pInW / pInV);
 
-        return { val, label: `${name} (Slot ${idx + 1})`, shortName: name, poreEc, rootTemp, vwcPre, vwcPost, evOutPh, evEcDelta, matchedEventsCount: matchedEvents.length };
+        const tentLocLabel = getPlantTentPositionLabel(idx);
+        return { val, slotIdx: idx, label: `${name} (Slot ${idx + 1}${tentLocLabel ? ' · ' + tentLocLabel : ''})`, shortName: name, tentPosition: tentLocLabel, poreEc, rootTemp, vwcPre, vwcPost, evOutPh, evEcDelta, matchedEventsCount: matchedEvents.length };
       }
       if (val.startsWith('scope:')) {
         const scopeName = val.slice(6);
@@ -2336,7 +2584,8 @@
       display('diag-cat', p.cat);
       display('diag-title', p.name);
       const plantCtx = getSelectedPlantContext();
-      display('diag-cues', `Target: ${plantCtx.label} · Matched: ` + (p.cues.join(' + ') || 'Baseline'));
+      const tentInfo = getTentSpecSummary();
+      display('diag-cues', `Target: ${plantCtx.label} · Tent: ${tentInfo.shortTitle} · Matched: ` + (p.cues.join(' + ') || 'Baseline'));
       display('diag-phys', p.phys);
       display('diag-meta-info', `Optimal pH: ${medium === 'soil' ? p.phS : p.phH} | Medium: ${medium.toUpperCase()}`);
       $('diag-leaf-svg').innerHTML = leafSvg(p.svg);
@@ -2875,10 +3124,14 @@
         ? 'Analyze the attached canopy/plant video walkthrough (noting spatial progression from lower older fan leaves to upper new shoots, leaf posture/turgor, airflow movement, and any visible pests/mildew/bud rot) together with the grower\'s live telemetry:'
         : 'Analyze the attached plant photo together with the grower\'s live telemetry:';
 
+      const tentSpecs = getTentSpecSummary();
       const promptText = [
         'You are an expert commercial cannabis & hydroponic plant pathologist and agronomist.',
         mediaIntro,
+        `- Active Grow Tent Footprint: ${tentSpecs.label} (${tentSpecs.dimensions}, ${tentSpecs.sqft} sq ft, ${tentSpecs.spacingNote})`,
+        `- Full Tent Layout Map: ${tentSpecs.fullMapString}`,
         `- Target Plant / Cultivar: ${plantCtx.label}`,
+        plantCtx.tentPosition ? `- Target Plant Physical Position in Tent: ${plantCtx.tentPosition}` : '',
         `- Growing Medium: ${medium}`,
         `- Growth Stage: ${stage}`,
         `- Active Root/Runoff pH: ${ph}`,
@@ -3339,6 +3592,192 @@
           </article>
         `;
       }).join('');
+    }
+
+    // =========================================================================
+    // GROW TENT FOOTPRINT & SPATIAL PLACEMENT ENGINE (2x2x4 & 4x4x8)
+    // =========================================================================
+    const TENT_ZONES = [
+      { key: 'tent-pos-back-left', label: 'Back-Left', short: 'Back-L' },
+      { key: 'tent-pos-back-right', label: 'Back-Right', short: 'Back-R' },
+      { key: 'tent-pos-front-left', label: 'Front-Left (Door)', short: 'Front-L' },
+      { key: 'tent-pos-front-right', label: 'Front-Right (Door)', short: 'Front-R' }
+    ];
+
+    const TENT_CONFIGS = {
+      '2x2x4': {
+        shortTitle: '2×2×4 ft Tent',
+        label: '2×2×4 ft (Veg / Compact Canopy · 4 sq ft)',
+        dimensions: '2 ft × 2 ft × 4 ft height',
+        sqft: 4,
+        spacingNote: '1.0 sq ft per plant (tight canopy; watch lateral crowding, lower airflow, and LED headroom under 4 ft ceiling)',
+        agronomyTip: '2×2×4 ft Footprint (1 sq ft/plant): Keep plant height compact with early LST/topping due to the 4 ft ceiling, and run a clip fan below the canopy to prevent microclimate humidity pockets.'
+      },
+      '4x4x8': {
+        shortTitle: '4×4×8 ft Flower Tent',
+        label: '4×4×8 ft (Full Flower Canopy · 16 sq ft)',
+        dimensions: '4 ft × 4 ft × 8 ft height',
+        sqft: 16,
+        spacingNote: '4.0 sq ft per plant (2×2 ft grid per plant; full 8 ft vertical headroom for stretch and double-layer SCROG)',
+        agronomyTip: '4×4×8 ft Flower Footprint (4 sq ft / 2×2 ft per plant): Ample lateral room and 8 ft vertical headroom for 1.8×–2.5× flower stretch; verify even PPFD distribution across back corners vs. center.'
+      }
+    };
+
+    function getActiveTentModel() {
+      const m = rec?.fields?.['tent-model'];
+      return (m === '4x4x8' || m === '2x2x4') ? m : '2x2x4';
+    }
+
+    function setActiveTent(model) {
+      if (!rec) return;
+      rec.fields['tent-model'] = model;
+      save();
+      renderTentFootprints();
+      if (!$('diagnostic').hidden) runDiagnostic();
+      const cfg = TENT_CONFIGS[model];
+      setStatus(`Switched active footprint to ${cfg ? cfg.shortTitle : model}.`);
+    }
+
+    function autoFillTentDefault() {
+      if (!rec) return;
+      rec.fields['tent-pos-back-left'] = '0';
+      rec.fields['tent-pos-back-right'] = '1';
+      rec.fields['tent-pos-front-left'] = '2';
+      rec.fields['tent-pos-front-right'] = '3';
+      save();
+      renderTentFootprints();
+      if (!$('diagnostic').hidden) runDiagnostic();
+      setStatus('Placed Slots 1–4 into Back-Left, Back-Right, Front-Left, and Front-Right.');
+    }
+
+    function setTentZoneSlot(zoneKey, slotVal) {
+      if (!rec) return;
+      // If another corner already holds this same slot index, swap or clear it so a plant isn't duplicated in two places
+      if (slotVal !== '') {
+        for (const z of TENT_ZONES) {
+          if (z.key !== zoneKey && rec.fields[z.key] === slotVal) {
+            rec.fields[z.key] = rec.fields[zoneKey] || '';
+          }
+        }
+      }
+      rec.fields[zoneKey] = slotVal;
+      save();
+      renderTentFootprints();
+      if (!$('diagnostic').hidden) runDiagnostic();
+    }
+
+    function cycleTentPad(zoneKey, selectForDiag = false) {
+      if (!rec) return;
+      const cur = rec.fields[zoneKey] ?? '';
+      if (selectForDiag && cur !== '') {
+        const sel = $('diag-plant-select');
+        if (sel) {
+          sel.value = 'slot-' + cur;
+          onDiagPlantChange();
+          renderTentFootprints();
+          return;
+        }
+      }
+      const order = ['0', '1', '2', '3', ''];
+      const nextIdx = (order.indexOf(cur) + 1) % order.length;
+      setTentZoneSlot(zoneKey, order[nextIdx]);
+    }
+
+    function getPlantTentPositionLabel(slotIdx) {
+      if (!rec) return '';
+      const sStr = String(slotIdx);
+      const found = TENT_ZONES.find(z => (rec.fields[z.key] ?? '') === sStr);
+      return found ? found.label : '';
+    }
+
+    function getTentSpecSummary() {
+      const model = getActiveTentModel();
+      const cfg = TENT_CONFIGS[model];
+      const mapParts = TENT_ZONES.map(z => {
+        const idxStr = rec?.fields?.[z.key] ?? '';
+        if (idxStr === '') return `${z.label}: Empty`;
+        const idx = Number(idxStr);
+        const name = (rec?.fields?.['name-' + idx] || '').trim() || `Plant ${idx + 1}`;
+        return `${z.label}: Slot ${idx + 1} (${name})`;
+      });
+      return { ...cfg, model, fullMapString: mapParts.join(' | ') };
+    }
+
+    function buildTentFloorHtml(isDiagMode = false) {
+      const diagSelVal = $('diag-plant-select')?.value || 'all';
+      const padsHtml = TENT_ZONES.map(z => {
+        const idxStr = rec?.fields?.[z.key] ?? '';
+        const hasPlant = idxStr !== '' && ['0', '1', '2', '3'].includes(idxStr);
+        const idx = hasPlant ? Number(idxStr) : null;
+        const name = hasPlant ? ((rec?.fields?.['name-' + idx] || '').trim() || `Plant ${idx + 1}`) : 'Empty Pad';
+        const isSelectedInDiag = isDiagMode && hasPlant && diagSelVal === ('slot-' + idx);
+        const subText = hasPlant ? `Slot ${idx + 1}` : 'Tap to assign';
+        return `<button type="button" class="tent-pad ${hasPlant ? 'occupied' : ''} ${isSelectedInDiag ? 'selected-triage' : ''}" onclick="cycleTentPad('${z.key}', ${isDiagMode})" title="${esc(z.label)}: ${esc(name)}">
+          <span class="tent-pad-pos">${esc(z.short)}</span>
+          <span class="tent-pad-plant">${esc(name)}</span>
+          <span class="tent-pad-sub">${esc(subText)}</span>
+        </button>`;
+      }).join('');
+
+      return `<span class="tent-back-label">BACK WALL / EXHAUST</span>${padsHtml}<span class="tent-door-label">FRONT ZIPPER DOOR</span>`;
+    }
+
+    function renderTentFootprints() {
+      if (!rec) return;
+      const model = getActiveTentModel();
+      const cfg = TENT_CONFIGS[model];
+
+      // Update toggle button states across Daily Log, Diagnostics, and Dashboard
+      for (const prefix of ['', 'diag-', 'dash-']) {
+        const b2 = $(prefix + 'btn-tent-2x2');
+        const b4 = $(prefix + 'btn-tent-4x4');
+        if (b2) b2.setAttribute('aria-pressed', String(model === '2x2x4'));
+        if (b4) b4.setAttribute('aria-pressed', String(model === '4x4x8'));
+      }
+
+      // Render floors
+      const dailyFloor = $('daily-tent-floor');
+      if (dailyFloor) {
+        dailyFloor.className = 'tent-floor' + (model === '4x4x8' ? ' tent-4x4' : '');
+        dailyFloor.innerHTML = buildTentFloorHtml(false);
+      }
+
+      const diagFloor = $('diag-tent-floor');
+      if (diagFloor) {
+        diagFloor.className = 'tent-floor' + (model === '4x4x8' ? ' tent-4x4' : '');
+        diagFloor.innerHTML = buildTentFloorHtml(true);
+      }
+
+      const dashFloor = $('dash-tent-floor');
+      if (dashFloor) {
+        dashFloor.className = 'tent-floor' + (model === '4x4x8' ? ' tent-4x4' : '');
+        dashFloor.innerHTML = buildTentFloorHtml(false);
+      }
+
+      display('tent-dim-badge', cfg.label);
+      display('tent-agronomy-tip', cfg.agronomyTip);
+      display('dash-tent-subtitle', `${cfg.label} · ${getTentSpecSummary().fullMapString}`);
+
+      const ctx = getSelectedPlantContext();
+      display('diag-tent-spatial-note', ctx.tentPosition
+        ? `Selected plant sits in ${ctx.tentPosition} of your ${cfg.shortTitle} (${cfg.spacingNote}).`
+        : `Active tent: ${cfg.shortTitle}. Tap any occupied pad above to target that corner plant.`);
+
+      // Render 4 corner dropdown selectors in Daily Log
+      const selWrap = $('daily-tent-selectors');
+      if (selWrap) {
+        const slotNames = [0, 1, 2, 3].map(i => (rec.fields['name-' + i] || '').trim() || `Plant ${i + 1}`);
+        selWrap.innerHTML = TENT_ZONES.map(z => {
+          const curVal = rec.fields[z.key] ?? '';
+          return `<div class="tent-zone-select">
+            <label>${esc(z.label)}</label>
+            <select aria-label="${esc(z.label)} plant" onchange="setTentZoneSlot('${z.key}', this.value)">
+              <option value="" ${curVal === '' ? 'selected' : ''}>— Empty —</option>
+              ${slotNames.map((n, i) => `<option value="${i}" ${curVal === String(i) ? 'selected' : ''}>Slot ${i + 1}: ${esc(n)}</option>`).join('')}
+            </select>
+          </div>`;
+        }).join('');
+      }
     }
 
     loadSavedApiKey();
