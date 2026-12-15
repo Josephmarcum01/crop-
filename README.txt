@@ -1,6 +1,5 @@
-HYDRO STUDIO ELITE v9.6 — MULTI-PHOTO & MULTI-REFERENCE DIAGNOSIS
-===================================================================
-Built directly on the verified v9.5 codebase:
-- Snap or upload up to 6 angles of ONE plant (whole plant, upper canopy, lower fan leaves, leaf underside, main stem/petiole, root zone) with per-photo angle labels.
-- Cross-references all photos simultaneously against live Google Search agronomy sources, your 7-day telemetry trend, prior saved Journal baseline photos, cultivar genetics, and rule-based pH/EC lockout checks.
-- Bumped Service Worker cache to hydro-studio-elite-9-6-multiref.
+HYDRO STUDIO ELITE v9.7 — BULK PICTURE LOAD & MULTI-REFERENCE PLANT HEALTH ENGINE
+===================================================================================
+- Bulk Picture Dropzone: Drag & drop up to 16 photos at once, multi-select files, load an entire photo folder, or snap camera angles.
+- Full Bulk Evaluation: Gemini Vision inspects every uploaded photo (#1 through #N) alongside live telemetry, 7-day history, prior baseline journal photos, cultivar genetics, and web agronomy references to score overall plant health and diagnose issues.
+- Service Worker cache: hydro-studio-elite-9-7-bulk.

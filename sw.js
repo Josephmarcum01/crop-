@@ -1,4 +1,4 @@
-const CACHE = 'hydro-studio-elite-9-6-multiref';
+const CACHE = 'hydro-studio-elite-9-7-bulk';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
