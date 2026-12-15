@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 9.1 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 9.2 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1200,7 +1200,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 09.1</strong>
+      <strong>HYDRO STUDIO / 09.2</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1836,7 +1836,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v9.1 / continuous grow record</div>
+      <div class="sub">v9.2 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -4964,48 +4964,76 @@
       let rawText = '';
       let sourceTitles = [];
 
+      const callStrainEndpoint = async (modelName, useSearchGrounding) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 1200
+            }
+          };
+          if (useSearchGrounding) {
+            payload.tools = [{ google_search: {} }];
+          }
+          const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify(payload)
+          });
+          clearTimeout(timer);
+          const data = await resp.json();
+          if (!resp.ok) {
+            const err = new Error(data?.error?.message || `API HTTP ${resp.status}`);
+            err.status = resp.status;
+            throw err;
+          }
+          const cand = data?.candidates?.[0];
+          const text = cand?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
+          const chunks = cand?.groundingMetadata?.groundingChunks || [];
+          const titles = [...new Set(chunks.map(c => c?.web?.title).filter(Boolean))].slice(0, 3);
+          return { text, titles };
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      };
+
       try {
         for (let i = 0; i < fallbackPool.length; i++) {
           const m = fallbackPool[i];
           if (i > 0) {
             display('ai-strain-status', `⏳ Switching to ${m}...`);
           }
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 20000);
           try {
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const resp = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              signal: controller.signal,
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                tools: [{ google_search: {} }],
-                generationConfig: {
-                  temperature: 0.2,
-                  maxOutputTokens: 1200
-                }
-              })
-            });
-            clearTimeout(timer);
-            const data = await resp.json();
-            if (!resp.ok) {
-              const err = new Error(data?.error?.message || `API HTTP ${resp.status}`);
-              err.status = resp.status;
-              throw err;
-            }
-            const cand = data?.candidates?.[0];
-            rawText = cand?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
-            const chunks = cand?.groundingMetadata?.groundingChunks || [];
-            sourceTitles = [...new Set(chunks.map(c => c?.web?.title).filter(Boolean))].slice(0, 3);
+            // First try with Live Google Search Grounding (works on Paid Tier keys)
+            const res = await callStrainEndpoint(m, true);
+            rawText = res.text;
+            sourceTitles = res.titles;
             if (rawText) break;
           } catch (err) {
-            clearTimeout(timer);
+            // If Free Tier quota rejects Google Search Grounding (429 / quota / billing), automatically fall back to Free-Tier standard generation!
+            if (err.status === 429 || err.status === 400 || /quota|billing|grounding|search|not supported|limit/i.test(err.message)) {
+              display('ai-strain-status', `⏳ Free-tier key detected — fetching "${query}" via ${m} standard knowledge...`);
+              try {
+                const freeRes = await callStrainEndpoint(m, false);
+                rawText = freeRes.text;
+                sourceTitles = [];
+                if (rawText) break;
+              } catch (freeErr) {
+                if (i === fallbackPool.length - 1) throw freeErr;
+                continue;
+              }
+            }
             if (err.name === 'AbortError') {
               if (i === fallbackPool.length - 1) throw Error('Request timed out after 20s. Check API key or network.');
               continue;
             }
-            const isTransient = err.status === 503 || err.status === 429 || err.status === 404 || /high demand|overloaded|not found|try again/i.test(err.message);
+            const isTransient = err.status === 503 || err.status === 404 || /high demand|overloaded|not found|try again/i.test(err.message);
             if (!isTransient || i === fallbackPool.length - 1) throw err;
           }
         }
@@ -5043,7 +5071,7 @@
         $('strain-filter-type').value = 'all';
         $('strain-filter-terp').value = 'all';
         renderStrainEncyclopedia();
-        display('ai-strain-status', `✅ Web-verified & saved "${entry.name}" (${entry.lineage})${sourceTitles.length ? ' · Grounded via ' + sourceTitles.join(', ') : ''}!`);
+        display('ai-strain-status', `✅ Saved "${entry.name}" (${entry.lineage})${sourceTitles.length ? ' · Web-grounded via ' + sourceTitles.join(', ') : ' · Saved via Gemini Free Tier'}!`);
         setStatus(`Added "${entry.name}" from live web reference.`);
       } catch (err) {
         display('ai-strain-status', '❌ Lookup failed: ' + err.message);
