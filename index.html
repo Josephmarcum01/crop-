@@ -717,7 +717,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 07.5</strong>
+      <strong>HYDRO STUDIO / 07.6</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -883,8 +883,25 @@
         <p id="journal-status" role="status" class="sub"></p>
       </form>
       <div class="tile">
-        <h2>Browse journal</h2>
-        <label class="sub">Search <input id="j-search" type="search" placeholder="Subject, category, notes or date" /></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">Browse journal</h2>
+          <span id="j-total-badge" class="mono sub" style="font-weight:700;">0 saved entries</span>
+        </div>
+
+        <div id="j-recent-wrap" style="background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px;">
+          <div style="font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:6px;">🕒 Last 5 Recent Entries (Quick Reference)</div>
+          <div id="j-recent-list" style="display:flex;flex-direction:column;gap:5px;">
+            <span class="sub">No saved entries yet.</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;align-items:flex-end;margin-bottom:8px;">
+          <label class="sub" style="flex:1;margin:0;">Search all entries
+            <input id="j-search" type="search" autocomplete="off" placeholder="Filter by subject, category, notes, or date..." />
+          </label>
+          <button type="button" id="j-clear-search" onclick="clearJournalSearch()" style="min-height:40px;padding:6px 10px;">Show All</button>
+        </div>
+
         <div id="j-list"></div>
       </div>
     </div>
@@ -1115,7 +1132,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v7.5 / local record</div>
+      <div class="sub">v7.6 / local record</div>
     </div>
 
     <div class="meta">
@@ -1733,7 +1750,7 @@
       else if (name === 'history') openHistoryRange();
       else if (name === 'review') reviewRecord();
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
-      else if (name === 'journal') { $('j-date').value = db.active; renderJournal(); }
+      else if (name === 'journal') { $('j-date').value = db.active; $('j-search').value = ''; renderJournal(); }
     }
 
     $('tab-dashboard').onclick = () => workspace('dashboard');
@@ -2314,24 +2331,64 @@
       }
     };
 
+    function clearJournalSearch() {
+      $('j-search').value = '';
+      renderJournal();
+    }
+
+    function focusJournalEntry(id) {
+      $('j-search').value = '';
+      renderJournal().then(() => {
+        const el = document.getElementById('j-entry-' + id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.style.background = '#edf4ef';
+          setTimeout(() => { el.style.background = ''; }, 1800);
+        }
+      });
+    }
+
     let journalRenderSequence = 0;
     async function renderJournal() {
       const seq = ++journalRenderSequence;
       try {
-        const q = $('j-search').value.trim().toLowerCase();
-        const entries = (await journalEntries()).filter(r => [r.date, r.type, r.subject, r.title, r.notes].join(' ').toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
+        const allSorted = (await journalEntries()).sort((a, b) => b.date.localeCompare(a.date));
         if (seq !== journalRenderSequence) return;
+
+        display('j-total-badge', `${allSorted.length} saved entr${allSorted.length === 1 ? 'y' : 'ies'}`);
+
+        // Always render Last 5 Recent Entries regardless of search filter
+        const recent5 = allSorted.slice(0, 5);
+        $('j-recent-list').innerHTML = recent5.length
+          ? recent5.map(r => {
+              const hasImg = r.photo && photoPattern.test(r.photo);
+              const hasVid = r.photo && videoPattern.test(r.photo);
+              const badge = hasVid ? '🎥 Video' : (hasImg ? '📷 Photo' : '📝 Note');
+              return `<button type="button" onclick="focusJournalEntry('${esc(r.id)}')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;min-height:34px;background:#fff;border:1px solid var(--line);border-radius:6px;text-align:left;font-size:12px;">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(r.date)}</strong> &middot; ${esc(r.title)} <span class="sub">(${esc(r.subject)})</span></span>
+                <span class="mono" style="font-size:10.5px;color:var(--calc-ink);flex-shrink:0;">${badge}</span>
+              </button>`;
+            }).join('')
+          : '<span class="sub">No saved entries yet. Add one on the left (or above on mobile) and tap Save journal entry.</span>';
+
+        const q = ($('j-search').value || '').trim().toLowerCase();
+        const entries = q
+          ? allSorted.filter(r => [r.date, r.type, r.subject, r.title, r.notes].join(' ').toLowerCase().includes(q))
+          : allSorted;
+
         $('j-list').innerHTML = entries.length
           ? entries.map(r => {
               let mediaHtml = '';
               if (r.photo && photoPattern.test(r.photo)) {
-                mediaHtml = `<img loading="lazy" alt="Attached observation photo" src="${esc(r.photo)}">`;
+                mediaHtml = `<img loading="lazy" alt="Attached observation photo" src="${esc(r.photo)}" onclick="window.open(this.src,'_blank')" style="cursor:zoom-in;" title="Tap to view full resolution">`;
               } else if (r.photo && videoPattern.test(r.photo)) {
-                mediaHtml = `<video controls playsinline preload="metadata" style="display:block;max-width:100%;max-height:240px;border-radius:8px;margin:8px 0;background:#000;" src="${esc(r.photo)}"></video>`;
+                mediaHtml = `<video controls playsinline preload="metadata" style="display:block;max-width:100%;max-height:260px;border-radius:8px;margin:8px 0;background:#000;" src="${esc(r.photo)}"></video>`;
               }
-              return `<article class="journal-entry"><div class="entry-head"><small>${esc(r.date)} · ${esc(r.type)}</small><button data-delete-entry="${esc(r.id)}">Delete</button></div><h3>${esc(r.title)}</h3><small>${esc(r.subject)}</small><p>${esc(r.notes)}</p>${mediaHtml}</article>`;
+              return `<article id="j-entry-${esc(r.id)}" class="journal-entry" style="transition:background 0.3s;padding:12px 6px;border-radius:6px;"><div class="entry-head"><small>${esc(r.date)} · ${esc(r.type)}</small><button type="button" data-delete-entry="${esc(r.id)}">Delete</button></div><h3>${esc(r.title)}</h3><small>${esc(r.subject)}</small><p>${esc(r.notes)}</p>${mediaHtml}</article>`;
             }).join('')
-          : '<p class="sub">No matching entries.</p>';
+          : (allSorted.length
+              ? `<p class="sub">No entries match "${esc(q)}". <button type="button" onclick="clearJournalSearch()" style="padding:2px 8px;min-height:26px;font-size:11.5px;">Clear Search</button></p>`
+              : '<p class="sub">No journal entries saved yet.</p>');
       } catch (e) {
         display('j-list', 'Journal storage unavailable: ' + e.message);
       }
