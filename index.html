@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Measurement Studio 8.8 — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 8.9 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1095,8 +1095,8 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 08.8</strong>
-      <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
+      <strong>HYDRO STUDIO / 08.9</strong>
+      <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
       <select id="header-tools-select" aria-label="Export, backup, and system tools" onchange="runHeaderToolAction(this)"
@@ -1127,11 +1127,20 @@
     <select id="history"></select>
     <button type="button" id="prev" aria-label="Previous date">‹</button>
     <button type="button" id="next" aria-label="Next date">›</button>
-    <button type="button" id="new">New date</button>
-    <button type="button" id="copyref">Copy references</button>
-    <button type="button" id="showhistory">History &amp; trends</button>
-    <button type="button" id="clear">Clear this record</button>
-    <button type="button" id="delete-day">Delete day</button>
+    <select id="record-actions-select" aria-label="Record actions" onchange="runHeaderToolAction(this)"
+      style="min-height:36px;padding:5px 10px;background:#fff;border:1px solid #96b3a5;border-radius:8px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:var(--shadow-sm);">
+      <option value="" selected>📋 Record Actions...</option>
+      <option value="new">📅 New date</option>
+      <option value="copyref">📑 Copy references</option>
+      <option value="showhistory">📈 History &amp; trends</option>
+      <option value="clear">🧹 Clear this record</option>
+      <option value="delete-day">🗑️ Delete day</option>
+    </select>
+    <button type="button" id="new" hidden>New date</button>
+    <button type="button" id="copyref" hidden>Copy references</button>
+    <button type="button" id="showhistory" hidden>History &amp; trends</button>
+    <button type="button" id="clear" hidden>Clear this record</button>
+    <button type="button" id="delete-day" hidden>Delete day</button>
     <span id="status" class="status" role="status"></span>
   </div>
 
@@ -1143,7 +1152,7 @@
       Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden"></span>
     </button>
     <button type="button" id="tab-strains" aria-pressed="false">🧬 Strain encyclopedia</button>
-    <button type="button" id="tab-history" aria-pressed="false">14-week history</button>
+    <button type="button" id="tab-history" aria-pressed="false">Continuous grow history</button>
     <button type="button" id="tab-review" aria-pressed="false">Observation review</button>
     <button type="button" id="tab-journal" aria-pressed="false">Photo &amp; equipment journal</button>
     <span id="record-count"></span>
@@ -1165,8 +1174,8 @@
     <div class="dashcards" id="dash-cards"></div>
     <div class="dashsplit">
       <div class="tile">
-        <h2>Record coverage</h2>
-        <p class="sub">Most recent 98 calendar days &middot; a filled cell means a saved record contains readings or notes.</p>
+        <h2>Continuous grow coverage</h2>
+        <p class="sub">Full continuous log from first recorded start date through latest finish &middot; recent 98-day activity grid shown below.</p>
         <div id="coverage" class="coverage"></div>
         <p id="coverage-label" class="sub"></p>
       </div>
@@ -1199,8 +1208,8 @@
   <aside id="overview" hidden class="elite-panel no-print">
     <div class="overview-head">
       <div>
-        <h2>Record history</h2>
-        <p class="sub">One record per date. Select a date to review its original measurements.</p>
+        <h2>Continuous grow cycle history</h2>
+        <p class="sub">Continuous journal from grow start through harvest &amp; finish &middot; select any date to review original measurements.</p>
       </div>
       <button type="button" id="closehistory">Close</button>
     </div>
@@ -1223,7 +1232,7 @@
           <option value="sub-pre-3">Plant 4 &middot; pre weight</option>
         </select>
       </label>
-      <button type="button" id="history-print">Print 14-week summary</button>
+      <button type="button" id="history-print">Print grow cycle summary</button>
     </div>
     <div id="trend"></div>
     <div id="overviewbody"></div>
@@ -1642,7 +1651,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v8.8 / local record</div>
+      <div class="sub">v8.9 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -2154,11 +2163,12 @@
     }
 
     function openHistoryRange() {
+      const allSortedDates = Object.keys(db.records).sort();
+      if (!$('range-start').value) {
+        $('range-start').value = allSortedDates[0] || db.active;
+      }
       if (!$('range-end').value) {
-        $('range-end').value = db.active;
-        const d = new Date(db.active + 'T12:00:00Z');
-        d.setUTCDate(d.getUTCDate() - 97);
-        $('range-start').value = d.toISOString().slice(0, 10);
+        $('range-end').value = allSortedDates.at(-1) || db.active;
       }
       overview();
     }
@@ -2174,22 +2184,27 @@
     }
 
     function weeklyReport() {
-      const end = $('range-end').value || db.active, dt = new Date(end + 'T12:00:00Z');
-      dt.setUTCDate(dt.getUTCDate() - 97);
-      const start = dt.toISOString().slice(0, 10);
+      const allSortedDates = Object.keys(db.records).sort();
+      const start = $('range-start').value || allSortedDates[0] || db.active;
+      const end = $('range-end').value || allSortedDates.at(-1) || db.active;
+      const dt = new Date(start + 'T12:00:00Z');
+      const endMs = Date.parse(end + 'T12:00:00Z');
+      const totalDays = Math.max(1, Math.round((endMs - dt.getTime()) / 86400000) + 1);
+      const totalWeeks = Math.min(104, Math.max(1, Math.ceil(totalDays / 7)));
       const fields = ['res-ph-mid', 'res-ec-mid', 'res-level-mid', 'env-temp-mid', 'env-rh-mid', 'sub-pre-0', 'sub-pre-1', 'sub-pre-2', 'sub-pre-3'];
       const rows = [];
-      for (let w = 0; w < 14; w++) {
+      for (let w = 0; w < totalWeeks; w++) {
         const from = dt.toISOString().slice(0, 10);
         dt.setUTCDate(dt.getUTCDate() + 6);
-        const to = dt.toISOString().slice(0, 10);
+        const rawTo = dt.toISOString().slice(0, 10);
+        const to = rawTo > end ? end : rawTo;
         dt.setUTCDate(dt.getUTCDate() + 1);
         const ds = Object.keys(db.records).filter(d => d >= from && d <= to);
         const latest = ds.sort().reverse().find(d => fields.some(k => num(db.records[d].fields[k]) !== null));
         rows.push([w + 1, from + ' – ' + to, ds.length, latest || '—', ...fields.map(k => latest ? db.records[latest].fields[k] || '—' : '—')]);
       }
-      const h = ['Week', 'Date range', 'Saved days', 'Latest reading date', 'Reservoir pH', 'EC (mS/cm)', 'Volume (L)', 'Air °F', 'RH %', ...[0, 1, 2, 3].map(i => 'Slot ' + (i + 1) + ' pre (g)')];
-      $('weekly-print').innerHTML = '<h1>14-week measurement summary</h1><p>' + start + ' to ' + end + ' · Latest date with a reading in each week; midday reservoir/environment and pre-measurement weights. Plant columns follow recorded slot numbers; verify identity if names changed. Blanks are unknown.</p><table><thead><tr>' + h.map(v => '<th>' + v + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      const h = ['Grow Wk', 'Date range', 'Saved days', 'Latest reading date', 'Reservoir pH', 'EC (mS/cm)', 'Volume (L)', 'Air °F', 'RH %', ...[0, 1, 2, 3].map(i => 'Slot ' + (i + 1) + ' pre (g)')];
+      $('weekly-print').innerHTML = '<h1>Continuous grow cycle summary</h1><p>' + start + ' to ' + end + ' (' + totalWeeks + ' week' + (totalWeeks === 1 ? '' : 's') + ') · Latest date with a reading in each week from grow start to finish; midday reservoir/environment and pre-measurement weights. Plant columns follow recorded slot numbers; verify identity if names changed. Blanks are unknown.</p><table><thead><tr>' + h.map(v => '<th>' + v + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
       document.body.classList.add('print-weekly');
       window.print();
       document.body.classList.remove('print-weekly');
@@ -2349,7 +2364,9 @@
         start.setUTCDate(start.getUTCDate() + 1);
       }
       $('coverage').innerHTML = html;
-      display('coverage-label', n + ' of 98 days contain recorded data.');
+      const allSorted = Object.keys(db.records).filter(d => populated(db.records[d])).sort();
+      const spanText = allSorted.length ? `Continuous span: ${allSorted[0]} → ${allSorted.at(-1)} (${allSorted.length} total recorded day${allSorted.length === 1 ? '' : 's'}) · ` : '';
+      display('coverage-label', spanText + n + ' of recent 98 days active.');
       $('dash-health').innerHTML = `<p>Storage: <strong>${storageBlocked ? 'Conflict / recovery required' : storageOK ? 'Available' : 'Unavailable'}</strong></p><p>${esc($('status').textContent)}</p><p>Backup exports are portable; browser storage is not a substitute for a backup.</p>`;
       $('dash-recent').innerHTML = Object.keys(db.records).sort().reverse().slice(0, 7).map(d => `<button data-open-date="${d}"><span>${d}</span><span>${esc(db.records[d].fields.area || 'Unspecified area')} · ${populated(db.records[d]) ? 'Recorded' : 'Blank'}</span></button>`).join('');
       renderTentFootprints();

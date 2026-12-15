@@ -1,7 +1,7 @@
-HYDRO STUDIO ELITE v8.8 — LIVE GOOGLE SEARCH GROUNDING & MODERN BOTANICAL UI
-===========================================================================
-New in v8.8:
-- Fixed the "Request contains an invalid argument" (HTTP 400) error by removing incompatible `thinkingConfig` and `responseMimeType` parameters from the Gemini REST API calls.
-- Enabled live Google Search Grounding (`tools: [{ google_search: {} }]`) in the Strain Encyclopedia lookup so new cultivars are actively researched from live web sources (THCFarmer, breeder releases, SeedFinder) with cited source names appended to the cultivar notes.
-- Upgraded the UI design with a botanical-emerald gradient header, live status pulse, pill workspace navigation bar, elevated card depth, soft metric summary tiles, and subtle hover transitions.
-- Bumped Service Worker cache to hydro-studio-elite-8-8.
+HYDRO STUDIO ELITE v8.9 — CONTINUOUS GROW CYCLE JOURNAL & AGRONOMIC DIAGNOSTIC ENGINE
+===================================================================================
+New in v8.9:
+- Updated branding to HYDRO STUDIO / 08.9 — ELITE EDITION · Continuous Grow Cycle Journal & Agronomic Diagnostic Engine.
+- Consolidated the 5 record management buttons (New date, Copy references, History & trends, Clear this record, Delete day) into a single clean "📋 Record Actions..." dropdown menu in the saved-records ribbon.
+- Converted the 14-week fixed history window into a Continuous Grow Cycle Journal spanning from your earliest grow start date through harvest and finish (unlimited weeks in Continuous grow history and Print grow cycle summary).
+- Bumped Service Worker cache to hydro-studio-elite-8-9.
