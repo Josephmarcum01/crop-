@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 8.9 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 9.0 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1003,6 +1003,94 @@
       background: #fff;
     }
 
+    
+    /* =========================================================================
+       MODULAR DRAGGABLE & CUSTOMIZABLE DASHBOARD WIDGETS
+       ========================================================================= */
+    .dash-widget-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dash-widget {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      position: relative;
+    }
+    .dash-widget.dragging {
+      opacity: 0.55;
+      border: 2px dashed var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+    .dash-widget.drag-over {
+      border-top: 3px solid var(--accent);
+      background: #f5fbf8;
+    }
+    .dash-widget-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e3ede8;
+      cursor: grab;
+      user-select: none;
+    }
+    .dash-widget-bar:active { cursor: grabbing; }
+    .dash-widget.collapsed .dash-widget-bar {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .dash-widget.collapsed .dash-widget-body {
+      display: none !important;
+    }
+    .dash-widget-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .dash-drag-grip {
+      color: var(--muted);
+      font-size: 15px;
+      letter-spacing: -1px;
+      cursor: grab;
+      padding: 2px 4px;
+      border-radius: 4px;
+      background: var(--wash);
+    }
+    .dash-widget-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dash-widget-controls button {
+      min-height: 28px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+    .dash-hidden-drawer {
+      background: var(--wash);
+      border: 1px dashed #9eb5a8;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     /* =========================================================================
        MOBILE / ANDROID RESPONSIVE BREAKPOINTS
        ========================================================================= */
@@ -1095,7 +1183,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 08.9</strong>
+      <strong>HYDRO STUDIO / 09.0</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1167,40 +1255,125 @@
         <p class="sub" id="dash-date"></p>
       </div>
       <div class="tools">
+        <button type="button" id="dash-preset-tent" onclick="applyDashPreset('tent-focus')" title="Put Active Tent Footprint at top and collapse secondary panels">⛺ Tent Focus</button>
+        <button type="button" id="dash-preset-all" onclick="applyDashPreset('full-overview')" title="Expand and show all dashboard widgets">📊 Show All</button>
         <button type="button" id="dash-diag-btn" onclick="launchDiagnosticFromLog()">🩺 Crop diagnostics</button>
         <button type="button" id="dash-open" class="primary">Open daily record</button>
       </div>
     </div>
-    <div class="dashcards" id="dash-cards"></div>
-    <div class="dashsplit">
-      <div class="tile">
-        <h2>Continuous grow coverage</h2>
-        <p class="sub">Full continuous log from first recorded start date through latest finish &middot; recent 98-day activity grid shown below.</p>
-        <div id="coverage" class="coverage"></div>
-        <p id="coverage-label" class="sub"></p>
-      </div>
-      <div class="tile">
-        <h2>Record status &amp; agronomic checks</h2>
-        <div id="dash-health"></div>
-        <button type="button" id="dash-audit">Check data integrity</button>
-      </div>
+
+    <!-- HIDDEN WIDGETS RESTORE BAR (appears when any widget is hidden) -->
+    <div id="dash-hidden-bar" class="dash-hidden-drawer" hidden>
+      <strong style="font-size:12px;color:var(--ink);">👁️ Hidden Panels (tap to restore):</strong>
+      <div id="dash-hidden-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
     </div>
-    <div class="tile" style="margin-bottom:14px;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-        <div>
-          <h2 style="margin:0;">Active tent footprint</h2>
-          <p class="sub" id="dash-tent-subtitle" style="margin:2px 0 0 0;"></p>
+
+    <!-- REORDERABLE & COLLAPSIBLE WIDGET CONTAINER -->
+    <div id="dash-widgets-container" class="dash-widget-grid">
+
+      <!-- WIDGET 1: ACTIVE TENT FOOTPRINT (Default Top & Expanded) -->
+      <div class="dash-widget" data-widget-id="tent" draggable="true">
+        <div class="dash-widget-bar">
+          <div class="dash-widget-title">
+            <span class="dash-drag-grip" title="Drag to reorder">⋮⋮</span>
+            <span>⛺ Active tent footprint</span>
+          </div>
+          <div class="dash-widget-controls">
+            <div class="tent-toggle-group" style="margin-right:4px;">
+              <button type="button" id="dash-btn-tent-2x2" aria-pressed="true" onclick="setActiveTent('2x2x4')">2×2×4</button>
+              <button type="button" id="dash-btn-tent-4x4" aria-pressed="false" onclick="setActiveTent('4x4x8')">4×4×8</button>
+            </div>
+            <button type="button" onclick="moveDashWidget('tent', -1)" title="Move up" aria-label="Move tent footprint up">▲</button>
+            <button type="button" onclick="moveDashWidget('tent', 1)" title="Move down" aria-label="Move tent footprint down">▼</button>
+            <button type="button" data-collapse-btn="tent" onclick="toggleDashWidgetCollapse('tent')" title="Collapse or expand">▾</button>
+            <button type="button" onclick="toggleDashWidgetHide('tent', true)" title="Hide panel">✕</button>
+          </div>
         </div>
-        <div class="tent-toggle-group">
-          <button type="button" id="dash-btn-tent-2x2" aria-pressed="true" onclick="setActiveTent('2x2x4')">2×2×4 Tent</button>
-          <button type="button" id="dash-btn-tent-4x4" aria-pressed="false" onclick="setActiveTent('4x4x8')">4×4×8 Flower Tent</button>
+        <div class="dash-widget-body">
+          <p class="sub" id="dash-tent-subtitle" style="margin:0 0 10px 0;"></p>
+          <div id="dash-tent-floor" class="tent-floor" style="max-width:300px;padding:14px;gap:10px;"></div>
         </div>
       </div>
-      <div id="dash-tent-floor" class="tent-floor" style="max-width:280px;padding:14px;gap:10px;"></div>
-    </div>
-    <div class="tile">
-      <h2>Recent records</h2>
-      <div id="dash-recent"></div>
+
+      <!-- WIDGET 2: KEY TELEMETRY KPIs -->
+      <div class="dash-widget" data-widget-id="kpis" draggable="true">
+        <div class="dash-widget-bar">
+          <div class="dash-widget-title">
+            <span class="dash-drag-grip" title="Drag to reorder">⋮⋮</span>
+            <span>📊 Live telemetry &amp; record KPIs</span>
+          </div>
+          <div class="dash-widget-controls">
+            <button type="button" onclick="moveDashWidget('kpis', -1)" title="Move up" aria-label="Move KPIs up">▲</button>
+            <button type="button" onclick="moveDashWidget('kpis', 1)" title="Move down" aria-label="Move KPIs down">▼</button>
+            <button type="button" data-collapse-btn="kpis" onclick="toggleDashWidgetCollapse('kpis')" title="Collapse or expand">▸</button>
+            <button type="button" onclick="toggleDashWidgetHide('kpis', true)" title="Hide panel">✕</button>
+          </div>
+        </div>
+        <div class="dash-widget-body">
+          <div class="dashcards" id="dash-cards" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+
+      <!-- WIDGET 3: CONTINUOUS GROW COVERAGE -->
+      <div class="dash-widget" data-widget-id="coverage" draggable="true">
+        <div class="dash-widget-bar">
+          <div class="dash-widget-title">
+            <span class="dash-drag-grip" title="Drag to reorder">⋮⋮</span>
+            <span>📅 Continuous grow coverage</span>
+          </div>
+          <div class="dash-widget-controls">
+            <button type="button" onclick="moveDashWidget('coverage', -1)" title="Move up" aria-label="Move coverage up">▲</button>
+            <button type="button" onclick="moveDashWidget('coverage', 1)" title="Move down" aria-label="Move coverage down">▼</button>
+            <button type="button" data-collapse-btn="coverage" onclick="toggleDashWidgetCollapse('coverage')" title="Collapse or expand">▸</button>
+            <button type="button" onclick="toggleDashWidgetHide('coverage', true)" title="Hide panel">✕</button>
+          </div>
+        </div>
+        <div class="dash-widget-body">
+          <p class="sub" style="margin-top:0;">Full continuous log from first recorded start date through latest finish &middot; recent 98-day activity grid shown below.</p>
+          <div id="coverage" class="coverage"></div>
+          <p id="coverage-label" class="sub" style="margin-bottom:0;"></p>
+        </div>
+      </div>
+
+      <!-- WIDGET 4: RECORD STATUS & AGRONOMIC CHECKS -->
+      <div class="dash-widget" data-widget-id="health" draggable="true">
+        <div class="dash-widget-bar">
+          <div class="dash-widget-title">
+            <span class="dash-drag-grip" title="Drag to reorder">⋮⋮</span>
+            <span>🛡️ Record status &amp; agronomic checks</span>
+          </div>
+          <div class="dash-widget-controls">
+            <button type="button" onclick="moveDashWidget('health', -1)" title="Move up" aria-label="Move status up">▲</button>
+            <button type="button" onclick="moveDashWidget('health', 1)" title="Move down" aria-label="Move status down">▼</button>
+            <button type="button" data-collapse-btn="health" onclick="toggleDashWidgetCollapse('health')" title="Collapse or expand">▸</button>
+            <button type="button" onclick="toggleDashWidgetHide('health', true)" title="Hide panel">✕</button>
+          </div>
+        </div>
+        <div class="dash-widget-body">
+          <div id="dash-health"></div>
+          <button type="button" id="dash-audit">Check data integrity</button>
+        </div>
+      </div>
+
+      <!-- WIDGET 5: RECENT RECORDS -->
+      <div class="dash-widget" data-widget-id="recent" draggable="true">
+        <div class="dash-widget-bar">
+          <div class="dash-widget-title">
+            <span class="dash-drag-grip" title="Drag to reorder">⋮⋮</span>
+            <span>🕒 Recent records</span>
+          </div>
+          <div class="dash-widget-controls">
+            <button type="button" onclick="moveDashWidget('recent', -1)" title="Move up" aria-label="Move recent records up">▲</button>
+            <button type="button" onclick="moveDashWidget('recent', 1)" title="Move down" aria-label="Move recent records down">▼</button>
+            <button type="button" data-collapse-btn="recent" onclick="toggleDashWidgetCollapse('recent')" title="Collapse or expand">▸</button>
+            <button type="button" onclick="toggleDashWidgetHide('recent', true)" title="Hide panel">✕</button>
+          </div>
+        </div>
+        <div class="dash-widget-body">
+          <div id="dash-recent"></div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -1651,7 +1824,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v8.9 / continuous grow record</div>
+      <div class="sub">v9.0 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -1904,6 +2077,7 @@
       calculate();
       populateDiagPlantDropdown();
       renderTentFootprints();
+      applyDashLayout();
     }
 
     function checked(raw, min = 0, max = Infinity, element) {
@@ -2341,6 +2515,201 @@
     $('overviewbody').addEventListener('click', e => { if (e.target.closest('[data-date]')) workspace('log'); });
 
     const populated = r => !!r && (Object.entries(r.fields).some(([k, v]) => v.trim() && !/^(name-|week$|area$|scale$|customScale$)/.test(k)) || r.events.some(e => Object.values(e).some(v => v.trim())));
+
+
+    // =========================================================================
+    // INTERACTIVE MODULAR DASHBOARD ENGINE (Drag-and-Drop, Collapse, Hide, Presets)
+    // =========================================================================
+    const DASH_LAYOUT_KEY = 'hydro-studio-dash-layout-v1';
+    const DASH_WIDGET_META = {
+      tent: '⛺ Active tent footprint',
+      kpis: '📊 Live telemetry & KPIs',
+      coverage: '📅 Continuous grow coverage',
+      health: '🛡️ Record status & checks',
+      recent: '🕒 Recent records'
+    };
+
+    function getDefaultDashLayout() {
+      // By default on first load: Active tent footprint is at the top and expanded,
+      // while the other 4 panels are neatly collapsed below so the user can expand or drag them whenever needed!
+      return {
+        order: ['tent', 'kpis', 'coverage', 'health', 'recent'],
+        collapsed: ['kpis', 'coverage', 'health', 'recent'],
+        hidden: []
+      };
+    }
+
+    function loadDashLayout() {
+      try {
+        const raw = localStorage.getItem(DASH_LAYOUT_KEY);
+        if (!raw) return getDefaultDashLayout();
+        const parsed = JSON.parse(raw);
+        const validIds = Object.keys(DASH_WIDGET_META);
+        const order = Array.isArray(parsed.order) ? parsed.order.filter(id => validIds.includes(id)) : [];
+        for (const id of validIds) if (!order.includes(id)) order.push(id);
+        return {
+          order,
+          collapsed: Array.isArray(parsed.collapsed) ? parsed.collapsed.filter(id => validIds.includes(id)) : [],
+          hidden: Array.isArray(parsed.hidden) ? parsed.hidden.filter(id => validIds.includes(id)) : []
+        };
+      } catch (e) {
+        return getDefaultDashLayout();
+      }
+    }
+
+    function saveDashLayout(state) {
+      try {
+        localStorage.setItem(DASH_LAYOUT_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function applyDashLayout() {
+      const container = $('dash-widgets-container');
+      if (!container) return;
+      const state = loadDashLayout();
+
+      // Reorder DOM nodes according to state.order
+      for (const id of state.order) {
+        const el = container.querySelector(`[data-widget-id="${id}"]`);
+        if (el) {
+          container.appendChild(el);
+          const isCollapsed = state.collapsed.includes(id);
+          const isHidden = state.hidden.includes(id);
+          el.classList.toggle('collapsed', isCollapsed);
+          el.hidden = isHidden;
+          const cBtn = el.querySelector(`[data-collapse-btn="${id}"]`);
+          if (cBtn) cBtn.textContent = isCollapsed ? '▸ Expand' : '▾ Collapse';
+        }
+      }
+
+      // Render hidden restore bar
+      const hiddenBar = $('dash-hidden-bar');
+      const hiddenChips = $('dash-hidden-chips');
+      if (hiddenBar && hiddenChips) {
+        if (state.hidden.length > 0) {
+          hiddenBar.hidden = false;
+          hiddenChips.innerHTML = state.hidden.map(id =>
+            `<button type="button" onclick="toggleDashWidgetHide('${id}', false)" style="min-height:28px;padding:3px 9px;font-size:11.5px;background:#fff;">+ Restore ${esc(DASH_WIDGET_META[id] || id)}</button>`
+          ).join('');
+        } else {
+          hiddenBar.hidden = true;
+          hiddenChips.innerHTML = '';
+        }
+      }
+    }
+
+    function moveDashWidget(id, dir) {
+      const state = loadDashLayout();
+      const idx = state.order.indexOf(id);
+      if (idx === -1) return;
+      // Find next visible neighbor in direction `dir` (-1 up, +1 down)
+      let targetIdx = idx + dir;
+      while (targetIdx >= 0 && targetIdx < state.order.length && state.hidden.includes(state.order[targetIdx])) {
+        targetIdx += dir;
+      }
+      if (targetIdx < 0 || targetIdx >= state.order.length) return;
+      const [moved] = state.order.splice(idx, 1);
+      state.order.splice(targetIdx, 0, moved);
+      saveDashLayout(state);
+      applyDashLayout();
+    }
+
+    function toggleDashWidgetCollapse(id) {
+      const state = loadDashLayout();
+      if (state.collapsed.includes(id)) {
+        state.collapsed = state.collapsed.filter(x => x !== id);
+      } else {
+        state.collapsed.push(id);
+      }
+      saveDashLayout(state);
+      applyDashLayout();
+    }
+
+    function toggleDashWidgetHide(id, hideFlag) {
+      const state = loadDashLayout();
+      if (hideFlag) {
+        if (!state.hidden.includes(id)) state.hidden.push(id);
+      } else {
+        state.hidden = state.hidden.filter(x => x !== id);
+        state.collapsed = state.collapsed.filter(x => x !== id);
+      }
+      saveDashLayout(state);
+      applyDashLayout();
+    }
+
+    function applyDashPreset(preset) {
+      if (preset === 'tent-focus') {
+        saveDashLayout({
+          order: ['tent', 'kpis', 'coverage', 'health', 'recent'],
+          collapsed: ['kpis', 'coverage', 'health', 'recent'],
+          hidden: []
+        });
+        setStatus('Dashboard set to Tent Focus (other panels collapsed below).');
+      } else if (preset === 'full-overview') {
+        const cur = loadDashLayout();
+        saveDashLayout({
+          order: cur.order,
+          collapsed: [],
+          hidden: []
+        });
+        setStatus('Expanded all dashboard panels.');
+      }
+      applyDashLayout();
+    }
+
+    function initDashDragAndDrop() {
+      const container = $('dash-widgets-container');
+      if (!container) return;
+      let draggedId = null;
+
+      container.addEventListener('dragstart', e => {
+        const card = e.target.closest('.dash-widget');
+        if (!card) return;
+        draggedId = card.dataset.widgetId;
+        card.classList.add('dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', draggedId);
+        }
+      });
+
+      container.addEventListener('dragend', e => {
+        const card = e.target.closest('.dash-widget');
+        if (card) card.classList.remove('dragging');
+        container.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+        draggedId = null;
+      });
+
+      container.addEventListener('dragover', e => {
+        e.preventDefault();
+        const overCard = e.target.closest('.dash-widget');
+        container.querySelectorAll('.drag-over').forEach(el => {
+          if (el !== overCard) el.classList.remove('drag-over');
+        });
+        if (overCard && overCard.dataset.widgetId !== draggedId) {
+          overCard.classList.add('drag-over');
+        }
+      });
+
+      container.addEventListener('drop', e => {
+        e.preventDefault();
+        const dropCard = e.target.closest('.dash-widget');
+        container.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+        if (!dropCard || !draggedId || dropCard.dataset.widgetId === draggedId) return;
+
+        const targetId = dropCard.dataset.widgetId;
+        const state = loadDashLayout();
+        const fromIdx = state.order.indexOf(draggedId);
+        const toIdx = state.order.indexOf(targetId);
+        if (fromIdx !== -1 && toIdx !== -1) {
+          state.order.splice(fromIdx, 1);
+          state.order.splice(toIdx, 0, draggedId);
+          saveDashLayout(state);
+          applyDashLayout();
+          setStatus('Dashboard layout updated.');
+        }
+      });
+    }
 
     function dashboard() {
       calculate();
@@ -4929,6 +5298,7 @@
     }
 
     loadSavedApiKey();
+    initDashDragAndDrop();
     initDiagnostics();
     const loaded = load();
     render();
