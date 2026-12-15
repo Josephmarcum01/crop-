@@ -1,5 +1,6 @@
-HYDRO STUDIO ELITE v9.6.2 — CACHE-CLEAR & RELIABILITY RELEASE
-============================================================
-- Added "🔄 Force Refresh App Cache" in the top-right Tools menu to purge stale Service Worker caches in one click.
-- Fixed CSS `.hidden` utility class and added startup diagnostics reporting.
-- Bumped Service Worker cache to hydro-studio-elite-9-6-2.
+HYDRO STUDIO ELITE v9.6 — MULTI-PHOTO & MULTI-REFERENCE DIAGNOSIS
+===================================================================
+Built directly on the verified v9.5 codebase:
+- Snap or upload up to 6 angles of ONE plant (whole plant, upper canopy, lower fan leaves, leaf underside, main stem/petiole, root zone) with per-photo angle labels.
+- Cross-references all photos simultaneously against live Google Search agronomy sources, your 7-day telemetry trend, prior saved Journal baseline photos, cultivar genetics, and rule-based pH/EC lockout checks.
+- Bumped Service Worker cache to hydro-studio-elite-9-6-multiref.
