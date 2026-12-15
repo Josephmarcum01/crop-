@@ -1,0 +1,2189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
+  <meta name="theme-color" content="#183d33" />
+  <title>Hydroponic | Measurement Studio 7 — Elite &amp; Crop Diagnostic Suite</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --ink: #183d33;
+      --ink-dark: #132f27;
+      --line: #d1ddd6;
+      --muted: #586c64;
+      --paper: #ffffff;
+      --wash: #edf4ef;
+      --calc: #f0f6f2;
+      --calc-ink: #1b5844;
+      --warn-bg: #fff3cd;
+      --warn-ink: #856404;
+      --err-bg: #fff0e8;
+      --err-ink: #9b3318;
+      --ok-bg: #d4eddf;
+      --ok-ink: #173b31;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      padding: 0 0 48px 0;
+      background: #edf2ef;
+      color: #172b24;
+      font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =========================================================================
+       HEADER & GLOBAL TOOLBAR
+       ========================================================================= */
+    header {
+      background: linear-gradient(110deg, #15392f, #24594a);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 12px rgba(19, 47, 39, 0.22);
+    }
+    header strong {
+      font-size: 19px;
+      letter-spacing: 0.1em;
+    }
+    header small {
+      display: block;
+      color: #bfdbce;
+      letter-spacing: 0.06em;
+      font-size: 10px;
+      margin-top: 3px;
+    }
+    .tools {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input, textarea { font: inherit; color: inherit; }
+    button {
+      border: 1px solid #b8cbc0;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    button:hover { background: #e5f0e9; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #29956d;
+      outline-offset: 1px;
+    }
+    header .tools button {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    header .tools button:hover { background: rgba(255, 255, 255, 0.22); }
+    header .tools button.primary, .primary {
+      background: #d4eddf;
+      color: #173b31;
+      border-color: #8ab6a0;
+    }
+    header .tools button.primary:hover, .primary:hover { background: #c2e5d1; }
+
+    /* =========================================================================
+       RECORD SWITCHER RIBBON & WORKSPACE NAVSTRIP
+       ========================================================================= */
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 24px;
+      background: #dce9e2;
+      border-bottom: 1px solid #c5d6cd;
+    }
+    .history label { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .history select {
+      max-width: 240px;
+      min-height: 36px;
+      padding: 5px 8px;
+      background: #fff;
+      border: 1px solid #9eb5a8;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .status {
+      margin-left: auto;
+      font-size: 12px;
+      max-width: 420px;
+      font-weight: 600;
+    }
+
+    .navstrip {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      max-width: 1440px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+    .navstrip button { flex: none; }
+    .navstrip button[aria-pressed="true"] {
+      background: #234e40;
+      color: #fff;
+      border-color: #234e40;
+    }
+    .navstrip span {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      flex: none;
+    }
+    .alert-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      display: inline-block;
+    }
+
+    /* =========================================================================
+       PANELS, CARDS & DAILY SHEET
+       ========================================================================= */
+    main, .elite-panel {
+      max-width: 1440px;
+      margin: 14px auto;
+      padding: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 3px 20px rgba(25, 59, 50, 0.07);
+    }
+
+    .drift-banner {
+      background: var(--warn-bg);
+      border: 1px solid #f5c66c;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--warn-ink);
+      font-size: 12.5px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+    }
+    h1 { font-size: 23px; margin: 0; color: var(--ink); }
+    .sub { font-size: 12px; color: var(--muted); }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1.1fr 0.7fr 1.5fr 0.8fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .meta label { font-size: 12px; font-weight: 600; }
+    .meta input, .meta select {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      border-radius: 6px;
+      display: block;
+      width: 100%;
+      margin-top: 3px;
+      min-height: 36px;
+      background: #fff;
+    }
+    #customScale[hidden] { display: none; }
+
+    .summary {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      background: var(--wash);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    .summary b {
+      display: block;
+      font-size: 17px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .warning { color: var(--err-ink); font-weight: 600; }
+    .invalid { background: var(--err-bg) !important; outline: 1px solid #b64a29 !important; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 0;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .grid .section { margin: 0; }
+    .bar {
+      background: #234e40;
+      color: #fff;
+      font-weight: 650;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bar button { font-size: 11px; padding: 3px 8px; min-height: 28px; }
+
+    .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 3px 4px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    th { background: var(--wash); font-size: 11px; }
+    th:first-child { width: 31%; }
+    td:first-child { font-weight: 600; }
+
+    td input, td select, td textarea {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 3px 3px;
+      font-size: 12px;
+      min-height: 24px;
+    }
+    td input[type="number"], td input.numeric {
+      text-align: right;
+      appearance: textfield;
+    }
+    input::-webkit-inner-spin-button { appearance: none; }
+    td output {
+      display: block;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc { background: var(--calc); color: var(--calc-ink); font-weight: 600; }
+
+    .irrig { min-width: 890px; }
+    .irrig th:first-child { width: 10%; }
+    .irrig th:last-child { width: 5%; }
+    .irrig td:first-child { font-weight: 400; }
+    .irrig tfoot td { background: #e3ede6; font-weight: 700; }
+
+    .note { font-size: 11px; color: var(--muted); padding: 6px 9px; line-height: 1.4; }
+    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+    .notes label { font-size: 11px; font-weight: 600; }
+    .notes input, .notes textarea {
+      display: block;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 5px 6px;
+      margin-top: 2px;
+      font-size: 12px;
+    }
+    .notes textarea { resize: vertical; min-height: 38px; }
+    .footer { font-size: 10px; color: var(--muted); }
+    .chart { padding: 6px 10px; }
+    .chart svg { display: block; width: 100%; height: 100px; }
+    details summary { cursor: pointer; padding: 6px 10px; color: var(--ink); font-size: 12px; font-weight: 600; }
+
+    /* =========================================================================
+       DASHBOARD, HISTORY, REVIEW & JOURNAL WORKSPACES
+       ========================================================================= */
+    .dashhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      font-weight: 800;
+      color: #52776a;
+      margin-bottom: 6px;
+    }
+    .dashhead h1 { font-size: 26px; }
+    .dashcards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tile, .dashcard {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      min-width: 0;
+    }
+    .dashcard { background: #f7faf8; }
+    .dashcard strong {
+      display: block;
+      font-size: 25px;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin: 5px 0;
+    }
+    .dashcard small { color: var(--muted); font-size: 11px; }
+    .dashsplit {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .tile h2 { font-size: 16px; color: var(--ink); margin: 0 0 8px; }
+    .coverage {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 4px;
+      max-width: 520px;
+    }
+    .coverage button {
+      min-height: 0;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid #d5e1d9;
+      border-radius: 4px;
+      background: #edf3ef;
+    }
+    .coverage button.has { background: #4f9272; border-color: #4f9272; }
+    .coverage button.current { outline: 2px solid #173b31; outline-offset: 1px; }
+    #dash-recent button {
+      width: 100%;
+      justify-content: space-between;
+      display: flex;
+      margin: 6px 0;
+      text-align: left;
+    }
+    #dash-health p { margin: 8px 0; }
+
+    .overview-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .overview-head h2 { margin: 0; color: var(--ink); }
+    .history-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin: 12px 0;
+    }
+    .history-controls label { font-size: 11px; font-weight: 600; }
+    .history-controls input, .history-controls select {
+      display: block;
+      max-width: 220px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px;
+      background: #fff;
+      min-height: 36px;
+    }
+    #trend {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    #trend svg { width: 100%; max-height: 180px; }
+    #overviewbody { max-height: 400px; overflow: auto; }
+    #overviewbody th:first-child { width: 22%; }
+    #overviewbody td button { font-size: 12px; padding: 4px 8px; }
+
+    .review-item { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+    .review-item h3 { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
+    .review-item p { margin: 5px 0; }
+
+    .journal-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .journal-fields label { font-size: 12px; font-weight: 600; }
+    .journal-fields input, .journal-fields select, .journal-fields textarea, #j-search {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-top: 4px;
+      min-height: 40px;
+    }
+    .wide { grid-column: 1 / -1; }
+    .journal-entry { border-top: 1px solid var(--line); padding: 12px 0; overflow-wrap: anywhere; }
+    .journal-entry h3 { font-size: 14px; margin: 5px 0; }
+    .journal-entry p { white-space: pre-wrap; margin: 5px 0; }
+    .journal-entry img { display: block; max-width: 100%; max-height: 200px; border-radius: 8px; margin: 8px 0; }
+    .journal-entry button { min-height: 30px; }
+    .entry-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .journal-entry small { color: var(--muted); }
+    #j-list { max-height: 650px; overflow: auto; }
+
+    /* =========================================================================
+       CROP DIAGNOSTIC ENGINE WORKSPACE
+       ========================================================================= */
+    .diag-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .diag-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .diag-pad { padding: 14px; }
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      background: var(--wash);
+      padding: 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    .slider-grid input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+      height: 24px;
+      cursor: pointer;
+    }
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .loc-btn {
+      text-align: left;
+      display: block;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-weight: 400;
+    }
+    .loc-btn.selected {
+      border: 2px solid var(--ink);
+      background: var(--wash);
+    }
+    .sym-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      min-height: 40px;
+    }
+    .sym-item.checked {
+      border-color: var(--ink);
+      background: var(--wash);
+    }
+    .sym-item input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      accent-color: var(--ink);
+      flex-shrink: 0;
+    }
+    .gate-banner {
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid #9ecbb2;
+    }
+    .gate-banner.warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: #f3c66f;
+      font-weight: 600;
+    }
+    .gate-banner.lockout {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border-color: #e6a895;
+      font-weight: 600;
+    }
+    .diag-hero {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--wash);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .leaf-frame {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .ph-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 88px;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+    .ph-track {
+      position: relative;
+      height: 14px;
+      background: #e4ece7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ph-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #24594a;
+      border-radius: 999px;
+    }
+    .ph-band.locked { background: #a8b8b0; }
+    .ph-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2.5px;
+      background: #b64a29;
+      z-index: 4;
+    }
+    .matrix-yes {
+      background: #fff0e8 !important;
+      color: #9b3318 !important;
+      font-weight: 700;
+      text-align: center !important;
+    }
+    .matrix-no {
+      color: #8fa199;
+      text-align: center !important;
+    }
+
+    /* =========================================================================
+       MOBILE / ANDROID RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media screen and (max-width: 820px) {
+      header { position: static; padding: 12px; }
+      header strong { font-size: 16px; }
+      .history { padding: 8px 12px; }
+      .history button, .navstrip button, header .tools button { min-height: 42px; }
+      .history .status { width: 100%; max-width: 100%; }
+      .navstrip { margin-top: 8px; }
+      main, .elite-panel { margin: 8px; padding: 14px; }
+      .grid, .diag-layout, .dashsplit, .journal-fields { grid-template-columns: 1fr; }
+      .meta { grid-template-columns: 1fr 1fr; }
+      .notes { grid-template-columns: 1fr; }
+      .dashcards { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .dashcard strong { font-size: 21px; }
+      .tablewrap table:not(.irrig) { min-width: 440px; }
+      td input, td textarea { min-height: 38px; font-size: 16px; }
+      .meta input, .meta select, .notes input, .notes textarea { min-height: 40px; font-size: 16px; }
+      .bar button { min-height: 36px; }
+    }
+
+    /* =========================================================================
+       PRINT STYLESHEET (DAILY SHEET & 14-WEEK SUMMARY)
+       ========================================================================= */
+    #weekly-print { display: none; }
+    @page { size: letter landscape; margin: 0.25in; }
+    @media print {
+      body { background: #fff; font-size: 8px; padding: 0; }
+      header, .history, .no-print, .summary, .drift-banner, .navstrip, .elite-panel, #diagnostic { display: none !important; }
+      #sheet[hidden] { display: block !important; }
+      main {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+        box-shadow: none;
+        border: 0;
+        border-radius: 0;
+      }
+      .top { padding-bottom: 3px; }
+      h1 { font-size: 16px; }
+      .sub { font-size: 8px; }
+      .meta { margin: 4px 0; gap: 5px; }
+      .meta label { font-size: 8px; }
+      .meta input, .meta select {
+        padding: 1px;
+        margin: 0;
+        font-size: 8px;
+        min-height: 12px;
+        border: 0;
+        border-bottom: 1px solid #aaa;
+      }
+      .grid { grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 5px; }
+      .section { margin-bottom: 5px; border-radius: 0; break-inside: avoid; }
+      .bar {
+        padding: 2px 5px;
+        font-size: 9px;
+        background: #e3ede6 !important;
+        color: #173b31 !important;
+        border-bottom: 1px solid #9aafa2;
+      }
+      table { font-size: 8px; }
+      th, td { padding: 1px 2px; border-color: #aebdb5; }
+      th { font-size: 7.5px; }
+      td input, td select, td textarea { font-size: 8px; padding: 0; min-height: 11px; line-height: 12px; }
+      td output { line-height: 12px; }
+      .tablewrap { overflow: visible; }
+      .irrig { min-width: 0; }
+      .irrig th:last-child { width: 12%; }
+      .irrig th:first-child { width: 9%; }
+      .notes { padding: 3px; gap: 3px; grid-template-columns: 1fr 1fr 1fr; }
+      .notes label { font-size: 7.5px; }
+      .notes input, .notes textarea { font-size: 8px; padding: 1px; min-height: 13px; margin: 0; }
+      .notes textarea { height: 22px; resize: none; }
+      .note, .footer { font-size: 7px; padding: 2px 3px; }
+      .print-weekly #sheet { display: none !important; }
+      .print-weekly #weekly-print[hidden] { display: block !important; }
+      body:not(.print-weekly) #weekly-print { display: none !important; }
+      .print-weekly #weekly-print table { table-layout: auto; }
+      .print-weekly #weekly-print th:first-child { width: 6%; }
+      .print-weekly #weekly-print th:nth-child(2) { width: 24%; }
+      .print-weekly #weekly-print td, .print-weekly #weekly-print th { padding: 4px; font-size: 9px; }
+      .print-weekly #weekly-print h1 { font-size: 20px; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP EXECUTIVE BAR -->
+  <header>
+    <div>
+      <strong>HYDRO STUDIO / 07</strong>
+      <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
+    </div>
+    <div class="tools">
+      <button type="button" id="install" hidden>Install app</button>
+      <button type="button" id="csv">Daily CSV</button>
+      <button type="button" id="allcsv">History CSV</button>
+      <button type="button" id="backup">Backup JSON</button>
+      <button type="button" id="restore">Import / restore</button>
+      <button type="button" id="qa">QA / integrity</button>
+      <input id="file" type="file" accept=".json,application/json" hidden />
+      <button type="button" id="print" class="primary">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- SAVED RECORDS & NAVIGATION RIBBON -->
+  <div class="history">
+    <label for="history">Saved records</label>
+    <select id="history"></select>
+    <button type="button" id="prev" aria-label="Previous date">‹</button>
+    <button type="button" id="next" aria-label="Next date">›</button>
+    <button type="button" id="new">New date</button>
+    <button type="button" id="copyref">Copy references</button>
+    <button type="button" id="showhistory">History &amp; trends</button>
+    <button type="button" id="clear">Clear this record</button>
+    <button type="button" id="delete-day">Delete day</button>
+    <span id="status" class="status" role="status"></span>
+  </div>
+
+  <!-- 6-WORKSPACE NAVIGATION STRIP -->
+  <nav class="navstrip no-print" aria-label="Workspace">
+    <button type="button" id="tab-dashboard" aria-pressed="true">Dashboard</button>
+    <button type="button" id="tab-log" aria-pressed="false">Daily log</button>
+    <button type="button" id="tab-diagnostic" aria-pressed="false">
+      Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden"></span>
+    </button>
+    <button type="button" id="tab-history" aria-pressed="false">14-week history</button>
+    <button type="button" id="tab-review" aria-pressed="false">Observation review</button>
+    <button type="button" id="tab-journal" aria-pressed="false">Photo &amp; equipment journal</button>
+    <span id="record-count"></span>
+  </nav>
+
+  <!-- WORKSPACE 1: DASHBOARD -->
+  <section id="dashboard" class="elite-panel no-print">
+    <div class="dashhead">
+      <div>
+        <div class="eyebrow">WORKSPACE / OVERVIEW</div>
+        <h1>Measurement dashboard</h1>
+        <p class="sub" id="dash-date"></p>
+      </div>
+      <div class="tools">
+        <button type="button" id="dash-diag-btn" onclick="launchDiagnosticFromLog()">🩺 Crop diagnostics</button>
+        <button type="button" id="dash-open" class="primary">Open daily record</button>
+      </div>
+    </div>
+    <div class="dashcards" id="dash-cards"></div>
+    <div class="dashsplit">
+      <div class="tile">
+        <h2>Record coverage</h2>
+        <p class="sub">Most recent 98 calendar days &middot; a filled cell means a saved record contains readings or notes.</p>
+        <div id="coverage" class="coverage"></div>
+        <p id="coverage-label" class="sub"></p>
+      </div>
+      <div class="tile">
+        <h2>Record status &amp; agronomic checks</h2>
+        <div id="dash-health"></div>
+        <button type="button" id="dash-audit">Check data integrity</button>
+      </div>
+    </div>
+    <div class="tile">
+      <h2>Recent records</h2>
+      <div id="dash-recent"></div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 2: 14-WEEK HISTORY & TRENDS -->
+  <aside id="overview" hidden class="elite-panel no-print">
+    <div class="overview-head">
+      <div>
+        <h2>Record history</h2>
+        <p class="sub">One record per date. Select a date to review its original measurements.</p>
+      </div>
+      <button type="button" id="closehistory">Close</button>
+    </div>
+    <div class="history-controls">
+      <label>From <input type="date" id="range-start" /></label>
+      <label>To <input type="date" id="range-end" /></label>
+      <label>Find <input id="history-search" placeholder="Date, area, notes" /></label>
+      <label>Trend
+        <select id="trend-metric">
+          <option value="res-ph-mid">Reservoir pH &middot; midday</option>
+          <option value="res-ec-mid">Reservoir EC &middot; midday</option>
+          <option value="res-level-mid">Reservoir volume &middot; midday</option>
+          <option value="res-temp-mid">Reservoir temperature &middot; midday</option>
+          <option value="env-temp-mid">Air temperature &middot; midday</option>
+          <option value="env-rh-mid">RH &middot; midday</option>
+          <option value="env-vpd-mid">VPD &middot; midday</option>
+          <option value="sub-pre-0">Plant 1 &middot; pre weight</option>
+          <option value="sub-pre-1">Plant 2 &middot; pre weight</option>
+          <option value="sub-pre-2">Plant 3 &middot; pre weight</option>
+          <option value="sub-pre-3">Plant 4 &middot; pre weight</option>
+        </select>
+      </label>
+      <button type="button" id="history-print">Print 14-week summary</button>
+    </div>
+    <div id="trend"></div>
+    <div id="overviewbody"></div>
+  </aside>
+
+  <!-- QA / INTEGRITY AUDIT MODAL -->
+  <section id="audit" class="elite-panel no-print" hidden>
+    <div class="overview-head">
+      <h2>Record integrity check</h2>
+      <button type="button" id="closeaudit">Close</button>
+    </div>
+    <div id="auditbody"></div>
+  </section>
+
+  <!-- WORKSPACE 3: OBSERVATION REVIEW -->
+  <section id="review" class="elite-panel no-print" hidden>
+    <div class="overview-head">
+      <div>
+        <h2>Observation review</h2>
+        <p class="sub">Review recorded values and measurement provenance. No automatic diagnosis or treatment recommendations.</p>
+      </div>
+      <button type="button" id="review-close">Back to log</button>
+    </div>
+    <div id="reviewbody"></div>
+  </section>
+
+  <!-- WORKSPACE 4: PHOTO & EQUIPMENT JOURNAL (IndexedDB) -->
+  <section id="journal" class="elite-panel no-print" hidden>
+    <div class="dashhead">
+      <div>
+        <div class="eyebrow">WORKSPACE / DOCUMENTATION</div>
+        <h1>Photo &amp; equipment journal</h1>
+        <p class="sub">Date-stamped evidence, calibration and maintenance records. Stored separately in IndexedDB; export a journal backup regularly.</p>
+      </div>
+      <div class="tools">
+        <button type="button" id="journal-backup">Export journal JSON</button>
+        <button type="button" id="journal-restore">Import journal JSON</button>
+        <input type="file" id="journal-file" accept="application/json,.json" hidden />
+      </div>
+    </div>
+    <div class="dashsplit">
+      <form id="journal-form" class="tile">
+        <h2>New journal entry</h2>
+        <div class="journal-fields">
+          <label>Date<input id="j-date" type="date" required /></label>
+          <label>Category
+            <select id="j-type">
+              <option>Observation</option>
+              <option>Calibration</option>
+              <option>Maintenance</option>
+              <option>Equipment inventory</option>
+            </select>
+          </label>
+          <label>Asset / subject<input id="j-subject" maxlength="120" required placeholder="Instrument ID or plant slot" /></label>
+          <label>Title<input id="j-title" maxlength="160" required /></label>
+          <label class="wide">Notes<textarea id="j-notes" maxlength="10000" rows="4"></textarea></label>
+          <label class="wide">Optional photo (JPEG, PNG or WebP, up to 4 MB)<input id="j-photo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+        </div>
+        <button class="primary" type="submit">Save journal entry</button>
+        <p id="journal-status" role="status" class="sub"></p>
+      </form>
+      <div class="tile">
+        <h2>Browse journal</h2>
+        <label class="sub">Search <input id="j-search" type="search" placeholder="Subject, category, notes or date" /></label>
+        <div id="j-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 5: CROP DIAGNOSTIC ENGINE -->
+  <section id="diagnostic" class="elite-panel no-print" hidden>
+    <div class="dashhead">
+      <div>
+        <div class="eyebrow">WORKSPACE / AGRONOMIC TRIAGE</div>
+        <h1>Crop health &amp; nutrient deficiency diagnostic engine</h1>
+        <p class="sub">pH-lockout gatekeeper &middot; mobile vs. immobile triage &middot; deficiency vs. toxicity, pathogen &amp; pest differential</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="syncLogToDiagnostic()">🔄 Sync active date readings</button>
+        <button type="button" class="primary" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="diag-layout">
+      <!-- LEFT COLUMN: 3-STEP TRIAGE -->
+      <div>
+        <div class="diag-box">
+          <div class="bar"><span>STEP 1 / Medium, Stage &amp; Live pH Lockout Gatekeeper</span></div>
+          <div class="diag-pad">
+            <div class="grid" style="margin-bottom:8px;">
+              <label style="font-size:12px;font-weight:700;">Growing Medium
+                <select id="diag-medium" onchange="runDiagnostic()" style="display:block;width:100%;margin-top:4px;min-height:36px;padding:6px;border:1px solid var(--line);border-radius:6px;">
+                  <option value="hydro" selected>Hydro / Rockwool (Target pH 5.5–6.5)</option>
+                  <option value="coco">Coco Coir (Target pH 5.5–6.5)</option>
+                  <option value="soil">Soil / Peat (Target pH 6.0–7.0)</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:700;">Growth Stage
+                <select id="diag-stage" onchange="runDiagnostic()" style="display:block;width:100%;margin-top:4px;min-height:36px;padding:6px;border:1px solid var(--line);border-radius:6px;">
+                  <option value="seedling">Seedling / Clone</option>
+                  <option value="veg">Vegetative</option>
+                  <option value="early_flower">Early Flower (Wks 1–3)</option>
+                  <option value="mid_flower" selected>Mid-Flower Bulk (Wks 4–6)</option>
+                  <option value="late_flower">Late Flower / Ripen (Wks 7+)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="slider-grid">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+                  <span>Active pH</span><span id="diag-ph-lbl" class="mono">5.90</span>
+                </div>
+                <input type="range" id="diag-ph" min="4.5" max="8.2" step="0.05" value="5.90" oninput="runDiagnostic()" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+                  <span>EC Delta (Out−In)</span><span id="diag-ec-lbl" class="mono">+0.25</span>
+                </div>
+                <input type="range" id="diag-ec" min="-0.5" max="2.0" step="0.05" value="0.25" oninput="runDiagnostic()" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+                  <span>Canopy VPD</span><span id="diag-vpd-lbl" class="mono">1.35</span>
+                </div>
+                <input type="range" id="diag-vpd" min="0.4" max="2.4" step="0.05" value="1.35" oninput="runDiagnostic()" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+                  <span>Canopy Temp</span><span id="diag-temp-lbl" class="mono">80°F</span>
+                </div>
+                <input type="range" id="diag-temp" min="62" max="96" step="0.5" value="80" oninput="runDiagnostic()" />
+              </div>
+            </div>
+
+            <div id="diag-gatekeeper" class="gate-banner"></div>
+          </div>
+        </div>
+
+        <div class="diag-box">
+          <div class="bar"><span>STEP 2 / Canopy Location (Mobile vs. Immobile Triage)</span></div>
+          <div class="diag-pad chip-grid" id="diag-loc-grid">
+            <button type="button" class="loc-btn selected" data-loc="lower" onclick="setDiagLoc('lower')">
+              <strong>⬇️ Lower / Older Leaves</strong>
+              <div class="sub">Mobile nutrients (N, P, K, Mg)</div>
+            </button>
+            <button type="button" class="loc-btn" data-loc="upper" onclick="setDiagLoc('upper')">
+              <strong>⬆️ Upper / New Growth</strong>
+              <div class="sub">Immobile (Ca, Fe, Mn, Zn, B, S) or light/heat</div>
+            </button>
+            <button type="button" class="loc-btn" data-loc="middle" onclick="setDiagLoc('middle')">
+              <strong>↔️ Middle Canopy</strong>
+              <div class="sub">Molybdenum (Mo) or mid-canopy PM</div>
+            </button>
+            <button type="button" class="loc-btn" data-loc="whole" onclick="setDiagLoc('whole')">
+              <strong>🌱 Whole Plant / Roots / Cola</strong>
+              <div class="sub">Watering, Pythium, Botrytis, pests</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="diag-box">
+          <div class="bar"><span>STEP 3 / Observed Visual Symptom Patterns</span></div>
+          <div class="diag-pad chip-grid" id="diag-sym-grid"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: DIFFERENTIAL OUTPUT & pH CHART -->
+      <div>
+        <div class="diag-box" style="border:2px solid var(--ink);">
+          <div class="bar">
+            <span>Differential Diagnosis &amp; Protocol</span>
+            <span id="diag-fit-badge" class="mono" style="font-size:11px;">STRONG FIT</span>
+          </div>
+          <div class="diag-pad">
+            <div class="diag-hero">
+              <div id="diag-leaf-svg" class="leaf-frame"></div>
+              <div>
+                <div id="diag-cat" class="sub mono" style="font-weight:700;text-transform:uppercase;"></div>
+                <h2 id="diag-title" style="margin:3px 0 4px 0;font-size:17px;color:var(--ink);"></h2>
+                <div id="diag-cues" class="sub"></div>
+              </div>
+            </div>
+
+            <div id="diag-stage-note" class="gate-banner warn" hidden style="margin-bottom:10px;"></div>
+            <p id="diag-phys" style="margin:0 0 10px 0;font-size:12.5px;"></p>
+
+            <div style="background:#fafcfb;border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:10px;">
+              <strong style="font-size:12px;color:var(--ink);">Recommended Remediation Steps:</strong>
+              <ol id="diag-steps" style="margin:6px 0 0 18px;padding:0;font-size:12.5px;"></ol>
+              <div class="sub mono" style="margin-top:8px;" id="diag-meta-info"></div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <strong style="font-size:11.5px;color:var(--muted);">Secondary Differentials to Rule Out:</strong>
+              <div id="diag-secondary" style="margin-top:5px;display:flex;flex-direction:column;gap:5px;"></div>
+            </div>
+
+            <button type="button" class="primary" style="width:100%;" onclick="sendDiagnosisToLog()">
+              📋 Copy Diagnosis &amp; Actions to Section 06
+            </button>
+          </div>
+        </div>
+
+        <div class="diag-box">
+          <div class="bar">
+            <span>Nutrient Uptake pH Availability Chart</span>
+            <span class="mono" style="font-size:11px;">Cursor pH: <b id="ph-cursor-val">5.90</b></span>
+          </div>
+          <div class="diag-pad" id="ph-bars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12-ELEMENT SYMPTOM MATRIX -->
+    <div class="diag-box">
+      <div class="bar"><span>12-Nutrient Symptom Reference Matrix</span></div>
+      <div class="tablewrap"><table id="sym-matrix" style="min-width:680px;"></table></div>
+    </div>
+  </section>
+
+  <!-- PRINT WEEKLY SUMMARY CONTAINER -->
+  <div id="weekly-print" hidden></div>
+
+  <!-- WORKSPACE 6: DAILY MEASUREMENT LOG SHEET -->
+  <main id="sheet" hidden>
+    <div id="drift-banner" class="drift-banner no-print" hidden>
+      <div>
+        <strong>⚠️ Agronomic Drift Detected:</strong>
+        <span id="drift-text"></span>
+      </div>
+      <button type="button" onclick="launchDiagnosticFromLog()">🩺 Triage in Diagnostic Engine →</button>
+    </div>
+
+    <div class="top">
+      <div>
+        <h1>Daily measurement log</h1>
+        <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
+      </div>
+      <div class="sub">v7.0 / local record</div>
+    </div>
+
+    <div class="meta">
+      <label>Date<input id="date" type="date" /></label>
+      <label>Week / day<input id="week" /></label>
+      <label>Stage / area<input id="area" /></label>
+      <label>PPM scale
+        <select id="scale">
+          <option value="500">500 (NaCl)</option>
+          <option value="700">700 (442)</option>
+          <option value="640">640 (factor)</option>
+          <option value="custom">Custom</option>
+        </select>
+        <input id="customScale" type="number" step="any" min="1" max="2000" placeholder="Multiplier" aria-label="Custom PPM multiplier" hidden />
+      </label>
+    </div>
+
+    <div class="summary">
+      <span>Recorded input <b id="sum-in">—</b></span>
+      <span>Recorded return <b id="sum-out">—</b></span>
+      <span>Matched return ratio <b id="sum-pct">—</b></span>
+      <span>EC difference <b id="sum-ec">—</b></span>
+      <span>Midday VPD <b id="sum-vpd">—</b></span>
+      <span id="warnings" class="warning" role="status"></span>
+    </div>
+
+    <div class="grid">
+      <section class="section">
+        <div class="bar">01 / Environment <button type="button" id="vpdcalc" class="no-print">Calculate VPD from measured temperatures</button></div>
+        <div class="tablewrap"><table id="env"></table></div>
+      </section>
+      <section class="section">
+        <div class="bar">02 / Reservoir</div>
+        <div class="tablewrap"><table id="res"></table></div>
+        <details class="no-print">
+          <summary>Additional reservoir snapshot / legacy readings</summary>
+          <div id="snapshot" class="notes"></div>
+        </details>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="section">
+        <div class="bar">03 / Rockwool reference (g unless noted)</div>
+        <div class="tablewrap"><table id="rw"></table></div>
+        <div class="note">Reference estimates are not independent measurements of plant mass.</div>
+      </section>
+      <section class="section">
+        <div class="bar">04 / Substrate observations</div>
+        <div class="tablewrap"><table id="sub"></table></div>
+      </section>
+    </div>
+
+    <section class="section">
+      <div class="bar">05 / Water delivery and drainage <span><button type="button" id="togglechart" class="no-print">Toggle chart</button> <button type="button" id="add" class="no-print">+ Event</button></span></div>
+      <div class="tablewrap"><table class="irrig" id="irr"></table></div>
+      <div class="note">Volumes are totals for the same measured plant/group, not per-plant values. Blank = unknown; zero = measured zero. Ratio and EC difference describe matched recorded events only. In recirculating systems, return volume is not necessarily leachate. pH summaries omitted.</div>
+      <div class="chart no-print" id="chart"></div>
+    </section>
+
+    <section class="section">
+      <div class="bar">06 / Equipment, batch and inspection</div>
+      <div class="notes" id="notes"></div>
+    </section>
+
+    <div class="footer">VWC = volumetric water content; pp = percentage points. PPM is calculated from EC and selected scale. Record observations, not inferred diagnoses. Printed sheet may span additional pages if events or notes exceed the standard layout.</div>
+  </main>
+
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id), KEY = 'hydro-log-v7', slots = ['on', 'mid', 'off'];
+    const env = [['temp', 'Air temp (°F)'], ['rh', 'RH (%)'], ['vpd', 'VPD (kPa)'], ['co2', 'CO₂ (ppm)'], ['leaf', 'Leaf temp (°F)'], ['ppfd', 'PPFD (µmol/m²/s)'], ['dli', 'DLI (mol/m²/d)']];
+    const res = [['level', 'Volume (L)'], ['ph', 'pH'], ['ec', 'EC (mS/cm)'], ['ppm', 'PPM (calc)', 1], ['temp', 'Temperature (°F)'], ['do', 'Dissolved O₂ (mg/L)'], ['added', 'Water added (L)']];
+    const rw = [['dry', 'Dry block'], ['unplanted', 'Unplanted, wet/drained'], ['planted', 'Planted, wet/drained'], ['mass', 'Est. plant mass', 1], ['pct', 'Plant % of total', 1], ['retained', 'Reference water', 1], ['volume', 'Block volume (cm³)']];
+    const sub = [['pre', 'Pre total weight (g)'], ['post', 'Post total weight (g)'], ['vwcpre', 'VWC pre (%)'], ['vwcpost', 'VWC post (%)'], ['delta', 'VWC change (pp)', 1], ['ec', 'Pore-water EC (mS/cm)'], ['temp', 'Root temp (°F)'], ['times', 'Pre/post times', 'text']];
+    const snapshotFields = [['tankName', 'Reservoir ID'], ['startVol', 'Start volume (legacy units)'], ['endVol', 'End volume (legacy units)'], ['ph', 'Snapshot pH (time unspecified)'], ['ec', 'Snapshot EC (mS/cm)'], ['temp', 'Snapshot temperature (°F)'], ['doOrp', 'DO / ORP (as recorded)'], ['notes', 'Snapshot notes']];
+    const noteFields = [['batch', 'Batch / stock tank ID'], ['source', 'Source-water pH / EC'], ['cal', 'Instrument / calibration date'], ['pump', 'Pump runtime / measured flow'], ['leak', 'Leak / equipment inspection'], ['san', 'Sanitizer / line cleaner'], ['ipm', 'IPM / lot / REI'], ['by', 'Recorded by'], ['health', 'Observations / plant health'], ['actions', 'Actions / follow-up'], ['extra', 'Additional notes']];
+    const eventFields = ['phase', 'time', 'scope', 'inMl', 'inPh', 'inEc', 'solTemp', 'outMl', 'outPh', 'outEc', 'notes'];
+
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const blankEvent = () => Object.fromEntries(eventFields.map(k => [k, '']));
+    const blank = () => ({ fields: { week: '', area: '', scale: '500', 'name-0': 'Lion Strength', 'name-1': 'GG4', 'name-2': 'GMO x Rootbeer', 'name-3': 'Dirty Taxi' }, events: Array.from({ length: 5 }, blankEvent) });
+
+    let db = { version: 7, active: today(), records: {} }, rec, storageOK = true, errors = [], storageBlocked = false, lastRaw = null;
+    let latestTelemetry = { midPh: null, ecDelta: null, midVpd: null, midTemp: null };
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const num = s => s == null || !/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(String(s).trim()) || !Number.isFinite(Number(s)) ? null : Number(s);
+    const fmt = (n, d = 1) => n === null || !Number.isFinite(n) ? '—' : n.toFixed(d);
+    const display = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+    function setStatus(s) { display('status', s); }
+
+    function save(force = false) {
+      if (storageBlocked && !force) { setStatus('Storage protected — back up your current work, then restore a valid backup.'); return false; }
+      try {
+        const current = localStorage.getItem(KEY);
+        if (current !== lastRaw) { storageBlocked = true; setStatus('Another tab changed records — export a backup and reload.'); return false; }
+        const raw = JSON.stringify(db);
+        localStorage.setItem(KEY, raw);
+        lastRaw = raw;
+        storageOK = true;
+        storageBlocked = false;
+        setStatus('Saved locally · ' + new Date().toLocaleTimeString());
+        return true;
+      } catch (e) {
+        storageOK = false;
+        setStatus('Storage unavailable — export a JSON backup before closing.');
+        return false;
+      }
+    }
+
+    function validDate(s) {
+      return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+    }
+
+    function validateDB(x) {
+      if (!x || ![2, 3, 4, 5, 6, 7].includes(x.version) || !validDate(x.active) || !x.records || typeof x.records !== 'object' || Array.isArray(x.records)) throw Error('Not a valid Studio v2–v7 backup');
+      if (Object.keys(x.records).length > 2000) throw Error('Too many records for a single import');
+      const out = { version: 7, active: x.active, records: {} };
+      for (const [date, r] of Object.entries(x.records)) {
+        if (!validDate(date) || !r || !r.fields || typeof r.fields !== 'object' || Array.isArray(r.fields) || !Array.isArray(r.events) || r.events.length > 1000 || Object.keys(r.fields).length > 400) throw Error('Invalid record: ' + date);
+        const fields = {};
+        for (const [k, v] of Object.entries(r.fields)) {
+          if (!/^[\w-]+$/.test(k) || ['__proto__', 'constructor', 'prototype'].includes(k) || typeof v !== 'string' || v.length > 10000) throw Error('Invalid field');
+          fields[k] = v;
+        }
+        out.records[date] = {
+          fields,
+          events: r.events.map(e => {
+            if (!e || typeof e !== 'object' || Array.isArray(e)) throw Error('Invalid event');
+            return Object.fromEntries(eventFields.map(k => {
+              const v = e[k] ?? '';
+              if (typeof v !== 'string' || v.length > 10000) throw Error('Invalid event field');
+              return [k, v];
+            }));
+          })
+        };
+      }
+      if (!Object.hasOwn(out.records, out.active) && Object.keys(out.records).length) throw Error('Active date missing from backup');
+      return out;
+    }
+
+    function load() {
+      try {
+        lastRaw = localStorage.getItem(KEY);
+        const raw = lastRaw ?? localStorage.getItem('hydro-log-v6') ?? localStorage.getItem('hydro-log-studio-v5') ?? localStorage.getItem('hydro-log-v4') ?? localStorage.getItem('hydro-log-v3') ?? localStorage.getItem('hydro-log-v2');
+        if (raw) {
+          db = parseBackup(JSON.parse(raw));
+          lastRaw = localStorage.getItem(KEY);
+        } else {
+          const legacy = localStorage.getItem('hydroponic_cultivation_studio_db_v4');
+          if (legacy) { db = parseBackup(JSON.parse(legacy)); lastRaw = localStorage.getItem(KEY); }
+        }
+        return true;
+      } catch (e) {
+        storageBlocked = true;
+        setStatus('Saved data could not be read or storage is unavailable. Export a backup before closing.');
+        return false;
+      }
+    }
+
+    function field(id, type = 'number', label = '') {
+      const val = rec.fields[id] ?? '';
+      return `<input data-field="${esc(id)}" id="${esc(id)}" aria-label="${esc(label || id)}" type="${type === 'number' ? 'text' : type}" ${type === 'number' ? 'inputmode="decimal" class="numeric"' : ''} value="${esc(val)}">`;
+    }
+
+    function matrix(id, rows, columns, headers) {
+      $(id).innerHTML = '<thead><tr><th>Measurement</th>' + headers.map(x => `<th>${x}</th>`).join('') + '</tr></thead><tbody>' +
+        rows.map(([k, label, kind]) => `<tr><td>${esc(label)}</td>${columns.map(c => {
+          const key = `${id}-${k}-${c}`;
+          return kind === 1 ? `<td class="calc"><output id="${key}">—</output></td>` : `<td>${field(key, kind === 'text' ? 'text' : 'number', label + ' ' + c)}</td>`;
+        }).join('')}</tr>`).join('') + '</tbody>';
+    }
+
+    function renderEvents() {
+      const header = ['Event', 'Time', 'Plant / group', 'Input mL', 'Input pH', 'Input EC', 'Input PPM', 'Temp °F', 'Runoff mL', 'Runoff %', 'Runoff pH', 'Runoff EC', 'Runoff PPM', 'Notes'];
+      const cols = ['phase', 'time', 'scope', 'inMl', 'inPh', 'inEc', 'inPpm', 'solTemp', 'outMl', 'pct', 'outPh', 'outEc', 'outPpm', 'notes'];
+      $('irr').innerHTML = '<thead><tr>' + header.map(h => `<th>${h}</th>`).join('') + '<th class="no-print">Del.</th></tr></thead><tbody>' +
+        rec.events.map((r, i) => '<tr>' + cols.map(k => ['inPpm', 'pct', 'outPpm'].includes(k)
+          ? `<td class="calc"><output id="e-${i}-${k}">—</output></td>`
+          : `<td><input aria-label="Event ${i + 1} ${k}" data-row="${i}" data-key="${k}" type="text" ${['phase', 'time', 'scope', 'notes'].includes(k) ? '' : 'inputmode="decimal" class="numeric"'} value="${esc(r[k])}"></td>`
+        ).join('') + `<td class="no-print"><button type="button" data-remove="${i}" aria-label="Delete event ${i + 1}">×</button></td></tr>`).join('') +
+        '</tbody><tfoot><tr><td colspan="3">Recorded totals / EC avg</td>' +
+        ['in', 'inph', 'inec', 'inppm', 'temp', 'out', 'pct', 'outph', 'outec', 'outppm', 'coverage'].map(k => `<td><output id="t-${k}">—</output></td>`).join('') +
+        '<td class="no-print"></td></tr></tfoot>';
+    }
+
+    function render() {
+      rec = db.records[db.active] ?? (db.records[db.active] = blank());
+      $('date').value = db.active;
+      for (const k of ['week', 'area', 'scale', 'customScale']) $(k).value = rec.fields[k] ?? (k === 'scale' ? '500' : '');
+      $('history').innerHTML = Object.keys(db.records).sort().reverse().map(d => `<option value="${d}">${d}</option>`).join('');
+      $('history').value = db.active;
+      display('record-count', Object.keys(db.records).length + ' saved date(s)');
+      $('snapshot').innerHTML = snapshotFields.map(([k, l]) => `<label>${esc(l)}${field('snapshot-' + k, 'text', l)}</label>`).join('');
+      matrix('env', env, ['target', ...slots], ['Reference', 'On +1h', 'Midday', 'Off +1h']);
+      matrix('res', res, slots, ['On +1h', 'Midday', 'Off +1h']);
+      matrix('rw', rw, [0, 1, 2, 3], [0, 1, 2, 3].map(i => field('name-' + i, 'text', 'Plant ' + (i + 1))));
+      matrix('sub', sub, [0, 1, 2, 3], [0, 1, 2, 3].map(i => `<span id="name-display-${i}">${esc(rec.fields['name-' + i] || 'Plant ' + (i + 1))}</span>`));
+      renderEvents();
+      $('notes').innerHTML = noteFields.map(([k, l]) => `<label>${esc(l)}${['health', 'actions', 'extra'].includes(k) ? `<textarea data-field="note-${k}" id="note-${k}" rows="2">${esc(rec.fields['note-' + k] ?? '')}</textarea>` : field('note-' + k, 'text', l)}</label>`).join('');
+      calculate();
+    }
+
+    function checked(raw, min = 0, max = Infinity, element) {
+      const n = num(raw);
+      if ((n === null && String(raw ?? '').trim() !== '') || (n !== null && (n < min || n > max))) {
+        if (element) element.classList.add('invalid');
+        errors.push('Out-of-range reading');
+        return null;
+      }
+      return n;
+    }
+
+    function read(k, min = 0, max = Infinity) { return checked(rec.fields[k], min, max, $(k)); }
+
+    function calculate() {
+      errors = [];
+      document.querySelectorAll('.invalid').forEach(e => e.classList.remove('invalid'));
+      const scale = scaleFor(rec.fields);
+      $('customScale').hidden = rec.fields.scale !== 'custom';
+      if (scale === null) errors.push('Invalid PPM multiplier');
+
+      for (const s of slots) {
+        const ec = read('res-ec-' + s);
+        display('res-ppm-' + s, ec === null || scale === null ? '—' : Math.round(ec * scale));
+        read('res-ph-' + s, 0, 14);
+        read('res-level-' + s);
+        read('res-added-' + s);
+        read('res-do-' + s);
+        read('res-temp-' + s, -459.67, 250);
+      }
+
+      for (const s of ['target', ...slots]) {
+        read('env-rh-' + s, 0, 100);
+        read('env-temp-' + s, -459.67, 250);
+        read('env-leaf-' + s, -459.67, 250);
+        for (const k of ['vpd', 'co2', 'ppfd', 'dli']) read('env-' + k + '-' + s);
+      }
+
+      for (let i = 0; i < 4; i++) {
+        display('name-display-' + i, rec.fields['name-' + i] || 'Plant ' + (i + 1));
+        const d = read('rw-dry-' + i), u = read('rw-unplanted-' + i), p = read('rw-planted-' + i), v = read('rw-volume-' + i, 0.001);
+        const retained = d !== null && u !== null && u >= d ? u - d : null;
+        const mass = u !== null && p !== null && p >= u ? p - u : null;
+        if ((d !== null && u !== null && u < d) || (u !== null && p !== null && p < u) || (retained !== null && v !== null && retained > v)) errors.push('Check reference weights');
+        display('rw-retained-' + i, fmt(retained));
+        display('rw-mass-' + i, fmt(mass));
+        display('rw-pct-' + i, mass !== null && p > 0 ? fmt(mass / p * 100) + '%' : '—');
+        const a = read('sub-vwcpre-' + i, 0, 100), b = read('sub-vwcpost-' + i, 0, 100);
+        display('sub-delta-' + i, a !== null && b !== null ? fmt(b - a) + ' pp' : '—');
+        read('sub-pre-' + i);
+        read('sub-post-' + i);
+        read('sub-ec-' + i);
+        read('sub-temp-' + i, -459.67, 250);
+      }
+
+      let ins = 0, outs = 0, ni = 0, no = 0, mi = 0, mo = 0, nm = 0, iw = 0, ow = 0, iv = 0, ov = 0, pairedIw = 0, pairedOw = 0, pairedIv = 0, pairedOv = 0;
+      const active = [];
+
+      rec.events.forEach((r, i) => {
+        const get = (k, max = Infinity) => checked(r[k], 0, max, document.querySelector(`[data-row="${i}"][data-key="${k}"]`));
+        const a = get('inMl'), b = get('outMl'), e = get('inEc'), f = get('outEc');
+        get('inPh', 14);
+        get('outPh', 14);
+        checked(r.solTemp, -459.67, 250, document.querySelector(`[data-row="${i}"][data-key="solTemp"]`));
+
+        if (a !== null) { ins += a; ni++; }
+        if (b !== null) { outs += b; no++; }
+        if (a !== null && b !== null && a > 0 && r.scope.trim()) {
+          mi += a; mo += b; nm++;
+          if (e !== null && f !== null && b > 0) {
+            pairedIw += e * a; pairedIv += a;
+            pairedOw += f * b; pairedOv += b;
+          }
+        }
+        if (a !== null && a > 0 && e !== null) { iw += e * a; iv += a; }
+        if (b !== null && b > 0 && f !== null) { ow += f * b; ov += b; }
+
+        display(`e-${i}-inPpm`, e === null || scale === null ? '—' : Math.round(e * scale));
+        display(`e-${i}-outPpm`, f === null || scale === null ? '—' : Math.round(f * scale));
+        display(`e-${i}-pct`, a > 0 && b !== null && r.scope.trim() ? fmt(b / a * 100) + '%' : '—');
+
+        if ((a !== null || b !== null) && !r.scope.trim()) errors.push('Specify plant/group for matched volume');
+        if (a !== null && b !== null && b > a) errors.push('Runoff exceeds input: verify scope and carryover');
+        if (a !== null && b === null) errors.push('Some return volumes unknown; ratio covers paired entries only');
+        if (a !== null || b !== null) active.push({ a, b, time: r.time || r.phase || String(i + 1) });
+      });
+
+      const inEC = iv ? iw / iv : null, outEC = ov ? ow / ov : null, delta = pairedIv && pairedOv ? pairedOw / pairedOv - pairedIw / pairedIv : null;
+      const pct = mi ? fmt(mo / mi * 100) + '%' : '—';
+      const values = { in: ni ? fmt(ins, 0) : '—', out: no ? fmt(outs, 0) : '—', inec: fmt(inEC, 2), outec: fmt(outEC, 2), inppm: inEC === null || scale === null ? '—' : Math.round(inEC * scale), outppm: outEC === null || scale === null ? '—' : Math.round(outEC * scale), pct, coverage: `${nm} matched`, inph: '—', outph: '—', temp: '—' };
+      for (const [k, v] of Object.entries(values)) display('t-' + k, v);
+
+      const midVpd = num(rec.fields['env-vpd-mid']);
+      const midPh = num(rec.fields['res-ph-mid']);
+      const midTemp = num(rec.fields['env-temp-mid']);
+
+      display('sum-in', ni ? fmt(ins, 0) + ' mL' : '—');
+      display('sum-out', no ? fmt(outs, 0) + ' mL' : '—');
+      display('sum-pct', pct + (nm ? ` (${nm} rows; ${fmt(mi, 0)} mL paired)` : ''));
+      display('sum-ec', delta === null ? '—' : `${delta >= 0 ? '+' : ''}${fmt(delta, 2)} mS/cm`);
+      display('sum-vpd', midVpd === null ? '—' : `${fmt(midVpd, 2)} kPa`);
+      display('warnings', [...new Set(errors)].join(' · '));
+
+      latestTelemetry = { midPh, ecDelta: delta, midVpd, midTemp };
+      evaluateDriftAlerts();
+      draw(active);
+    }
+
+    function evaluateDriftAlerts() {
+      const alerts = [];
+      const { midPh, ecDelta, midVpd, midTemp } = latestTelemetry;
+      if (midPh !== null && (midPh < 5.5 || midPh > 6.5)) alerts.push(`Reservoir Midday pH (${midPh.toFixed(2)}) outside 5.5–6.5 hydro range`);
+      if (ecDelta !== null && ecDelta > 0.50) alerts.push(`Matched EC Delta (+${ecDelta.toFixed(2)} mS/cm) exceeds +0.50 salt threshold`);
+      if (midVpd !== null && (midVpd < 0.75 || midVpd > 1.65)) alerts.push(`Midday VPD (${midVpd.toFixed(2)} kPa) outside 0.75–1.65 kPa window`);
+      if (midTemp !== null && midTemp > 85) alerts.push(`Midday Air Temp (${midTemp.toFixed(1)}°F) exceeds 85°F`);
+
+      const banner = $('drift-banner');
+      const dot = $('diag-alert-dot');
+      if (alerts.length > 0) {
+        $('drift-text').textContent = alerts.join(' • ');
+        banner.hidden = false;
+        dot.classList.remove('hidden');
+      } else {
+        banner.hidden = true;
+        dot.classList.add('hidden');
+      }
+    }
+
+    function draw(rows) {
+      const c = $('chart');
+      if (rows.length > 60) { c.textContent = 'More than 60 recorded events; use CSV for complete event detail.'; return; }
+      if (!rows.length) { c.innerHTML = ''; return; }
+      const max = Math.max(1, ...rows.flatMap(r => [r.a ?? 0, r.b ?? 0])), step = 890 / rows.length;
+      let parts = '';
+      rows.forEach((r, i) => {
+        const x = i * step + 40, w = Math.min(18, step * 0.34);
+        for (const [v, dx, col] of [[r.a, 0, '#285a47'], [r.b, w + 2, '#7bb99a']]) if (v !== null) parts += `<rect x="${x + dx}" y="${70 - v / max * 60}" width="${w}" height="${v / max * 60}" fill="${col}"/>`;
+        parts += `<text x="${x + w}" y="85" text-anchor="middle" font-size="9">${esc(r.time.slice(0, 12))}</text>`;
+      });
+      c.innerHTML = `<div class="sub">Recorded volumes · dark input / light runoff · missing values omitted · max ${fmt(max, 0)} mL</div><svg viewBox="0 0 980 90" role="img" aria-label="Recorded water volumes by event">${parts}</svg>`;
+    }
+
+    function scaleFor(f) { const n = num(f.scale === 'custom' ? f.customScale : (f.scale || '500')); return n !== null && n > 0 && n <= 2000 ? n : null; }
+
+    function selectDate(d) {
+      if (!validDate(d)) { $('date').value = db.active; return; }
+      db.active = d;
+      render();
+      save();
+      if ($('tab-review').getAttribute('aria-pressed') === 'true') reviewRecord();
+      if ($('tab-history').getAttribute('aria-pressed') === 'true') overview();
+      if (!$('dashboard').hidden) dashboard();
+      if (!$('journal').hidden) $('j-date').value = db.active;
+    }
+
+    $('sheet').addEventListener('input', e => {
+      const t = e.target;
+      if (t.dataset.field) rec.fields[t.dataset.field] = t.value;
+      else if (t.dataset.row !== undefined) rec.events[Number(t.dataset.row)][t.dataset.key] = t.value;
+      else if (['week', 'area', 'scale', 'customScale'].includes(t.id)) rec.fields[t.id] = t.value;
+      else return;
+      calculate();
+      save();
+    });
+
+    $('scale').addEventListener('change', e => { rec.fields.scale = e.target.value; calculate(); save(); });
+    $('date').addEventListener('change', e => selectDate(e.target.value));
+    $('history').onchange = e => selectDate(e.target.value);
+    $('new').onclick = () => { const d = prompt('Date for new or existing record (YYYY-MM-DD)', today()); if (d !== null) { if (validDate(d)) selectDate(d); else setStatus('Enter a valid date.'); } };
+    $('clear').onclick = () => { if (confirm('Clear this date’s measurements? Export a backup first if needed.')) { db.records[db.active] = blank(); render(); save(); } };
+    $('add').onclick = () => { if (rec.events.length >= 1000) { setStatus('Event limit reached'); return; } rec.events.push(blankEvent()); renderEvents(); calculate(); save(); };
+    $('irr').onclick = e => { const b = e.target.closest('[data-remove]'); if (!b) return; const i = Number(b.dataset.remove); if (Object.values(rec.events[i]).some(Boolean) && !confirm('Delete this recorded event?')) return; rec.events.splice(i, 1); renderEvents(); calculate(); save(); };
+
+    function download(name, data, type) { const u = URL.createObjectURL(new Blob([data], { type })); const a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    const csvCell = v => { let s = String(v ?? ''); if (/^[\s\uFEFF]*[=+\-@]/.test(s) && num(s) === null) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+
+    $('csv').onclick = () => {
+      const lines = [['Date', db.active], ['Week', rec.fields.week], ['Area', rec.fields.area], ['PPM scale', scaleFor(rec.fields) ?? 'Unknown'], []];
+      for (const id of ['env', 'res', 'rw', 'sub', 'irr']) {
+        lines.push([id.toUpperCase()]);
+        for (const tr of $(id).rows) lines.push([...tr.cells].filter(td => !td.classList.contains('no-print')).map(td => td.querySelector('input,select,textarea')?.value ?? td.textContent.trim()));
+        lines.push([]);
+      }
+      for (const [k, l] of snapshotFields) lines.push([l, rec.fields['snapshot-' + k]]);
+      for (const [k, l] of noteFields) lines.push([l, rec.fields['note-' + k]]);
+      download('measurement-' + db.active + '.csv', '\uFEFF' + lines.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+    };
+
+    $('backup').onclick = () => download('measurement-backup-' + today() + '.json', JSON.stringify(db, null, 2), 'application/json');
+    $('restore').onclick = () => $('file').click();
+    $('file').onchange = async e => {
+      try {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > 10e6) throw Error('Backup too large');
+        const x = parseBackup(JSON.parse(await f.text()));
+        const conflicts = Object.keys(x.records).filter(d => Object.hasOwn(db.records, d));
+        if (confirm('Import ' + Object.keys(x.records).length + ' date(s). ' + conflicts.length + ' existing date(s) will be replaced; other dates will be retained. Continue?')) {
+          if (storageBlocked) { setStatus('Storage blocked — export work and reload before importing.'); return; }
+          const old = db;
+          db = { version: 7, active: x.active, records: { ...db.records, ...x.records } };
+          if (!save()) { db = old; return; }
+          render();
+        }
+      } catch (err) {
+        setStatus('Restore rejected: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    };
+    $('print').onclick = () => window.print();
+
+    function stepDate(n) { const d = new Date(db.active + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); selectDate(d.toISOString().slice(0, 10)); }
+    $('prev').onclick = () => stepDate(-1);
+    $('next').onclick = () => stepDate(1);
+
+    $('copyref').onclick = () => {
+      const dates = Object.keys(db.records).filter(d => d < db.active).sort();
+      if (!dates.length) { setStatus('No earlier date available'); return; }
+      const source = dates.at(-1);
+      if (!confirm('Copy plant names, scale, dry block, unplanted reference and block volume from ' + source + '? Existing reference fields will be replaced.')) return;
+      for (const [k, v] of Object.entries(db.records[source].fields)) if (/^(name-|rw-(dry|unplanted|volume)-)/.test(k) || k === 'scale' || k === 'customScale') rec.fields[k] = v;
+      render();
+      save();
+    };
+
+    function filteredDates() {
+      const a = $('range-start').value, b = $('range-end').value, q = $('history-search').value.trim().toLowerCase();
+      return Object.keys(db.records).filter(d => (!a || d >= a) && (!b || d <= b) && (!q || [d, ...Object.values(db.records[d].fields)].join(' ').toLowerCase().includes(q))).sort().reverse();
+    }
+
+    function overview() {
+      const dates = filteredDates();
+      $('overviewbody').innerHTML = '<p class="sub">' + dates.length + ' saved date(s) · ' + (dates[dates.length - 1] || '—') + ' to ' + (dates[0] || '—') + '</p><table><thead><tr><th>Date</th><th>Week / area</th><th>Recorded events</th><th>Notes</th></tr></thead><tbody>' +
+        dates.map(d => { const r = db.records[d]; return '<tr><td><button data-date="' + d + '">' + d + '</button></td><td>' + esc([r.fields.week, r.fields.area].filter(Boolean).join(' / ')) + '</td><td>' + r.events.filter(e => Object.values(e).some(v => String(v).trim())).length + '</td><td>' + esc((r.fields['note-health'] || '').slice(0, 100)) + '</td></tr>'; }).join('') + '</tbody></table>';
+      $('overview').hidden = false;
+      drawTrend(dates);
+    }
+
+    function openHistoryRange() {
+      if (!$('range-end').value) {
+        $('range-end').value = db.active;
+        const d = new Date(db.active + 'T12:00:00Z');
+        d.setUTCDate(d.getUTCDate() - 97);
+        $('range-start').value = d.toISOString().slice(0, 10);
+      }
+      overview();
+    }
+
+    for (const k of ['range-start', 'range-end', 'history-search', 'trend-metric']) $(k).addEventListener('input', overview);
+
+    function drawTrend(dates) {
+      const key = $('trend-metric').value, arr = dates.slice().reverse().map(d => ({ d, v: num(db.records[d].fields[key]) })).filter(x => x.v !== null);
+      if (!arr.length) { $('trend').textContent = 'No readings for this metric in the selected dates.'; return; }
+      const lo = Math.min(...arr.map(x => x.v)), hi = Math.max(...arr.map(x => x.v)), span = hi - lo || 1, t0 = Date.parse(arr[0].d), dt = Date.parse(arr.at(-1).d) - t0 || 1;
+      const points = arr.map(x => [55 + (Date.parse(x.d) - t0) / dt * 825, 110 - (x.v - lo) / span * 80]);
+      $('trend').innerHTML = '<p class="sub">' + esc($('trend-metric').selectedOptions[0].textContent) + ' · ' + arr.length + ' recorded values · no interpolation</p><svg viewBox="0 0 930 145" role="img" aria-label="Historical measurement points"><path d="M55 15V110H880" stroke="#aabbb1" fill="none"/>' + points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#275347"/>`).join('') + `<text x="5" y="32" font-size="11">${fmt(hi, 2)}</text><text x="5" y="113" font-size="11">${fmt(lo, 2)}</text><text x="55" y="132" font-size="11">${arr[0].d}</text><text x="880" y="132" text-anchor="end" font-size="11">${arr.at(-1).d}</text></svg>`;
+    }
+
+    function weeklyReport() {
+      const end = $('range-end').value || db.active, dt = new Date(end + 'T12:00:00Z');
+      dt.setUTCDate(dt.getUTCDate() - 97);
+      const start = dt.toISOString().slice(0, 10);
+      const fields = ['res-ph-mid', 'res-ec-mid', 'res-level-mid', 'env-temp-mid', 'env-rh-mid', 'sub-pre-0', 'sub-pre-1', 'sub-pre-2', 'sub-pre-3'];
+      const rows = [];
+      for (let w = 0; w < 14; w++) {
+        const from = dt.toISOString().slice(0, 10);
+        dt.setUTCDate(dt.getUTCDate() + 6);
+        const to = dt.toISOString().slice(0, 10);
+        dt.setUTCDate(dt.getUTCDate() + 1);
+        const ds = Object.keys(db.records).filter(d => d >= from && d <= to);
+        const latest = ds.sort().reverse().find(d => fields.some(k => num(db.records[d].fields[k]) !== null));
+        rows.push([w + 1, from + ' – ' + to, ds.length, latest || '—', ...fields.map(k => latest ? db.records[latest].fields[k] || '—' : '—')]);
+      }
+      const h = ['Week', 'Date range', 'Saved days', 'Latest reading date', 'Reservoir pH', 'EC (mS/cm)', 'Volume (L)', 'Air °F', 'RH %', ...[0, 1, 2, 3].map(i => 'Slot ' + (i + 1) + ' pre (g)')];
+      $('weekly-print').innerHTML = '<h1>14-week measurement summary</h1><p>' + start + ' to ' + end + ' · Latest date with a reading in each week; midday reservoir/environment and pre-measurement weights. Plant columns follow recorded slot numbers; verify identity if names changed. Blanks are unknown.</p><table><thead><tr>' + h.map(v => '<th>' + v + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      document.body.classList.add('print-weekly');
+      window.print();
+      document.body.classList.remove('print-weekly');
+    }
+    $('history-print').onclick = weeklyReport;
+
+    $('allcsv').onclick = () => {
+      const rows = [['Date', 'Section', 'Field', 'Value']];
+      for (const d of Object.keys(db.records).sort()) {
+        const r = db.records[d];
+        for (const [k, v] of Object.entries(r.fields)) if (v !== '') rows.push([d, 'measurement', k, v]);
+        r.events.forEach((event, i) => { for (const [k, v] of Object.entries(event)) if (v !== '') rows.push([d, 'event ' + (i + 1), k, v]); });
+      }
+      download('measurement-history-' + today() + '.csv', '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+    };
+
+    window.addEventListener('storage', e => { if (e.key === KEY && e.newValue !== lastRaw) { storageBlocked = true; setStatus('Another tab changed records — export a backup and reload.'); } });
+    window.addEventListener('beforeunload', e => { if (!storageOK || storageBlocked) { e.preventDefault(); e.returnValue = ''; } });
+
+    function parseBackup(x) {
+      if (x && [2, 3, 4, 5, 6, 7].includes(x.version)) return validateDB(x);
+      if (x && x.schemaVersion === 4 && x.records && typeof x.records === 'object' && !Array.isArray(x.records)) {
+        const entries = Object.entries(x.records); if (!entries.length || entries.length > 2000) throw Error('Invalid archive size');
+        const records = {}; let active = null;
+        for (const [id, r] of entries) {
+          const converted = parseBackup(r), date = converted.active;
+          if (Object.hasOwn(records, date)) throw Error('Multiple records on ' + date + '; export them separately or resolve duplicate dates first');
+          records[date] = converted.records[date]; if (id === x.activeRecordId) active = date;
+        }
+        return validateDB({ version: 7, active: active || Object.keys(records).sort().at(-1), records });
+      }
+      if (!x || !validDate(x.metaDate) || !Array.isArray(x.cultivars) || x.cultivars.length !== 4 || !Array.isArray(x.irrigationRows) || x.irrigationRows.length > 1000 || !x.env || !x.rw || !x.sub || !x.sign) throw Error('Unrecognized legacy backup');
+      const r = blank(), f = r.fields;
+      const put = (k, v) => { if (v == null) return; if (!['string', 'number'].includes(typeof v) || String(v).length > 10000) throw Error('Invalid legacy value'); f[k] = String(v); };
+      for (const [k] of snapshotFields) put('snapshot-' + k, x.reservoir?.[k]);
+      put('week', x.metaWeek); put('area', x.metaStage);
+      const rawScale = x.ppmScale;
+      put('scale', rawScale === 'other' ? 'custom' : rawScale == null ? '500' : ['500', '700', '640'].includes(String(rawScale)) ? rawScale : 'custom');
+      put('customScale', rawScale === 'other' ? x.customPpmFactor : !['500', '700', '640'].includes(String(rawScale)) && rawScale != null ? rawScale : x.customPpmFactor);
+      x.cultivars.forEach((v, i) => put('name-' + i, v));
+      for (const [k] of env) for (const t of ['target', ...slots]) put('env-' + k + '-' + t, x.env[k]?.[t]);
+      for (const [k] of rw) for (let i = 0; i < 4; i++) if (['dry', 'unplanted', 'planted', 'volume'].includes(k)) put('rw-' + k + '-' + i, x.rw[k]?.[i]);
+      for (const [old, k] of [['vwcPre', 'vwcpre'], ['vwcPost', 'vwcpost'], ['poreEc', 'ec'], ['rootTemp', 'temp']]) for (let i = 0; i < 4; i++) put('sub-' + k + '-' + i, x.sub[old]?.[i]);
+      for (const [old, k] of [['batch', 'batch'], ['sanitizer', 'san'], ['ipm', 'ipm'], ['epa', 'extra'], ['health', 'health'], ['actions', 'actions'], ['recorded', 'by']]) put('note-' + k, x.sign[old]);
+      f['note-extra'] = [f['note-extra'], x.notes, x.subReadingTimes ? 'Reading times: ' + x.subReadingTimes : '', 'Legacy import: original volume scope ' + (x.volScope || 'unspecified') + '. Review measurement basis before using ratios. Reservoir snapshot retained separately.'].filter(Boolean).join('\n');
+      r.events = x.irrigationRows.map(e => {
+        if (!e || typeof e !== 'object' || Array.isArray(e)) throw Error('Invalid legacy event');
+        const row = blankEvent();
+        for (const k of eventFields) { const v = e[k] ?? ''; if (!['string', 'number'].includes(typeof v) || String(v).length > 10000) throw Error('Invalid legacy event field'); row[k] = String(v); }
+        if (x.volScope !== 'zone_total') {
+          if (row.inMl !== '' || row.outMl !== '') row.notes = [row.notes, 'Legacy volume scope ' + (x.volScope || 'unspecified') + ': input ' + (row.inMl || 'unknown') + ' mL; return ' + (row.outMl || 'unknown') + ' mL (verify totals)'].filter(Boolean).join(' | ');
+          row.inMl = ''; row.outMl = '';
+        }
+        row.scope = '';
+        return row;
+      });
+      return validateDB({ version: 7, active: x.metaDate, records: { [x.metaDate]: r } });
+    }
+
+    function measuredVpd(air, rh, leaf) {
+      if (![air, rh, leaf].every(Number.isFinite) || rh < 0 || rh > 100 || air < -40 || air > 150 || leaf < -40 || leaf > 150) return null;
+      const sat = f => { const c = (f - 32) * 5 / 9; return 0.61078 * Math.exp(17.27 * c / (c + 237.3)); };
+      return sat(leaf) - sat(air) * rh / 100;
+    }
+
+    $('vpdcalc').onclick = () => {
+      let n = 0, skipped = 0;
+      for (const slot of slots) {
+        const a = num(rec.fields['env-temp-' + slot]), h = num(rec.fields['env-rh-' + slot]), l = num(rec.fields['env-leaf-' + slot]), v = measuredVpd(a, h, l);
+        if (v === null || v < 0) { skipped++; continue; }
+        const k = 'env-vpd-' + slot;
+        if (rec.fields[k] !== undefined && rec.fields[k] !== '' && !confirm('Replace existing VPD for ' + slot + ' with calculated value?')) continue;
+        rec.fields[k] = v.toFixed(2);
+        n++;
+      }
+      if (n) { render(); save(); }
+      setStatus('VPD: ' + n + ' calculated; ' + skipped + ' missing/invalid or condensation-risk readings skipped. Measured leaf temperature required.');
+    };
+
+    $('togglechart').onclick = () => { $('chart').hidden = !$('chart').hidden; };
+
+    function reviewRecord() {
+      calculate();
+      const f = rec.fields;
+      const list = [['Record date', db.active], ['PPM conversion factor', scaleFor(f) ?? 'Unspecified'], ['Observed inputs', $('sum-in').textContent], ['Observed returns', $('sum-out').textContent], ['Matched return ratio', $('sum-pct').textContent], ['Recorded EC difference', $('sum-ec').textContent], ['Recorded observations', f['note-health'] || 'Not recorded'], ['Recorded follow-up', f['note-actions'] || 'Not recorded']];
+      const warnings = [...new Set(errors)];
+      $('reviewbody').innerHTML = '<div class="grid">' + list.map(([k, v]) => '<div class="review-item"><h3>' + esc(k) + '</h3><p>' + esc(v) + '</p></div>').join('') + '</div><div class="review-item"><h3>Measurement consistency</h3><p>' + esc(warnings.length ? warnings.join(' · ') : 'No consistency warnings detected. Missing values remain unknown.') + '</p></div>';
+    }
+
+    $('delete-day').onclick = () => {
+      if (storageBlocked) { setStatus('Storage conflict — back up and reload first.'); return; }
+      if (!confirm('Permanently delete ' + db.active + '? Export a backup before deleting.')) return;
+      const old = db, records = { ...db.records };
+      delete records[db.active];
+      const active = Object.keys(records).sort().at(-1) || today();
+      if (!records[active]) records[active] = blank();
+      db = { version: 7, active, records };
+      if (save()) { render(); workspace('log'); } else db = old;
+    };
+
+    // =========================================================================
+    // WORKSPACE SWITCHING & DASHBOARD
+    // =========================================================================
+    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'history', 'review', 'journal'];
+    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', history: 'overview', review: 'review', journal: 'journal' };
+
+    function workspace(name) {
+      for (const k of ALL_WORKSPACES) {
+        const tabBtn = $('tab-' + k);
+        if (tabBtn) tabBtn.setAttribute('aria-pressed', String(k === name));
+        const panel = $(PANEL_IDS[k]);
+        if (panel) panel.hidden = k !== name;
+      }
+      if (name === 'dashboard') dashboard();
+      else if (name === 'history') openHistoryRange();
+      else if (name === 'review') reviewRecord();
+      else if (name === 'diagnostic') runDiagnostic();
+      else if (name === 'journal') { $('j-date').value = db.active; renderJournal(); }
+    }
+
+    $('tab-dashboard').onclick = () => workspace('dashboard');
+    $('tab-log').onclick = () => workspace('log');
+    $('tab-diagnostic').onclick = () => workspace('diagnostic');
+    $('tab-history').onclick = () => workspace('history');
+    $('tab-review').onclick = () => workspace('review');
+    $('tab-journal').onclick = () => workspace('journal');
+    $('showhistory').onclick = () => workspace('history');
+    $('closehistory').onclick = () => workspace('log');
+    $('review-close').onclick = () => workspace('log');
+    $('dash-open').onclick = () => workspace('log');
+    $('dash-audit').onclick = () => $('qa').click();
+    $('overviewbody').addEventListener('click', e => { if (e.target.closest('[data-date]')) workspace('log'); });
+
+    const populated = r => !!r && (Object.entries(r.fields).some(([k, v]) => v.trim() && !/^(name-|week$|area$|scale$|customScale$)/.test(k)) || r.events.some(e => Object.values(e).some(v => v.trim())));
+
+    function dashboard() {
+      calculate();
+      const f = rec.fields;
+      display('dash-date', db.active + ' · ' + (f.area || 'No area entered'));
+      const items = [
+        ['Saved dates', Object.keys(db.records).length, 'Local archive'],
+        ['Midday reservoir pH', fmt(num(f['res-ph-mid']), 2), 'Recorded reading'],
+        ['Midday EC', fmt(num(f['res-ec-mid']), 2), 'mS/cm'],
+        ['Record checks', new Set(errors).size, 'Consistency warnings']
+      ];
+      $('dash-cards').innerHTML = items.map(([a, b, c]) => `<div class="dashcard"><small>${esc(a)}</small><strong>${esc(b)}</strong><small>${esc(c)}</small></div>`).join('');
+
+      const start = new Date(db.active + 'T12:00:00Z');
+      start.setUTCDate(start.getUTCDate() - 97);
+      let n = 0, html = '';
+      for (let i = 0; i < 98; i++) {
+        const date = start.toISOString().slice(0, 10), has = populated(db.records[date]);
+        if (has) n++;
+        html += `<button data-open-date="${date}" class="${has ? 'has' : ''} ${date === db.active ? 'current' : ''}" title="${date}: ${has ? 'recorded' : 'no readings'}" aria-label="${date}: ${has ? 'recorded' : 'no readings'}"></button>`;
+        start.setUTCDate(start.getUTCDate() + 1);
+      }
+      $('coverage').innerHTML = html;
+      display('coverage-label', n + ' of 98 days contain recorded data.');
+      $('dash-health').innerHTML = `<p>Storage: <strong>${storageBlocked ? 'Conflict / recovery required' : storageOK ? 'Available' : 'Unavailable'}</strong></p><p>${esc($('status').textContent)}</p><p>Backup exports are portable; browser storage is not a substitute for a backup.</p>`;
+      $('dash-recent').innerHTML = Object.keys(db.records).sort().reverse().slice(0, 7).map(d => `<button data-open-date="${d}"><span>${d}</span><span>${esc(db.records[d].fields.area || 'Unspecified area')} · ${populated(db.records[d]) ? 'Recorded' : 'Blank'}</span></button>`).join('');
+    }
+    $('dashboard').addEventListener('click', e => { const d = e.target.closest('[data-open-date]')?.dataset.openDate; if (d) { selectDate(d); workspace('log'); } });
+
+    // =========================================================================
+    // CROP DIAGNOSTIC ENGINE LOGIC
+    // =========================================================================
+    function launchDiagnosticFromLog() {
+      syncLogToDiagnostic();
+      workspace('diagnostic');
+    }
+
+    function syncLogToDiagnostic() {
+      const { midPh, ecDelta, midVpd, midTemp } = latestTelemetry;
+      if (midPh !== null) $('diag-ph').value = Math.min(8.2, Math.max(4.5, midPh)).toFixed(2);
+      if (ecDelta !== null) $('diag-ec').value = Math.min(2.0, Math.max(-0.5, ecDelta)).toFixed(2);
+      if (midVpd !== null) $('diag-vpd').value = Math.min(2.4, Math.max(0.4, midVpd)).toFixed(2);
+      if (midTemp !== null) $('diag-temp').value = Math.min(96, Math.max(62, midTemp)).toFixed(1);
+      runDiagnostic();
+      setStatus('Synced active date telemetry into Crop Diagnostic Engine.');
+    }
+
+    let diagLoc = 'lower';
+    const diagSyms = new Set(['uniform_yellow']);
+    let activeDiagResult = null;
+
+    const DIAG_SYMPTOMS = [
+      ['uniform_yellow',    'Uniform pale yellowing (no spots)'],
+      ['interveinal',       'Interveinal chlorosis (green veins, yellow blade)'],
+      ['marginal_necrosis', 'Brown / crispy scorched leaf margins & tips'],
+      ['rust_spots',        'Irregular brown / rust spots across leaf'],
+      ['dark_purple',       'Dark green / patchy purple blotches & red stems'],
+      ['dark_claw',         'Glossy dark green + downward "clawing" tips'],
+      ['tip_burn_all',      'Crispy burnt leaf tips uniformly across canopy'],
+      ['upward_taco',       'Upward "taco" curling or upper leaf bleaching'],
+      ['deformed_shoots',   'Deformed / twisted new shoots or dead tips'],
+      ['white_powder',      'White talcum-powder patches on upper leaves'],
+      ['stippling_web',     'Tiny pale stippling dots + underside webbing'],
+      ['droop_rot',         'Heavy drooping leaves + brown slimy roots']
+    ];
+
+    const DIAG_KB = [
+      {
+        id: 'n_def', name: 'Nitrogen (N) Deficiency', cat: 'Mobile Macronutrient',
+        locs: ['lower'], syms: ['uniform_yellow'], svg: 'yellow',
+        phH: '5.5–6.5', phS: '6.0–7.0',
+        phys: 'Mobile nutrient stripped from oldest lower fan leaves upward to fuel new shoots, creating uniform pale yellowing without spots or clawing.',
+        fix: ['Verify root-zone pH first before adding N.', 'Increase vegetative/early-bloom Nitrogen feed by 15–25%.', 'In Late Flower (Wks 7+), lower leaf fade is normal senescence—do not add heavy N.']
+      },
+      {
+        id: 'n_tox', name: 'Nitrogen (N) Toxicity ("The Claw")', cat: 'Nutrient Excess',
+        locs: ['upper', 'whole', 'lower'], syms: ['dark_claw', 'tip_burn_all'], svg: 'claw',
+        phH: '5.8–6.0', phS: '6.2–6.5',
+        phys: 'Excess nitrate causes abnormally dark glossy foliage with downward-curling eagle-claw tips and burnt margins.',
+        fix: ['Flush substrate with pH-balanced low-EC solution (0.6–0.8 mS/cm).', 'Switch to lower-N bloom base and cut nitrate supplements.']
+      },
+      {
+        id: 'p_def', name: 'Phosphorus (P) Deficiency', cat: 'Mobile Macronutrient',
+        locs: ['lower'], syms: ['dark_purple', 'uniform_yellow'], svg: 'purple',
+        phH: '5.5–6.2', phS: '6.0–7.0',
+        phys: 'Patchy dark/purple blotches on older leaves and undersides with slowed root vigor. Often triggered by cold root temps (<64°F) or low pH (<5.5).',
+        fix: ['Verify root-zone temp is 68–71°F and pH > 5.6 (Hydro) / 6.1 (Soil).', 'Supplement MKP / bloom P booster at 50% incremental strength.']
+      },
+      {
+        id: 'k_def', name: 'Potassium (K) Deficiency', cat: 'Mobile Macronutrient',
+        locs: ['lower', 'middle'], syms: ['marginal_necrosis', 'interveinal'], svg: 'margins',
+        phH: '5.5–6.5', phS: '6.0–7.0',
+        phys: 'Yellow leaf margins scorching into crispy brown necrotic edges on older lower leaves while veins stay green.',
+        fix: ['Check EC Delta first to rule out salt burn.', 'Boost Potassium during mid-flower peak bulk (Weeks 4–6).']
+      },
+      {
+        id: 'ca_def', name: 'Calcium (Ca) Deficiency', cat: 'Immobile Secondary',
+        locs: ['upper'], syms: ['rust_spots', 'deformed_shoots', 'marginal_necrosis'], svg: 'rust',
+        phH: '5.6–6.4', phS: '6.2–7.0',
+        phys: 'Immobile element relying on transpiration; shows in new upper growth as cupped/crinkled tips and rust-brown spots across leaf blades.',
+        fix: ['Ensure VPD is 1.0–1.4 kPa and pH ≥ 5.7 (Hydro) / 6.2 (Soil).', 'Add 50–100 ppm chelated Cal-Mag (especially in RO water or Coco).']
+      },
+      {
+        id: 'mg_def', name: 'Magnesium (Mg) Deficiency', cat: 'Mobile Secondary',
+        locs: ['lower', 'middle'], syms: ['interveinal', 'marginal_necrosis'], svg: 'interveinal',
+        phH: '5.8–6.5', phS: '6.2–7.0',
+        phys: 'Mobile chlorophyll core element; older lower leaves show yellow tissue between dark green veins.',
+        fix: ['Hold pH at 5.8–6.1 (Hydro) / 6.3–6.5 (Soil).', 'Provide 50–75 ppm Mg via Cal-Mag or Epsom salts (MgSO₄).']
+      },
+      {
+        id: 'micro_def', name: 'Micronutrient Lockout (Fe, Mn, Zn, B)', cat: 'Immobile Micronutrients',
+        locs: ['upper', 'middle'], syms: ['interveinal', 'deformed_shoots'], svg: 'interveinal',
+        phH: '5.5–6.2', phS: '5.8–6.5',
+        phys: 'High pH (>6.5 Hydro / >7.0 Soil) locks out Iron, Manganese, Zinc, and Boron, causing bright yellow new leaves with green veins.',
+        fix: ['Lower solution/root pH to 5.7–5.9 (Hydro) or 6.0–6.3 (Soil) before adding trace elements.', 'Apply chelated Fe/micros if pH is already in range.']
+      },
+      {
+        id: 'salt_burn', name: 'High-EC Osmotic Salt Burn', cat: 'Fertigation Excess',
+        locs: ['upper', 'lower', 'whole'], syms: ['tip_burn_all', 'marginal_necrosis'], svg: 'margins',
+        phH: '5.8–6.0', phS: '6.2–6.5',
+        phys: 'Runoff EC exceeding Input EC by >0.50 mS/cm reverses osmotic pressure, scorching leaf tips uniformly.',
+        fix: ['Increase runoff fraction to 18–25% with reduced-EC feed (−0.4 to −0.6 mS/cm).']
+      },
+      {
+        id: 'heat_light', name: 'Heat Stress / LED Light Bleaching', cat: 'Environmental Stress',
+        locs: ['upper'], syms: ['upward_taco', 'uniform_yellow'], svg: 'taco',
+        phH: 'N/A', phS: 'N/A',
+        phys: 'Canopy temps >85°F or excessive PPFD cause upper leaves to curl upward ("taco") or bleach white/yellow.',
+        fix: ['Lower canopy temp below 82°F and dim/raise LEDs over upper colas.']
+      },
+      {
+        id: 'pm_pest_rot', name: 'Pathogen / Pest / Root-Zone Rot', cat: 'Biotic / Root Stress',
+        locs: ['whole', 'middle', 'lower'], syms: ['white_powder', 'stippling_web', 'droop_rot'], svg: 'spots',
+        phH: '5.7–6.0', phS: '6.2–6.5',
+        phys: 'White powder = Powdery Mildew; upper pin-dot stippling + webbing = Spider Mites; heavy droop + brown slimy roots = Pythium hypoxia.',
+        fix: ['Quarantine & prune infected foliage; inspect leaf undersides at 60x.', 'For root rot: chill reservoir to 66–69°F, extend dry-back, and inoculate with beneficial Bacillus.']
+      }
+    ];
+
+    const PH_BANDS = [
+      ['N', 'Nitrogen', [5.5, 6.8], [6.0, 8.0]],
+      ['P', 'Phosphorus', [5.5, 6.2], [6.0, 7.0]],
+      ['K', 'Potassium', [5.5, 6.8], [6.0, 7.5]],
+      ['Ca', 'Calcium', [5.6, 6.5], [6.2, 7.5]],
+      ['Mg', 'Magnesium', [5.7, 6.6], [6.2, 7.8]],
+      ['S', 'Sulfur', [5.5, 6.8], [6.0, 7.5]],
+      ['Fe', 'Iron', [5.0, 6.2], [5.5, 6.5]],
+      ['Mn', 'Manganese', [5.0, 6.2], [5.5, 6.5]],
+      ['B', 'Boron', [5.2, 6.3], [5.5, 6.5]],
+      ['Zn', 'Zinc', [5.0, 6.3], [5.5, 6.5]],
+      ['Cu', 'Copper', [5.0, 6.3], [5.5, 6.5]],
+      ['Mo', 'Molybdenum', [5.8, 7.5], [6.2, 8.0]]
+    ];
+
+    const MATRIX_COLS = ['N', 'P', 'K', 'Ca', 'S', 'Mg', 'Fe', 'Mn', 'B', 'Mo', 'Zn', 'Cu', 'Over-EC'];
+    const MATRIX_DATA = [
+      ['Upper Leaves Yellow',    [0,0,0,0,1,0,1,0,0,0,0,0,0]],
+      ['Middle Leaves Yellow',   [0,0,0,0,0,0,0,0,0,1,0,0,0]],
+      ['Lower Leaves Yellow',    [1,1,1,0,0,1,0,0,0,0,0,0,0]],
+      ['Reddish / Purple Stems', [1,1,1,0,0,1,0,0,0,0,0,0,0]],
+      ['Necrosis (Dead Tissue)', [0,0,1,0,0,1,0,1,1,0,0,1,0]],
+      ['Rust / Brown Spots',     [0,0,0,1,0,0,0,1,0,0,0,0,0]],
+      ['Dead Shoot Tips',        [0,0,0,0,0,0,0,0,1,0,0,0,0]],
+      ['White Leaf Tips',        [0,0,0,0,0,1,0,0,0,0,1,0,0]],
+      ['Stunted Growth',         [0,1,0,1,0,0,0,0,0,0,0,0,0]],
+      ['Deformed New Growth',    [0,1,0,1,0,0,0,0,0,0,0,0,0]],
+      ['Burnt / Yellow Tips',    [0,0,0,0,0,0,0,0,0,0,0,0,1]]
+    ];
+
+    function initDiagnostics() {
+      $('diag-sym-grid').innerHTML = DIAG_SYMPTOMS.map(([id, label]) => `
+        <label class="sym-item ${diagSyms.has(id) ? 'checked' : ''}">
+          <input type="checkbox" ${diagSyms.has(id) ? 'checked' : ''} onchange="toggleDiagSym('${id}', this)" />
+          <span>${esc(label)}</span>
+        </label>
+      `).join('');
+
+      $('sym-matrix').innerHTML = '<thead><tr><th>Symptom</th>' + MATRIX_COLS.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+        MATRIX_DATA.map(([sym, flags]) => `<tr><td>${esc(sym)}</td>${flags.map(f => `<td class="${f ? 'matrix-yes' : 'matrix-no'}">${f ? 'Yes' : 'No'}</td>`).join('')}</tr>`).join('') +
+        '</tbody>';
+
+      runDiagnostic();
+    }
+
+    function setDiagLoc(loc) {
+      diagLoc = loc;
+      document.querySelectorAll('.loc-btn').forEach(b => b.classList.toggle('selected', b.dataset.loc === loc));
+      runDiagnostic();
+    }
+
+    function toggleDiagSym(id, el) {
+      if (el.checked) { diagSyms.add(id); el.closest('label').classList.add('checked'); }
+      else { diagSyms.delete(id); el.closest('label').classList.remove('checked'); }
+      runDiagnostic();
+    }
+
+    function leafSvg(type) {
+      let fill = '#2e7d32', vein = '#1b5e20', edge = '#1b5e20', extra = '';
+      if (type === 'yellow') { fill = '#d4e157'; vein = '#afb42b'; }
+      else if (type === 'interveinal') { fill = '#e6ee9c'; vein = '#1b5e20'; }
+      else if (type === 'margins') { fill = '#689f38'; edge = '#795548'; }
+      else if (type === 'purple') { fill = '#3b2854'; vein = '#6a1b9a'; }
+      else if (type === 'rust') { fill = '#558b2f'; extra = '<circle cx="44" cy="48" r="3" fill="#8d4004"/><circle cx="57" cy="43" r="2.8" fill="#8d4004"/><circle cx="40" cy="60" r="2.5" fill="#8d4004"/>'; }
+      else if (type === 'claw') { fill = '#103b1e'; }
+      else if (type === 'taco') { fill = '#9ccc65'; edge = '#d84315'; }
+      else if (type === 'spots') { fill = '#388e3c'; extra = '<circle cx="45" cy="46" r="6" fill="#fff" opacity="0.85"/><circle cx="58" cy="54" r="5" fill="#fff" opacity="0.8"/>'; }
+      return `<svg viewBox="0 0 100 100" style="width:100%;height:100%;">
+        <path d="M50 74 L50 93" stroke="${vein}" stroke-width="2.5"/>
+        <path d="M50 74 Q22 76 12 64 Q26 60 50 74 Z" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>
+        <path d="M50 74 Q78 76 88 64 Q74 60 50 74 Z" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>
+        <path d="M50 74 Q20 56 16 36 Q34 44 50 74 Z" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>
+        <path d="M50 74 Q80 56 84 36 Q66 44 50 74 Z" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>
+        <path d="M50 74 Q37 42 50 10 Q63 42 50 74 Z" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>
+        <path d="M50 74 L50 16 M50 74 L21 41 M50 74 L79 41" stroke="${vein}" stroke-width="1.3" fill="none"/>
+        ${extra}
+      </svg>`;
+    }
+
+    function runDiagnostic() {
+      const medium = $('diag-medium').value;
+      const stage = $('diag-stage').value;
+      const ph = parseFloat($('diag-ph').value);
+      const ecDelta = parseFloat($('diag-ec').value);
+      const vpd = parseFloat($('diag-vpd').value);
+      const temp = parseFloat($('diag-temp').value);
+
+      display('diag-ph-lbl', ph.toFixed(2));
+      display('diag-ec-lbl', (ecDelta >= 0 ? '+' : '') + ecDelta.toFixed(2));
+      display('diag-vpd-lbl', vpd.toFixed(2));
+      display('diag-temp-lbl', temp.toFixed(0) + '°F');
+      display('ph-cursor-val', ph.toFixed(2));
+
+      const minPh = medium === 'soil' ? 6.0 : 5.5;
+      const maxPh = medium === 'soil' ? 7.0 : 6.5;
+      const gk = $('diag-gatekeeper');
+
+      if (ph > maxPh) {
+        gk.className = 'gate-banner lockout';
+        gk.textContent = `🚨 HIGH-pH LOCKOUT (${ph.toFixed(2)} > ${maxPh.toFixed(1)}): Iron (Fe), Manganese (Mn), Zinc (Zn), and Boron (B) are locked out. Correct pH BEFORE adding supplements.`;
+      } else if (ph < minPh) {
+        gk.className = 'gate-banner lockout';
+        gk.textContent = `🚨 LOW-pH LOCKOUT (${ph.toFixed(2)} < ${minPh.toFixed(1)}): Phosphorus (P), Calcium (Ca), and Magnesium (Mg) uptake is blocked. Raise pH BEFORE feeding.`;
+      } else if (ecDelta > 0.50) {
+        gk.className = 'gate-banner warn';
+        gk.textContent = `⚠️ SALT ACCUMULATION (EC Delta +${ecDelta.toFixed(2)} > +0.50 mS/cm): Leach excess salts before increasing feed strength.`;
+      } else {
+        gk.className = 'gate-banner';
+        gk.textContent = `✅ Gatekeeper Passed: pH (${ph.toFixed(2)}) & EC Delta (${(ecDelta >= 0 ? '+' : '') + ecDelta.toFixed(2)}) are within safe uptake bounds.`;
+      }
+
+      const scored = DIAG_KB.map(item => {
+        let pts = 0;
+        const cues = [];
+        if (item.locs.includes(diagLoc)) { pts += 3; cues.push('Canopy zone'); }
+        let mCount = 0;
+        item.syms.forEach(s => { if (diagSyms.has(s)) mCount++; });
+        if (mCount > 0) {
+          pts += (mCount / item.syms.length) * 4.5 + (diagSyms.size ? (mCount / diagSyms.size) * 3.5 : 0);
+          cues.push(`${mCount} visual cue(s)`);
+        }
+        if (item.id === 'micro_def' && ph > maxPh) { pts += 3.5; cues.push('High pH'); }
+        if ((item.id === 'p_def' || item.id === 'ca_def' || item.id === 'mg_def') && ph < minPh) { pts += 2.5; cues.push('Low pH'); }
+        if (item.id === 'salt_burn' && ecDelta > 0.5) { pts += 4; cues.push('High EC Δ'); }
+        if (item.id === 'heat_light' && temp > 85) { pts += 3.8; cues.push('Temp >85°F'); }
+        return { ...item, pts, cues };
+      }).sort((a, b) => b.pts - a.pts);
+
+      const top4 = scored.slice(0, 4);
+      const sumPts = top4.reduce((a, b) => a + Math.max(0.1, b.pts), 0);
+      top4.forEach(x => {
+        x.share = Math.round((Math.max(0.1, x.pts) / sumPts) * 100);
+        x.fit = x.pts >= 8 ? 'Strong Fit' : (x.pts >= 5 ? 'Moderate Fit' : 'Partial Fit');
+      });
+
+      activeDiagResult = top4[0];
+      const p = top4[0];
+      display('diag-fit-badge', `${p.fit.toUpperCase()} (${p.share}%)`);
+      display('diag-cat', p.cat);
+      display('diag-title', p.name);
+      display('diag-cues', 'Matched: ' + (p.cues.join(' + ') || 'Baseline'));
+      display('diag-phys', p.phys);
+      display('diag-meta-info', `Optimal pH: ${medium === 'soil' ? p.phS : p.phH} | Medium: ${medium.toUpperCase()}`);
+      $('diag-leaf-svg').innerHTML = leafSvg(p.svg);
+      $('diag-steps').innerHTML = p.fix.map(s => `<li>${esc(s)}</li>`).join('');
+
+      const sNote = $('diag-stage-note');
+      if (stage === 'late_flower' && (p.id === 'n_def' || p.id === 'mg_def' || p.id === 'k_def')) {
+        sNote.textContent = '📅 Late Flower (Weeks 7+): Lower leaf yellowing during ripening/flush is natural nutrient mobilization—do NOT add heavy Nitrogen.';
+        sNote.hidden = false;
+      } else {
+        sNote.hidden = true;
+      }
+
+      $('diag-secondary').innerHTML = top4.slice(1).map(sec => `
+        <div style="display:flex;justify-content:space-between;font-size:12px;background:#fafcfb;border:1px solid var(--line);border-radius:5px;padding:5px 8px;">
+          <span><strong>${esc(sec.name)}</strong> (${esc(sec.cat)})</span>
+          <span class="mono">${sec.fit} (${sec.share}%)</span>
+        </div>
+      `).join('');
+
+      const minS = 4.5, maxS = 8.5, span = maxS - minS;
+      const curPct = Math.min(100, Math.max(0, ((ph - minS) / span) * 100));
+      $('ph-bars').innerHTML = PH_BANDS.map(([sym, name, hRng, sRng]) => {
+        const [lo, hi] = medium === 'soil' ? sRng : hRng;
+        const ok = ph >= lo && ph <= hi;
+        return `<div class="ph-row">
+          <strong>${sym} (${name})</strong>
+          <div class="ph-track">
+            <div class="ph-band ${ok ? '' : 'locked'}" style="left:${((lo - minS) / span * 100).toFixed(1)}%;width:${((hi - lo) / span * 100).toFixed(1)}%;"></div>
+            <div class="ph-cursor" style="left:${curPct.toFixed(1)}%;"></div>
+          </div>
+          <span class="mono" style="text-align:right;font-weight:700;color:${ok ? '#1b5844' : '#9b3318'};">${ok ? `${lo.toFixed(1)}–${hi.toFixed(1)}` : 'LOCKOUT'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function sendDiagnosisToLog() {
+      if (!activeDiagResult) return;
+      rec.fields['note-health'] = `[Diagnostic] ${activeDiagResult.name} (${activeDiagResult.fit})`;
+      rec.fields['note-actions'] = activeDiagResult.fix[0];
+      render();
+      save();
+      workspace('log');
+      setStatus('Copied diagnosis & corrective step to Section 06.');
+    }
+
+    // =========================================================================
+    // INDEXEDDB PHOTO & EQUIPMENT JOURNAL
+    // =========================================================================
+    let journalDB;
+    function openJournal() {
+      if (journalDB) return journalDB;
+      journalDB = new Promise((resolve, reject) => {
+        try {
+          const req = indexedDB.open('hydro-studio-journal-v1', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('entries', { keyPath: 'id' });
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+          req.onblocked = () => reject(Error('Database upgrade blocked by another tab'));
+        } catch (e) { reject(e); }
+      });
+      journalDB.catch(() => { journalDB = null; });
+      return journalDB;
+    }
+
+    async function journalOp(mode, fn) {
+      const d = await openJournal();
+      return new Promise((resolve, reject) => {
+        const tx = d.transaction('entries', mode);
+        let request;
+        try { request = fn(tx.objectStore('entries')); } catch (e) { tx.abort(); reject(e); return; }
+        tx.oncomplete = () => resolve(request?.result);
+        tx.onerror = () => reject(tx.error || Error('Journal transaction failed'));
+        tx.onabort = () => reject(tx.error || Error('Journal transaction aborted'));
+      });
+    }
+
+    const journalEntries = () => journalOp('readonly', s => s.getAll());
+    const photoPattern = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+    function validateEntry(x) {
+      if (!x || typeof x !== 'object' || Array.isArray(x) || typeof x.id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(x.id) || !validDate(x.date) || !['Observation', 'Calibration', 'Maintenance', 'Equipment inventory'].includes(x.type)) throw Error('Invalid journal entry');
+      const out = { id: x.id, date: x.date, type: x.type };
+      for (const [k, max] of [['subject', 120], ['title', 160], ['notes', 10000]]) {
+        if (typeof x[k] !== 'string' || x[k].length > max || (k !== 'notes' && !x[k].trim())) throw Error('Invalid journal ' + k);
+        out[k] = x[k];
+      }
+      if (x.photo !== '' && (typeof x.photo !== 'string' || x.photo.length > 5600000 || !photoPattern.test(x.photo))) throw Error('Invalid photo');
+      out.photo = x.photo;
+      return out;
+    }
+
+    function validateJournal(x) {
+      if (!x || x.kind !== 'hydro-studio-journal' || x.version !== 1 || !Array.isArray(x.entries) || x.entries.length > 5000) throw Error('Invalid journal archive');
+      const rows = x.entries.map(validateEntry);
+      if (new Set(rows.map(r => r.id)).size !== rows.length) throw Error('Duplicate journal IDs');
+      return rows;
+    }
+
+    function readPhoto(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) { resolve(''); return; }
+        if (file.size > 4e6 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { reject(Error('Choose a supported image under 4 MB')); return; }
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(file);
+      });
+    }
+
+    $('journal-form').onsubmit = async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled = true;
+      try {
+        const row = validateEntry({
+          id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2),
+          date: $('j-date').value,
+          type: $('j-type').value,
+          subject: $('j-subject').value,
+          title: $('j-title').value,
+          notes: $('j-notes').value,
+          photo: await readPhoto($('j-photo').files[0])
+        });
+        await journalOp('readwrite', s => s.add(row));
+        e.target.reset();
+        $('j-date').value = db.active;
+        display('journal-status', 'Entry saved locally.');
+        renderJournal();
+      } catch (err) {
+        display('journal-status', 'Not saved: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    let journalRenderSequence = 0;
+    async function renderJournal() {
+      const seq = ++journalRenderSequence;
+      try {
+        const q = $('j-search').value.trim().toLowerCase();
+        const entries = (await journalEntries()).filter(r => [r.date, r.type, r.subject, r.title, r.notes].join(' ').toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
+        if (seq !== journalRenderSequence) return;
+        $('j-list').innerHTML = entries.length
+          ? entries.map(r => `<article class="journal-entry"><div class="entry-head"><small>${esc(r.date)} · ${esc(r.type)}</small><button data-delete-entry="${esc(r.id)}">Delete</button></div><h3>${esc(r.title)}</h3><small>${esc(r.subject)}</small><p>${esc(r.notes)}</p>${r.photo && photoPattern.test(r.photo) ? `<img loading="lazy" alt="Attached observation photo" src="${esc(r.photo)}">` : ''}</article>`).join('')
+          : '<p class="sub">No matching entries.</p>';
+      } catch (e) {
+        display('j-list', 'Journal storage unavailable: ' + e.message);
+      }
+    }
+
+    $('j-search').oninput = renderJournal;
+    $('j-list').onclick = async e => {
+      const id = e.target.closest('[data-delete-entry]')?.dataset.deleteEntry;
+      if (!id || !confirm('Delete this journal entry?')) return;
+      try { await journalOp('readwrite', s => s.delete(id)); renderJournal(); } catch (err) { display('journal-status', err.message); }
+    };
+    $('journal-backup').onclick = async () => {
+      try { download('studio-journal-' + today() + '.json', JSON.stringify({ kind: 'hydro-studio-journal', version: 1, entries: await journalEntries() }), 'application/json'); } catch (e) { display('journal-status', 'Export failed: ' + e.message); }
+    };
+    $('journal-restore').onclick = () => $('journal-file').click();
+    $('journal-file').onchange = async e => {
+      try {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > 100e6) throw Error('Journal backup exceeds 100 MB');
+        const rows = validateJournal(JSON.parse(await f.text()));
+        if (!confirm('Import ' + rows.length + ' entries? Matching IDs will be replaced.')) return;
+        await journalOp('readwrite', s => { for (const r of rows) s.put(r); });
+        display('journal-status', 'Journal import completed.');
+        renderJournal();
+      } catch (err) {
+        display('journal-status', 'Import rejected: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    };
+
+    // =========================================================================
+    // NON-DESTRUCTIVE INTEGRITY & QA SUITE
+    // =========================================================================
+    function runChecks() {
+      const checks = [];
+      const test = (name, fn) => { try { checks.push([name, !!fn()]); } catch { checks.push([name, false]); } };
+      test('Missing vs zero distinction', () => num('') === null && num('0') === 0);
+      test('Nondecimal and nonfinite rejected', () => num('0x10') === null && num('Infinity') === null);
+      test('Calendar date validation', () => !validDate('2026-02-30') && validDate('2024-02-29'));
+      test('Custom PPM multiplier bounds', () => scaleFor({ scale: 'custom', customScale: '640' }) === 640 && scaleFor({ scale: 'custom', customScale: '0' }) === null);
+      test('CSV formula-injection escaping', () => csvCell('=1+1').includes("'=1+1"));
+      test('HTML XSS escaping', () => esc('<script>') === '&lt;script&gt;');
+      test('Psychrometric VPD equation', () => Math.abs(measuredVpd(68, 100, 68)) < 1e-9 && measuredVpd(68, 110, 68) === null);
+      test('Archive schema round-trip', () => validateDB(JSON.parse(JSON.stringify(db))).active === db.active);
+      test('Malformed archive rejection', () => { try { validateDB({ version: 7, active: 'bad', records: {} }); return false; } catch { return true; } });
+      return checks;
+    }
+
+    $('qa').onclick = () => {
+      calculate();
+      const messages = [...new Set(errors)];
+      const used = rec.events.filter(e => Object.values(e).some(v => String(v).trim())).length;
+      const checks = [
+        ['Date validity', validDate(db.active)],
+        ['Storage writable', storageOK && !storageBlocked],
+        ['PPM multiplier', scaleFor(rec.fields) !== null],
+        ['Record schema', (() => { try { validateDB(db); return true; } catch { return false; } })()],
+        ['Measurement range / consistency', !messages.length]
+      ];
+      $('auditbody').innerHTML = '<p class="sub">Read-only checks on this record. No measurements were changed. ' + used + ' populated event rows; ' + Object.keys(db.records).length + ' saved dates.</p>' +
+        checks.map(([k, v]) => '<p><strong>' + esc(k) + '</strong> — ' + (v ? 'Pass' : 'Review required') + '</p>').join('') +
+        (messages.length ? '<p class="warning">' + esc(messages.join(' · ')) + '</p>' : '<p>No consistency warnings detected. Missing data are not proof of valid operating conditions.</p>') +
+        '<h3>Non-destructive software checks</h3>' + runChecks().map(([name, ok]) => '<p>' + esc(name) + ' — <strong>' + (ok ? 'PASS' : 'FAIL') + '</strong></p>').join('');
+      $('audit').hidden = false;
+    };
+    $('closeaudit').onclick = () => $('audit').hidden = true;
+
+    // PWA Install Hook & Bootstrap
+    let installPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('install').hidden = false; });
+    $('install').onclick = async () => { if (!installPrompt) return; await installPrompt.prompt(); installPrompt = null; $('install').hidden = true; };
+    window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+
+    initDiagnostics();
+    const loaded = load();
+    render();
+    if (loaded) save();
+    workspace('dashboard');
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Offline cache unavailable', e));
+    }
+  </script>
+</body>
+</html>
