@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 9.2 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 9.3 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1200,7 +1200,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 09.2</strong>
+      <strong>HYDRO STUDIO / 09.3</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1307,7 +1307,10 @@
         </div>
         <div class="dash-widget-body">
           <p class="sub" id="dash-tent-subtitle" style="margin:0 0 8px 0;font-size:11.5px;"></p>
-          <div id="dash-tent-floor" class="tent-floor" style="max-width:270px;padding:12px;gap:9px;"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;">
+            <div id="dash-tent-floor" class="tent-floor" style="width:240px;max-width:240px;padding:11px;gap:8px;margin:0;"></div>
+            <div id="dash-tent-strain-roster" style="flex:1;min-width:210px;display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
         </div>
       </div>
 
@@ -1672,8 +1675,17 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: DIFFERENTIAL OUTPUT & pH CHART -->
+      <!-- RIGHT COLUMN: CULTIVAR PROFILE, DIFFERENTIAL OUTPUT & pH CHART -->
       <div>
+        <!-- LIVE TENT CULTIVAR AGRONOMY CARD (Auto-populates from Strain Encyclopedia) -->
+        <div class="diag-box" id="diag-strain-card-box" style="border:1.5px solid #24594a;background:#f7fbf9;">
+          <div class="bar" style="background:linear-gradient(90deg, #0f352b, #1d5c4b);">
+            <span>🧬 Cultivar Agronomy &amp; Target Spec Sheet</span>
+            <button type="button" onclick="workspace('strains')" style="font-size:10.5px;padding:2px 8px;min-height:24px;">Open Encyclopedia →</button>
+          </div>
+          <div class="diag-pad" id="diag-strain-profile-body"></div>
+        </div>
+
         <div class="diag-box" style="border:2px solid var(--ink);">
           <div class="bar">
             <span>Differential Diagnosis &amp; Protocol</span>
@@ -1836,7 +1848,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v9.2 / continuous grow record</div>
+      <div class="sub">v9.3 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -3022,6 +3034,115 @@
       </svg>`;
     }
 
+
+    function renderDiagStrainCard() {
+      const box = $('diag-strain-profile-body');
+      if (!box) return;
+      const ctx = getSelectedPlantContext();
+
+      // Case A: A single plant slot or scope is selected -> show full Strain Encyclopedia particulars for that cultivar
+      if (ctx.val !== 'all') {
+        const st = findMatchingStrain(ctx.shortName);
+        if (st) {
+          const badgeClass = st.type.toLowerCase().includes('sativa') ? 'sativa' : (st.type.toLowerCase().includes('indica') ? 'indica' : 'hybrid');
+          box.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:8px;">
+              <div>
+                <strong style="font-size:15px;color:var(--ink);">${esc(st.name)}</strong>
+                ${ctx.tentPosition ? `<span class="mono" style="margin-left:6px;font-size:11px;background:#d1fae5;color:#065f46;padding:2px 7px;border-radius:999px;font-weight:700;">⛺ ${esc(ctx.tentPosition)}</span>` : ''}
+                <div class="sub" style="font-weight:600;margin-top:2px;">${esc(st.lineage)} <span style="font-weight:400;">(${esc(st.breeder)})</span></div>
+              </div>
+              <span class="strain-badge ${badgeClass}">${esc(st.type)}</span>
+            </div>
+            <div class="strain-specs" style="margin-bottom:8px;">
+              <div><span>Target Feed &amp; pH</span><strong>${esc(st.ec)}</strong></div>
+              <div><span>Flowering Window</span><strong>${esc(st.flower)}</strong></div>
+              <div><span>Stretch &amp; Structure</span><strong>${esc(st.stretch)}</strong></div>
+              <div><span>Potency / Benchmark</span><strong>${esc([st.thc, st.yield].filter(Boolean).join(' · ') || '20–25% THC')}</strong></div>
+            </div>
+            <div style="margin-bottom:6px;">
+              ${st.terps.map(t => `<span class="terp-pill">${esc(t)}</span>`).join('')}
+              ${st.aroma ? `<span class="sub" style="margin-left:4px;font-size:11.5px;">Aroma: ${esc(st.aroma)}</span>` : ''}
+            </div>
+            <div style="background:#fff;border:1px solid var(--line);border-left:3px solid #165b47;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.45;color:#1b362d;">
+              <strong>Growing &amp; Feeding Particulars:</strong> ${esc(st.notes)}
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div style="font-size:12.5px;color:var(--ink);">
+              <strong>${esc(ctx.label)}</strong> is not yet matched to a Strain Encyclopedia card.
+              <div class="sub" style="margin-top:4px;">Open <strong>Strain Encyclopedia</strong> and search <em>"${esc(ctx.shortName)}"</em> to auto-fetch its target EC, pH, stretch, and feeding notes.</div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // Case B: "All Plants / Room Summary" is selected -> show a side-by-side table/list of ALL plants currently assigned to the tent!
+      const assigned = TENT_ZONES.map(z => {
+        const idxStr = rec?.fields?.[z.key] ?? '';
+        if (idxStr === '' || !['0', '1', '2', '3'].includes(idxStr)) return null;
+        const idx = Number(idxStr);
+        const name = (rec?.fields?.['name-' + idx] || '').trim() || `Plant ${idx + 1}`;
+        return { zone: z.short, fullZone: z.label, idx, name, strain: findMatchingStrain(name) };
+      }).filter(Boolean);
+
+      if (!assigned.length) {
+        box.innerHTML = `<p class="sub" style="margin:0;">No plants are currently assigned to tent pads. Assign plants on the Dashboard or tap any pad on the left to view cultivar particulars.</p>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="sub" style="margin-bottom:6px;font-size:11.5px;">Showing Strain Encyclopedia specs for all <strong>${assigned.length}</strong> plants assigned to your tent (tap any row to focus triage on that plant):</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          ${assigned.map(item => {
+            const st = item.strain;
+            return `<div onclick="$('diag-plant-select').value='slot-${item.idx}';onDiagPlantChange();" style="cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;transition:border-color 0.12s;" onmouseover="this.style.borderColor='#165b47'" onmouseout="this.style.borderColor='var(--line)'">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;">
+                <strong style="color:var(--ink);font-size:12.5px;">⛺ ${esc(item.zone)}: ${esc(item.name)}</strong>
+                <span class="mono" style="font-size:11px;color:var(--calc-ink);font-weight:700;">${st ? esc(st.ec) : 'No profile matched'}</span>
+              </div>
+              ${st ? `
+                <div class="sub" style="font-size:11px;margin-top:2px;"><strong>${esc(st.type)}</strong> · Flower: ${esc(st.flower)} · Stretch: ${esc(st.stretch.split('·')[0].trim())}</div>
+                <div style="font-size:11.5px;color:#243b33;margin-top:4px;line-height:1.38;">${esc(st.notes)}</div>
+              ` : `<div class="sub" style="font-size:11px;margin-top:2px;">Click to select or look up "${esc(item.name)}" in Strain Encyclopedia.</div>`}
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderDashTentRoster() {
+      const wrap = $('dash-tent-strain-roster');
+      if (!wrap || !rec) return;
+      const items = TENT_ZONES.map(z => {
+        const idxStr = rec.fields[z.key] ?? '';
+        if (idxStr === '' || !['0', '1', '2', '3'].includes(idxStr)) return null;
+        const idx = Number(idxStr);
+        const name = (rec.fields['name-' + idx] || '').trim() || `Plant ${idx + 1}`;
+        return { zone: z.short, idx, name, strain: findMatchingStrain(name) };
+      }).filter(Boolean);
+
+      if (!items.length) {
+        wrap.innerHTML = `<div class="sub">Tap any tent pad to assign plants from Slots 1–4 and view their Strain Encyclopedia target EC/pH &amp; flower window here.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = items.map(it => {
+        const st = it.strain;
+        return `<div style="background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:11.5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <strong style="color:var(--ink);">${esc(it.zone)} · ${esc(it.name)}</strong>
+            <button type="button" onclick="triageStrainInDiagnostics('${esc(it.name)}')" style="min-height:22px;padding:1px 7px;font-size:10.5px;">🩺 Diagnose</button>
+          </div>
+          ${st
+            ? `<div class="sub" style="font-size:11px;margin-top:2px;"><strong>${esc(st.ec)}</strong> · ${esc(st.flower)} · ${esc(st.stretch.split('·')[0].trim())}</div>`
+            : `<div class="sub" style="font-size:10.5px;margin-top:2px;">Slot ${it.idx + 1} · Open Strain Encyclopedia to link profile</div>`}
+        </div>`;
+      }).join('');
+    }
+
     function runDiagnostic() {
       const medium = $('diag-medium').value;
       const stage = $('diag-stage').value;
@@ -3035,6 +3156,7 @@
       display('diag-vpd-lbl', vpd.toFixed(2));
       display('diag-temp-lbl', temp.toFixed(0) + '°F');
       display('ph-cursor-val', ph.toFixed(2));
+      renderDiagStrainCard();
 
       const minPh = medium === 'soil' ? 6.0 : 5.5;
       const maxPh = medium === 'soil' ? 7.0 : 6.5;
@@ -5285,6 +5407,7 @@
       display('tent-dim-badge', cfg.label);
       display('tent-agronomy-tip', cfg.agronomyTip);
       display('dash-tent-subtitle', `${cfg.label} · ${getTentSpecSummary().fullMapString}`);
+      renderDashTentRoster();
 
       const ctx = getSelectedPlantContext();
       const recognizedStrain = ctx.val !== 'all' ? findMatchingStrain(ctx.shortName) : null;

@@ -1,7 +1,9 @@
-HYDRO STUDIO ELITE v9.2 — FREE-TIER & PAID-TIER HYBRID STRAIN LOOKUP FIX
-========================================================================
-New in v9.2:
-- Fixed "You exceeded your current quota" during Strain Lookup on Google AI Studio Free-Tier API keys:
-  * Google AI Studio restricts Grounding with Google Search (`google_search` tool) to Paid-Tier billing accounts, returning a 429 quota error on Free-Tier keys.
-  * Hydro Studio v9.2 now automatically detects when your key is on the Free Tier and immediately falls back to standard free-tier Gemini generation (`gemini-3.5-flash-lite` / `gemini-3.8-flash` / `gemini-4-hydrogen`) so cultivar lookups succeed at $0 with no billing account required, while Paid-Tier keys continue to use live Google Search Grounding.
-- Bumped Service Worker cache to hydro-studio-elite-9-2.
+HYDRO STUDIO ELITE v9.3 — UNIFIED CULTIVAR AGRONOMY CARD IN CROP DIAGNOSTICS & DASHBOARD
+=======================================================================================
+New in v9.3:
+- Live Cultivar Agronomy & Target Spec Sheet in Crop Diagnostics:
+  * Automatically pulls the full Strain Encyclopedia profile (lineage, breeder, target peak EC & pH, flowering window, stretch & frame, dominant terpenes, aroma, and growing/feeding sensitivity notes) right onto the Crop Diagnostics screen.
+  * When "All Plants / Room Summary" is selected, displays an interactive roster of every plant assigned to your active tent so you can compare all tent cultivars at once or tap any plant to focus triage.
+  * When a specific tent pad or plant slot is selected, displays that cultivar's full growing and feeding sheet directly alongside the Differential Diagnosis and pH Availability Chart.
+- Dashboard Tent Roster Quick-Reference: Displays each assigned tent corner's target EC/pH, flowering window, and stretch alongside a 1-tap "🩺 Diagnose" jump button.
+- Bumped Service Worker cache to hydro-studio-elite-9-3.
