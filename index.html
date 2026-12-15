@@ -717,7 +717,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 07</strong>
+      <strong>HYDRO STUDIO / 07.2</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -908,8 +908,18 @@
       <!-- LEFT COLUMN: 3-STEP TRIAGE -->
       <div>
         <div class="diag-box">
-          <div class="bar"><span>STEP 1 / Medium, Stage &amp; Live pH Lockout Gatekeeper</span></div>
+          <div class="bar"><span>STEP 1 / Plant Selection, Medium, Stage &amp; pH Gatekeeper</span></div>
           <div class="diag-pad">
+            <div style="margin-bottom:10px;background:var(--wash);padding:10px 12px;border-radius:8px;border:1px solid var(--line);">
+              <label style="font-size:12px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+                <span>🌿 Target Plant / Cultivar Being Triaged</span>
+                <span id="diag-plant-telemetry-badge" class="mono" style="font-size:11px;color:var(--calc-ink);">All Plants / Room Baseline</span>
+              </label>
+              <select id="diag-plant-select" onchange="onDiagPlantChange()" style="display:block;width:100%;margin-top:6px;min-height:38px;padding:6px 8px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;color:var(--ink);">
+                <option value="all">All Plants / Room Summary</option>
+              </select>
+            </div>
+
             <div class="grid" style="margin-bottom:8px;">
               <label style="font-size:12px;font-weight:700;">Growing Medium
                 <select id="diag-medium" onchange="runDiagnostic()" style="display:block;width:100%;margin-top:4px;min-height:36px;padding:6px;border:1px solid var(--line);border-radius:6px;">
@@ -1060,7 +1070,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v7.0 / local record</div>
+      <div class="sub">v7.2 / local record</div>
     </div>
 
     <div class="meta">
@@ -1079,10 +1089,12 @@
     </div>
 
     <div class="summary">
+      <span>Input pH / EC <b id="sum-in-chem">—</b></span>
+      <span>Runoff pH / EC <b id="sum-out-chem">—</b></span>
+      <span>EC Delta (Out−In) <b id="sum-ec">—</b></span>
       <span>Recorded input <b id="sum-in">—</b></span>
       <span>Recorded return <b id="sum-out">—</b></span>
       <span>Matched return ratio <b id="sum-pct">—</b></span>
-      <span>EC difference <b id="sum-ec">—</b></span>
       <span>Midday VPD <b id="sum-vpd">—</b></span>
       <span id="warnings" class="warning" role="status"></span>
     </div>
@@ -1117,7 +1129,7 @@
     <section class="section">
       <div class="bar">05 / Water delivery and drainage <span><button type="button" id="togglechart" class="no-print">Toggle chart</button> <button type="button" id="add" class="no-print">+ Event</button></span></div>
       <div class="tablewrap"><table class="irrig" id="irr"></table></div>
-      <div class="note">Volumes are totals for the same measured plant/group, not per-plant values. Blank = unknown; zero = measured zero. Ratio and EC difference describe matched recorded events only. In recirculating systems, return volume is not necessarily leachate. pH summaries omitted.</div>
+      <div class="note">Volumes are totals for the same measured plant/group, not per-plant values. Blank = unknown; zero = measured zero. Ratio and EC difference describe matched recorded events only. In recirculating systems, return volume is not necessarily leachate. pH summary shows observed min–max range (or single value) rather than arithmetic mean.</div>
       <div class="chart no-print" id="chart"></div>
     </section>
 
@@ -1263,6 +1275,7 @@
       renderEvents();
       $('notes').innerHTML = noteFields.map(([k, l]) => `<label>${esc(l)}${['health', 'actions', 'extra'].includes(k) ? `<textarea data-field="note-${k}" id="note-${k}" rows="2">${esc(rec.fields['note-' + k] ?? '')}</textarea>` : field('note-' + k, 'text', l)}</label>`).join('');
       calculate();
+      populateDiagPlantDropdown();
     }
 
     function checked(raw, min = 0, max = Infinity, element) {
@@ -1319,14 +1332,18 @@
       }
 
       let ins = 0, outs = 0, ni = 0, no = 0, mi = 0, mo = 0, nm = 0, iw = 0, ow = 0, iv = 0, ov = 0, pairedIw = 0, pairedOw = 0, pairedIv = 0, pairedOv = 0;
+      const inPhVals = [], outPhVals = [], solTemps = [];
       const active = [];
 
       rec.events.forEach((r, i) => {
         const get = (k, max = Infinity) => checked(r[k], 0, max, document.querySelector(`[data-row="${i}"][data-key="${k}"]`));
         const a = get('inMl'), b = get('outMl'), e = get('inEc'), f = get('outEc');
-        get('inPh', 14);
-        get('outPh', 14);
-        checked(r.solTemp, -459.67, 250, document.querySelector(`[data-row="${i}"][data-key="solTemp"]`));
+        const pIn = get('inPh', 14);
+        const pOut = get('outPh', 14);
+        const sTmp = checked(r.solTemp, -459.67, 250, document.querySelector(`[data-row="${i}"][data-key="solTemp"]`));
+        if (pIn !== null) inPhVals.push(pIn);
+        if (pOut !== null) outPhVals.push(pOut);
+        if (sTmp !== null) solTemps.push(sTmp);
 
         if (a !== null) { ins += a; ni++; }
         if (b !== null) { outs += b; no++; }
@@ -1350,15 +1367,30 @@
         if (a !== null || b !== null) active.push({ a, b, time: r.time || r.phase || String(i + 1) });
       });
 
+      const phSummary = arr => {
+        if (!arr.length) return '—';
+        const lo = Math.min(...arr), hi = Math.max(...arr);
+        return Math.abs(hi - lo) < 0.005 ? lo.toFixed(2) : `${lo.toFixed(2)}–${hi.toFixed(2)}`;
+      };
+      const inPhStr = phSummary(inPhVals);
+      const outPhStr = phSummary(outPhVals);
+      const avgTemp = solTemps.length ? solTemps.reduce((x, y) => x + y, 0) / solTemps.length : null;
+
       const inEC = iv ? iw / iv : null, outEC = ov ? ow / ov : null, delta = pairedIv && pairedOv ? pairedOw / pairedOv - pairedIw / pairedIv : null;
       const pct = mi ? fmt(mo / mi * 100) + '%' : '—';
-      const values = { in: ni ? fmt(ins, 0) : '—', out: no ? fmt(outs, 0) : '—', inec: fmt(inEC, 2), outec: fmt(outEC, 2), inppm: inEC === null || scale === null ? '—' : Math.round(inEC * scale), outppm: outEC === null || scale === null ? '—' : Math.round(outEC * scale), pct, coverage: `${nm} matched`, inph: '—', outph: '—', temp: '—' };
+      const values = { in: ni ? fmt(ins, 0) : '—', out: no ? fmt(outs, 0) : '—', inec: fmt(inEC, 2), outec: fmt(outEC, 2), inppm: inEC === null || scale === null ? '—' : Math.round(inEC * scale), outppm: outEC === null || scale === null ? '—' : Math.round(outEC * scale), pct, coverage: `${nm} matched`, inph: inPhStr, outph: outPhStr, temp: fmt(avgTemp, 1) };
       for (const [k, v] of Object.entries(values)) display('t-' + k, v);
 
       const midVpd = num(rec.fields['env-vpd-mid']);
       const midPh = num(rec.fields['res-ph-mid']);
+      const latestOutPh = outPhVals.length ? outPhVals.at(-1) : null;
       const midTemp = num(rec.fields['env-temp-mid']);
 
+      const inChemDisplay = (inPhStr !== '—' || inEC !== null) ? `pH ${inPhStr} · ${inEC !== null ? fmt(inEC, 2) + ' EC' : '— EC'}` : '—';
+      const outChemDisplay = (outPhStr !== '—' || outEC !== null) ? `pH ${outPhStr} · ${outEC !== null ? fmt(outEC, 2) + ' EC' : '— EC'}` : '—';
+
+      display('sum-in-chem', inChemDisplay);
+      display('sum-out-chem', outChemDisplay);
       display('sum-in', ni ? fmt(ins, 0) + ' mL' : '—');
       display('sum-out', no ? fmt(outs, 0) + ' mL' : '—');
       display('sum-pct', pct + (nm ? ` (${nm} rows; ${fmt(mi, 0)} mL paired)` : ''));
@@ -1366,7 +1398,7 @@
       display('sum-vpd', midVpd === null ? '—' : `${fmt(midVpd, 2)} kPa`);
       display('warnings', [...new Set(errors)].join(' · '));
 
-      latestTelemetry = { midPh, ecDelta: delta, midVpd, midTemp };
+      latestTelemetry = { midPh: latestOutPh ?? midPh, ecDelta: delta, midVpd, midTemp };
       evaluateDriftAlerts();
       draw(active);
     }
@@ -1623,7 +1655,7 @@
     function reviewRecord() {
       calculate();
       const f = rec.fields;
-      const list = [['Record date', db.active], ['PPM conversion factor', scaleFor(f) ?? 'Unspecified'], ['Observed inputs', $('sum-in').textContent], ['Observed returns', $('sum-out').textContent], ['Matched return ratio', $('sum-pct').textContent], ['Recorded EC difference', $('sum-ec').textContent], ['Recorded observations', f['note-health'] || 'Not recorded'], ['Recorded follow-up', f['note-actions'] || 'Not recorded']];
+      const list = [['Record date', db.active], ['PPM conversion factor', scaleFor(f) ?? 'Unspecified'], ['Input pH & EC (In)', $('sum-in-chem').textContent], ['Runoff pH & EC (Out)', $('sum-out-chem').textContent], ['EC Delta (Out − In)', $('sum-ec').textContent], ['Observed input / return vol', $('sum-in').textContent + ' → ' + $('sum-out').textContent + ' (' + $('sum-pct').textContent + ')'], ['Recorded observations', f['note-health'] || 'Not recorded'], ['Recorded follow-up', f['note-actions'] || 'Not recorded']];
       const warnings = [...new Set(errors)];
       $('reviewbody').innerHTML = '<div class="grid">' + list.map(([k, v]) => '<div class="review-item"><h3>' + esc(k) + '</h3><p>' + esc(v) + '</p></div>').join('') + '</div><div class="review-item"><h3>Measurement consistency</h3><p>' + esc(warnings.length ? warnings.join(' · ') : 'No consistency warnings detected. Missing values remain unknown.') + '</p></div>';
     }
@@ -1655,7 +1687,7 @@
       if (name === 'dashboard') dashboard();
       else if (name === 'history') openHistoryRange();
       else if (name === 'review') reviewRecord();
-      else if (name === 'diagnostic') runDiagnostic();
+      else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
       else if (name === 'journal') { $('j-date').value = db.active; renderJournal(); }
     }
 
@@ -1705,19 +1737,122 @@
     // =========================================================================
     // CROP DIAGNOSTIC ENGINE LOGIC
     // =========================================================================
+    function populateDiagPlantDropdown() {
+      const sel = $('diag-plant-select');
+      if (!sel || !rec) return;
+      const prev = sel.value || 'all';
+      const names = [0, 1, 2, 3].map(i => (rec.fields['name-' + i] || '').trim() || ('Plant ' + (i + 1)));
+      const extraScopes = [...new Set(rec.events.map(e => (e.scope || '').trim()).filter(s => s && !names.some(n => n.toLowerCase() === s.toLowerCase())))];
+
+      let opts = `<option value="all">All Plants / Room Summary</option>`;
+      names.forEach((n, i) => {
+        opts += `<option value="slot-${i}">Slot ${i + 1}: ${esc(n)}</option>`;
+      });
+      extraScopes.forEach(s => {
+        opts += `<option value="scope:${esc(s)}">Group / Scope: ${esc(s)}</option>`;
+      });
+      sel.innerHTML = opts;
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function getSelectedPlantContext() {
+      const sel = $('diag-plant-select');
+      const val = sel ? sel.value : 'all';
+      const f = rec ? rec.fields : {};
+      if (val.startsWith('slot-')) {
+        const idx = Number(val.split('-')[1]);
+        const name = (f['name-' + idx] || '').trim() || ('Plant ' + (idx + 1));
+        const poreEc = num(f['sub-ec-' + idx]);
+        const rootTemp = num(f['sub-temp-' + idx]);
+        const vwcPre = num(f['sub-vwcpre-' + idx]);
+        const vwcPost = num(f['sub-vwcpost-' + idx]);
+
+        // Match any fertigation events scoped to this plant name or Slot X
+        const matchedEvents = (rec.events || []).filter(ev => {
+          const sc = (ev.scope || '').trim().toLowerCase();
+          return sc && (sc === name.toLowerCase() || sc === ('slot ' + (idx + 1)) || sc === ('plant ' + (idx + 1)));
+        });
+
+        let evOutPh = null, evEcDelta = null;
+        const outPhs = matchedEvents.map(e => num(e.outPh)).filter(v => v !== null);
+        if (outPhs.length) evOutPh = outPhs.at(-1);
+
+        let pInW = 0, pInV = 0, pOutW = 0, pOutV = 0;
+        matchedEvents.forEach(e => {
+          const a = num(e.inMl), b = num(e.outMl), ie = num(e.inEc), oe = num(e.outEc);
+          if (a !== null && b !== null && a > 0 && b > 0 && ie !== null && oe !== null) {
+            pInW += ie * a; pInV += a; pOutW += oe * b; pOutV += b;
+          }
+        });
+        if (pInV > 0 && pOutV > 0) evEcDelta = (pOutW / pOutV) - (pInW / pInV);
+
+        return { val, label: `${name} (Slot ${idx + 1})`, shortName: name, poreEc, rootTemp, vwcPre, vwcPost, evOutPh, evEcDelta, matchedEventsCount: matchedEvents.length };
+      }
+      if (val.startsWith('scope:')) {
+        const scopeName = val.slice(6);
+        const matchedEvents = (rec.events || []).filter(ev => (ev.scope || '').trim().toLowerCase() === scopeName.toLowerCase());
+        const outPhs = matchedEvents.map(e => num(e.outPh)).filter(v => v !== null);
+        let pInW = 0, pInV = 0, pOutW = 0, pOutV = 0;
+        matchedEvents.forEach(e => {
+          const a = num(e.inMl), b = num(e.outMl), ie = num(e.inEc), oe = num(e.outEc);
+          if (a !== null && b !== null && a > 0 && b > 0 && ie !== null && oe !== null) {
+            pInW += ie * a; pInV += a; pOutW += oe * b; pOutV += b;
+          }
+        });
+        return {
+          val,
+          label: scopeName,
+          shortName: scopeName,
+          poreEc: null,
+          rootTemp: null,
+          vwcPre: null,
+          vwcPost: null,
+          evOutPh: outPhs.length ? outPhs.at(-1) : null,
+          evEcDelta: (pInV > 0 && pOutV > 0) ? ((pOutW / pOutV) - (pInW / pInV)) : null,
+          matchedEventsCount: matchedEvents.length
+        };
+      }
+      return { val: 'all', label: 'All Plants / Room Summary', shortName: 'All Plants', poreEc: null, rootTemp: null, vwcPre: null, vwcPost: null, evOutPh: null, evEcDelta: null, matchedEventsCount: 0 };
+    }
+
+    function onDiagPlantChange() {
+      syncLogToDiagnostic();
+    }
+
     function launchDiagnosticFromLog() {
+      populateDiagPlantDropdown();
       syncLogToDiagnostic();
       workspace('diagnostic');
     }
 
     function syncLogToDiagnostic() {
+      populateDiagPlantDropdown();
+      const ctx = getSelectedPlantContext();
       const { midPh, ecDelta, midVpd, midTemp } = latestTelemetry;
-      if (midPh !== null) $('diag-ph').value = Math.min(8.2, Math.max(4.5, midPh)).toFixed(2);
-      if (ecDelta !== null) $('diag-ec').value = Math.min(2.0, Math.max(-0.5, ecDelta)).toFixed(2);
+
+      const effectivePh = ctx.evOutPh ?? midPh;
+      let effectiveEcDelta = ctx.evEcDelta ?? ecDelta;
+
+      // If plant has substrate Pore EC and reservoir midday EC is known, compute substrate-vs-feed EC delta if event delta isn't available
+      const resMidEc = num(rec?.fields?.['res-ec-mid']);
+      if (effectiveEcDelta === null && ctx.poreEc !== null && resMidEc !== null) {
+        effectiveEcDelta = ctx.poreEc - resMidEc;
+      }
+
+      if (effectivePh !== null) $('diag-ph').value = Math.min(8.2, Math.max(4.5, effectivePh)).toFixed(2);
+      if (effectiveEcDelta !== null) $('diag-ec').value = Math.min(2.0, Math.max(-0.5, effectiveEcDelta)).toFixed(2);
       if (midVpd !== null) $('diag-vpd').value = Math.min(2.4, Math.max(0.4, midVpd)).toFixed(2);
       if (midTemp !== null) $('diag-temp').value = Math.min(96, Math.max(62, midTemp)).toFixed(1);
+
+      const badgeParts = [];
+      if (ctx.poreEc !== null) badgeParts.push(`Pore EC: ${ctx.poreEc.toFixed(2)} mS/cm`);
+      if (ctx.rootTemp !== null) badgeParts.push(`Root: ${ctx.rootTemp.toFixed(1)}°F`);
+      if (ctx.vwcPre !== null && ctx.vwcPost !== null) badgeParts.push(`VWC: ${ctx.vwcPre.toFixed(0)}%→${ctx.vwcPost.toFixed(0)}%`);
+      if (ctx.matchedEventsCount > 0) badgeParts.push(`${ctx.matchedEventsCount} matched event(s)`);
+      display('diag-plant-telemetry-badge', badgeParts.length ? badgeParts.join(' · ') : (ctx.val === 'all' ? 'Room-wide baseline' : 'No plant-specific substrate readings yet'));
+
       runDiagnostic();
-      setStatus('Synced active date telemetry into Crop Diagnostic Engine.');
+      setStatus(`Synced telemetry for ${ctx.label}.`);
     }
 
     let diagLoc = 'lower';
@@ -1952,7 +2087,8 @@
       display('diag-fit-badge', `${p.fit.toUpperCase()} (${p.share}%)`);
       display('diag-cat', p.cat);
       display('diag-title', p.name);
-      display('diag-cues', 'Matched: ' + (p.cues.join(' + ') || 'Baseline'));
+      const plantCtx = getSelectedPlantContext();
+      display('diag-cues', `Target: ${plantCtx.label} · Matched: ` + (p.cues.join(' + ') || 'Baseline'));
       display('diag-phys', p.phys);
       display('diag-meta-info', `Optimal pH: ${medium === 'soil' ? p.phS : p.phH} | Medium: ${medium.toUpperCase()}`);
       $('diag-leaf-svg').innerHTML = leafSvg(p.svg);
@@ -1991,12 +2127,19 @@
 
     function sendDiagnosisToLog() {
       if (!activeDiagResult) return;
-      rec.fields['note-health'] = `[Diagnostic] ${activeDiagResult.name} (${activeDiagResult.fit})`;
-      rec.fields['note-actions'] = activeDiagResult.fix[0];
+      const plantCtx = getSelectedPlantContext();
+      const prefix = plantCtx.val === 'all' ? '[Diagnostic]' : `[Diagnostic · ${plantCtx.shortName}]`;
+      const prevHealth = (rec.fields['note-health'] || '').trim();
+      const prevActions = (rec.fields['note-actions'] || '').trim();
+      const newHealthEntry = `${prefix} ${activeDiagResult.name} (${activeDiagResult.fit})`;
+      const newActionEntry = `${prefix} ${activeDiagResult.fix[0]}`;
+
+      rec.fields['note-health'] = prevHealth && !prevHealth.includes(newHealthEntry) ? `${prevHealth} | ${newHealthEntry}` : newHealthEntry;
+      rec.fields['note-actions'] = prevActions && !prevActions.includes(newActionEntry) ? `${prevActions} | ${newActionEntry}` : newActionEntry;
       render();
       save();
       workspace('log');
-      setStatus('Copied diagnosis & corrective step to Section 06.');
+      setStatus(`Copied diagnosis & action for ${plantCtx.label} to Section 06.`);
     }
 
     // =========================================================================
