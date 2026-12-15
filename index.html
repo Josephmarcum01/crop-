@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 9.3 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 9.6 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1200,7 +1200,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 09.3</strong>
+      <strong>HYDRO STUDIO / 09.6</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1213,6 +1213,7 @@
         <option value="backup">💾 Backup JSON</option>
         <option value="restore">📥 Import / restore</option>
         <option value="qa">🛡️ QA / integrity</option>
+        <option value="cyclereport">📑 Full Grow Cycle Report</option>
         <option value="print">🖨️ Print / PDF</option>
       </select>
       <button type="button" id="install" hidden>Install app</button>
@@ -1222,6 +1223,7 @@
       <button type="button" id="restore" hidden>Import / restore</button>
       <button type="button" id="qa" hidden>QA / integrity</button>
       <input id="file" type="file" accept=".json,application/json" hidden />
+      <button type="button" id="cyclereport" hidden onclick="generateFullGrowCycleReport()">Full Cycle Report</button>
       <button type="button" id="print" class="primary" hidden>Print / PDF</button>
     </div>
   </header>
@@ -1257,6 +1259,7 @@
       Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden"></span>
     </button>
     <button type="button" id="tab-strains" aria-pressed="false">🧬 Strain encyclopedia</button>
+    <button type="button" id="tab-ipm" aria-pressed="false">🛡️ IPM &amp; Harvest</button>
     <button type="button" id="tab-history" aria-pressed="false">Continuous grow history</button>
     <button type="button" id="tab-review" aria-pressed="false">Observation review</button>
     <button type="button" id="tab-journal" aria-pressed="false">Photo &amp; equipment journal</button>
@@ -1461,6 +1464,25 @@
         <input type="file" id="journal-file" accept="application/json,.json" hidden />
       </div>
     </div>
+    <!-- #1: BEFORE-AND-AFTER RECOVERY TIMELINE (SIDE-BY-SIDE PHOTO COMPARE) -->
+    <div class="tile" style="margin-bottom:14px;background:var(--wash);border:1.5px solid #24594a;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div>
+          <strong style="color:var(--ink);font-size:14px;">🔄 Before-and-After Recovery Timeline (Side-by-Side Photo Compare)</strong>
+          <div class="sub" style="font-size:11.5px;">Select a plant or subject to compare earlier symptom photos against follow-up recovery photos.</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <select id="ba-subject-select" onchange="renderBeforeAfterCompare()" style="min-height:34px;padding:4px 8px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;font-size:12px;">
+            <option value="all">All Subjects with Photos</option>
+          </select>
+          <select id="ba-left-select" onchange="renderBeforeAfterImages()" style="min-height:34px;padding:4px 8px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-size:12px;"></select>
+          <span style="font-weight:700;color:var(--muted);">vs.</span>
+          <select id="ba-right-select" onchange="renderBeforeAfterImages()" style="min-height:34px;padding:4px 8px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-size:12px;"></select>
+        </div>
+      </div>
+      <div id="ba-compare-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"></div>
+    </div>
+
     <div class="dashsplit">
       <form id="journal-form" class="tile">
         <h2>New journal entry</h2>
@@ -1657,6 +1679,9 @@
               <button type="button" id="btn-run-ai-vision" class="primary" onclick="analyzeMediaWithAI()" disabled>
                 🤖 Analyze Media + Telemetry with AI
               </button>
+              <button type="button" id="btn-scan-meter-ocr" onclick="scanMeterPhotoToLog()" disabled style="background:#eef7f2;border-color:#24594a;" title="Read numbers from a photo of your pH/EC pen, PAR meter, or hygrometer and auto-fill today's Daily Log">
+                📟 Scan Meter → Auto-Fill Log
+              </button>
               <button type="button" id="btn-clear-diag-photo" hidden onclick="clearDiagMedia()" style="font-size:12px;">✕ Clear Media</button>
             </div>
 
@@ -1668,6 +1693,11 @@
                 <div id="diag-media-sub" class="sub">Supports close-up leaf/root photos (compressed to &le;1024px) or short canopy/underside video walkthroughs (Photos up to 50 MB · Videos up to 500 MB). Sent directly to Gemini Vision alongside your selected plant's live telemetry.</div>
               </div>
             </div>
+
+            <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink);margin:6px 0 8px 0;cursor:pointer;">
+              <input type="checkbox" id="ai-autosave-journal" checked style="width:16px;height:16px;accent-color:var(--ink);" />
+              <span>💾 Auto-archive photo/video + full AI diagnosis to <strong>Photo &amp; Equipment Journal</strong> (linked to active date)</span>
+            </label>
 
             <div id="ai-vision-status" class="sub" role="status"></div>
             <div id="ai-vision-result" hidden style="margin-top:10px;background:#f7faf8;border:1px solid #9ecbb2;border-radius:8px;padding:12px;font-size:12.5px;"></div>
@@ -1684,6 +1714,58 @@
             <button type="button" onclick="workspace('strains')" style="font-size:10.5px;padding:2px 8px;min-height:24px;">Open Encyclopedia →</button>
           </div>
           <div class="diag-pad" id="diag-strain-profile-body"></div>
+        </div>
+
+        <!-- EXACT RESERVOIR DOSING & GH FLORA SERIES 3-PART REMEDIATION CALCULATOR -->
+        <div class="diag-box" id="diag-dosing-box" style="border:1.5px solid #165b47;background:#f4faf7;">
+          <div class="bar" style="background:linear-gradient(90deg, #134739, #226b56);">
+            <span>🧪 Reservoir Dosing &amp; GH Flora 3-Part Remediation</span>
+            <span id="diag-dosing-vol-tag" class="mono" style="font-size:11px;">3.5 gal (13.25 L)</span>
+          </div>
+          <div class="diag-pad">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(135px, 1fr));gap:8px;margin-bottom:8px;">
+              <label style="font-size:11.5px;font-weight:700;color:var(--ink);">🪣 Working Fill Volume
+                <select id="diag-working-gal" onchange="onResCalibChange('gal', this.value)" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                  <option value="1.0">1.0 gal (3.79 L)</option>
+                  <option value="1.5">1.5 gal (5.68 L)</option>
+                  <option value="2.0">2.0 gal (7.57 L)</option>
+                  <option value="2.5">2.5 gal (9.46 L)</option>
+                  <option value="3.0">3.0 gal (11.36 L)</option>
+                  <option value="3.5" selected>3.5 gal (13.25 L)</option>
+                  <option value="4.0">4.0 gal (15.14 L)</option>
+                  <option value="4.5">4.5 gal (17.03 L)</option>
+                </select>
+              </label>
+              <label style="font-size:11.5px;font-weight:700;color:var(--ink);">⚡ Feed Strength
+                <select id="diag-gh-strength" onchange="onResCalibChange('strength', this.value)" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                  <option value="light">Light Feed</option>
+                  <option value="medium" selected>Medium Feed</option>
+                  <option value="aggressive">Aggressive Feed</option>
+                </select>
+              </label>
+              <label style="font-size:11.5px;font-weight:700;color:var(--ink);">📅 GH Stage / Week
+                <select id="diag-gh-week" onchange="onResCalibChange('week', this.value)" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                  <option value="g1">Grow Wk 1 (Seedling/Clone)</option>
+                  <option value="g2">Grow Wk 2 (Early Growth)</option>
+                  <option value="g3">Grow Wk 3 (Early Growth)</option>
+                  <option value="g4">Grow Wk 4 (Late Growth)</option>
+                  <option value="b1">Bloom Wk 1 (Early Bloom)</option>
+                  <option value="b2">Bloom Wk 2 (Early Bloom)</option>
+                  <option value="b3" selected>Bloom Wk 3 (Mid Bloom)</option>
+                  <option value="b4">Bloom Wk 4 (Mid Bloom)</option>
+                  <option value="b5">Bloom Wk 5 (Mid Bloom)</option>
+                  <option value="b6">Bloom Wk 6 (Late Bloom)</option>
+                  <option value="b7">Bloom Wk 7 (Late Bloom)</option>
+                  <option value="b8">Bloom Wk 8 (Ripen Taper)</option>
+                  <option value="b9">Bloom Wk 9 (Flush Only)</option>
+                </select>
+              </label>
+              <label style="font-size:11.5px;font-weight:700;color:var(--ink);">🧪 Current Tank EC
+                <input type="number" id="diag-cur-ec" step="0.05" min="0" max="5" value="1.50" oninput="renderGhDosingCalculator()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;" />
+              </label>
+            </div>
+            <div id="diag-gh-dosing-output" style="font-size:12px;"></div>
+          </div>
         </div>
 
         <div class="diag-box" style="border:2px solid var(--ink);">
@@ -1830,6 +1912,75 @@
     <div id="strain-grid" class="strain-grid"></div>
   </section>
 
+
+  <!-- WORKSPACE 8: SMART IPM ROTATION & HARVEST / DRY / CURE TRACKER -->
+  <section id="ipm" class="elite-panel no-print" hidden>
+    <div class="dashhead">
+      <div>
+        <div class="eyebrow">WORKSPACE / PROTECTION &amp; POST-HARVEST</div>
+        <h1>Smart IPM rotation &amp; harvest / dry / cure tracker</h1>
+        <p class="sub">Foliar &amp; root inoculant mode-of-action rotation &middot; bloom cutoff guardrails &middot; 60°F/60% RH dry room &amp; cure jar log</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="generateFullGrowCycleReport()">📑 Full Grow Cycle Report</button>
+        <button type="button" class="primary" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="dashsplit">
+      <!-- #6: SMART IPM & SPRAY ROTATION SCHEDULER -->
+      <div class="tile">
+        <h2>🛡️ Smart IPM &amp; Root Inoculant Rotation</h2>
+        <p class="sub" style="margin:0 0 10px 0;">Tracks modes of action to prevent pest resistance and enforces Week 3+ Flower foliar spray cutoff safety.</p>
+        <div id="ipm-bloom-guardrail" class="gate-banner" style="margin-bottom:10px;"></div>
+        <form id="ipm-form" class="journal-fields" style="margin-bottom:10px;">
+          <label>Date<input type="date" id="ipm-date" required /></label>
+          <label>Application Method
+            <select id="ipm-method">
+              <option value="Foliar Spray (Lights Off)">Foliar Spray (Lights Off)</option>
+              <option value="Root Drench / Reservoir Inoculant">Root Drench / Reservoir Inoculant</option>
+              <option value="Beneficial Predators / Sticky Cards">Beneficial Predators / Sticky Cards</option>
+            </select>
+          </label>
+          <label>Product / Treatment
+            <select id="ipm-product">
+              <option value="Lost Coast Plant Therapy (Essential Oils / Soap · MOA: Contact Suffocant)">Lost Coast Plant Therapy (Essential Oils / Soap)</option>
+              <option value="PureCrop1 (Colloidal Micelles · MOA: Membrane Disruption)">PureCrop1 (Colloidal Micelles)</option>
+              <option value="Grandevo CG (Chromobacterium · MOA: Microbial Gut Toxin)">Grandevo CG (Chromobacterium)</option>
+              <option value="Venerate XC (Burkholderia · MOA: Exoskeleton / Molt Disruption)">Venerate XC (Burkholderia)</option>
+              <option value="Southern Ag GFF / Hydroguard (Bacillus amyloliquefaciens · Root Shield)">Southern Ag GFF / Hydroguard (Root Bacillus)</option>
+              <option value="Sulfur Micronized Wettable (MOA: Fungicide / Miticide — Veg Only)">Sulfur Wettable (Veg Only — Never within 2 wks of oil)</option>
+              <option value="Custom Treatment">Custom IPM / Biological</option>
+            </select>
+          </label>
+          <label>Rate / Notes<input id="ipm-notes" placeholder="e.g. 15 mL/gal foliar or 1 mL/gal root drench" /></label>
+          <div class="wide"><button type="submit" class="primary" style="width:100%;">+ Log IPM Application</button></div>
+        </form>
+        <div id="ipm-history-list" style="max-height:290px;overflow:auto;"></div>
+      </div>
+
+      <!-- #7: HARVEST, DRY & CURE ROOM TRACKER -->
+      <div class="tile">
+        <h2>✂️ Harvest, Dry (60/60) &amp; Cure Tracker</h2>
+        <p class="sub" style="margin:0 0 10px 0;">Log wet/dry weights per cultivar, calculate grams/sq ft &amp; grams/watt, and track cure jar burps.</p>
+        <div id="dry-room-telemetry-banner" class="gate-banner" style="margin-bottom:10px;"></div>
+        <form id="harvest-form" class="journal-fields" style="margin-bottom:10px;">
+          <label>Harvest Date<input type="date" id="harv-date" required /></label>
+          <label>Cultivar / Tent Slot
+            <select id="harv-strain-select"></select>
+          </label>
+          <label>Wet Trimmed Weight (g)<input type="number" id="harv-wet-g" step="0.1" min="0" placeholder="e.g. 420" /></label>
+          <label>Dry Buck/Trimmed Weight (g)<input type="number" id="harv-dry-g" step="0.1" min="0" placeholder="e.g. 98" /></label>
+          <label>Cure Container / Target RH<input id="harv-cure-note" placeholder="e.g. Grove Bag / Mason Jar · 62% RH" /></label>
+          <label>Smoke / Terpene Notes<input id="harv-notes" placeholder="Trichome ratio (10% amber), nose, density..." /></label>
+          <div class="wide"><button type="submit" class="primary" style="width:100%;">+ Save Harvest / Cure Record</button></div>
+        </form>
+        <div id="harvest-yield-summary" style="margin-bottom:8px;"></div>
+        <div id="harvest-list" style="max-height:260px;overflow:auto;"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- PRINT WEEKLY SUMMARY CONTAINER -->
   <div id="weekly-print" hidden></div>
 
@@ -1848,7 +1999,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v9.3 / continuous grow record</div>
+      <div class="sub">v9.6 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -1903,17 +2054,98 @@
           </div>
           <div class="tent-legend-grid" id="daily-tent-selectors"></div>
           <div id="tent-agronomy-tip" class="sub" style="margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 9px;"></div>
+          <div id="tent-compat-alerts" style="margin-top:7px;"></div>
         </div>
       </div>
     </section>
 
     <div class="grid">
       <section class="section">
-        <div class="bar">01 / Environment <button type="button" id="vpdcalc" class="no-print">Calculate VPD from measured temperatures</button></div>
+        <div class="bar">01 / Environment <button type="button" id="vpdcalc" class="no-print">Calculate VPD from temperatures</button></div>
+        <div class="no-print" style="background:var(--wash);border-bottom:1px solid var(--line);padding:8px 11px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(115px, 1fr));gap:7px;align-items:end;">
+            <label style="font-size:11px;font-weight:700;color:var(--ink);">☀️ Photoperiod
+              <select id="led-photoperiod" onchange="onLedConfigChange()" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                <option value="18">18/6 Veg (18h)</option>
+                <option value="12" selected>12/12 Bloom (12h)</option>
+                <option value="20">20/4 Auto (20h)</option>
+              </select>
+            </label>
+            <label style="font-size:11px;font-weight:700;color:var(--ink);">💡 LED Max PPFD
+              <input type="number" id="led-max-ppfd" value="1050" min="100" max="2500" step="10" oninput="onLedConfigChange()" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;" />
+            </label>
+            <label style="font-size:11px;font-weight:700;color:var(--ink);">🎛️ Dimmer (%)
+              <input type="number" id="led-dimmer-pct" value="75" min="10" max="100" step="5" oninput="onLedConfigChange()" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;" />
+            </label>
+            <label style="font-size:11px;font-weight:700;color:var(--ink);">📏 Height (in)
+              <input type="number" id="led-height-in" value="18" min="4" max="60" step="1" oninput="onLedConfigChange()" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;" />
+            </label>
+          </div>
+          <div id="led-dli-summary" style="margin-top:6px;font-size:11.5px;color:#173b31;background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 8px;"></div>
+        </div>
         <div class="tablewrap"><table id="env"></table></div>
       </section>
       <section class="section">
-        <div class="bar">02 / Reservoir</div>
+        <div class="bar">
+          <span>02 / Reservoir (Commander 5-Gal Tote)</span>
+          <span class="mono" style="font-size:11px;font-weight:600;" id="res-gal-badge">3.5 gal (13.25 L)</span>
+        </div>
+        <div class="no-print" style="background:var(--wash);border-bottom:1px solid var(--line);padding:9px 11px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(145px, 1fr));gap:8px;align-items:end;">
+            <label style="font-size:11.5px;font-weight:700;color:var(--ink);">🪣 Working Fill Volume (5-Gal Tote)
+              <select id="res-working-gal" onchange="onResCalibChange('gal', this.value)" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 7px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                <option value="1.0">1.0 gal (3.79 L)</option>
+                <option value="1.5">1.5 gal (5.68 L)</option>
+                <option value="2.0">2.0 gal (7.57 L)</option>
+                <option value="2.5">2.5 gal (9.46 L)</option>
+                <option value="3.0">3.0 gal (11.36 L)</option>
+                <option value="3.5" selected>3.5 gal (13.25 L)</option>
+                <option value="4.0">4.0 gal (15.14 L)</option>
+                <option value="4.5">4.5 gal (17.03 L)</option>
+              </select>
+            </label>
+            <label style="font-size:11.5px;font-weight:700;color:var(--ink);">🧪 GH Flora 3-Part Feed Strength
+              <select id="gh-feed-strength" onchange="onResCalibChange('strength', this.value)" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 7px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                <option value="light">Light Feed (High-Freq / Fast Dryback)</option>
+                <option value="medium" selected>Medium Feed (General Use Standard)</option>
+                <option value="aggressive">Aggressive Feed (Heavy / Multi-Topped)</option>
+              </select>
+            </label>
+            <label style="font-size:11.5px;font-weight:700;color:var(--ink);">📅 GH Growth Stage / Week
+              <select id="gh-feed-week" onchange="onResCalibChange('week', this.value)" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 7px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                <option value="g1">Grow Wk 1 · Seedling / Clone (18H)</option>
+                <option value="g2">Grow Wk 2 · Early Growth (18H)</option>
+                <option value="g3">Grow Wk 3 · Early Growth (18H)</option>
+                <option value="g4">Grow Wk 4 · Late Growth (18H)</option>
+                <option value="b1">Bloom Wk 1 · Early Bloom (12H)</option>
+                <option value="b2">Bloom Wk 2 · Early Bloom (12H)</option>
+                <option value="b3" selected>Bloom Wk 3 · Mid Bloom (12H)</option>
+                <option value="b4">Bloom Wk 4 · Mid Bloom (12H)</option>
+                <option value="b5">Bloom Wk 5 · Mid Bloom (12H)</option>
+                <option value="b6">Bloom Wk 6 · Late Bloom (12H)</option>
+                <option value="b7">Bloom Wk 7 · Late Bloom / Ripen (12H)</option>
+                <option value="b8">Bloom Wk 8 · Ripen Taper (12H)</option>
+                <option value="b9">Bloom Wk 9 · Flush (Water Only)</option>
+              </select>
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(135px, 1fr));gap:8px;align-items:end;margin-top:7px;">
+            <label style="font-size:11px;font-weight:700;color:var(--ink);">💧 Source Water Type
+              <select id="res-water-type" onchange="onResCalibChange('waterType', this.value)" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;">
+                <option value="ro" selected>RO / Distilled (+CALiMAGic)</option>
+                <option value="tap">Tap / City Water</option>
+              </select>
+            </label>
+            <label style="font-size:11px;font-weight:700;color:var(--ink);">⚡ Base Water EC (mS/cm)
+              <input type="number" id="res-base-ec" step="0.01" min="0" max="1.5" value="0.02" oninput="onResCalibChange('baseEc', this.value)" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 6px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;" />
+            </label>
+            <div style="display:flex;gap:4px;align-items:center;">
+              <button type="button" onclick="markReservoirChangeoutToday()" style="width:100%;min-height:32px;padding:3px 7px;font-size:11px;background:#fff;border-color:#165b47;" title="Reset cumulative top-off counter after draining and refilling your Commander tote">🔄 Log Tote Drain/Refill</button>
+            </div>
+          </div>
+          <div id="log-gh-recipe-bar" style="margin-top:8px;background:#fff;border:1px solid #bde0cf;border-radius:7px;padding:7px 9px;font-size:12px;"></div>
+          <div id="res-topoff-tracker-bar" style="margin-top:6px;font-size:11.5px;"></div>
+        </div>
         <div class="tablewrap"><table id="res"></table></div>
         <details class="no-print">
           <summary>Additional reservoir snapshot / legacy readings</summary>
@@ -1975,7 +2207,11 @@
         'tent-pos-back-left': '0',
         'tent-pos-back-right': '1',
         'tent-pos-front-left': '2',
-        'tent-pos-front-right': '3'
+        'tent-pos-front-right': '3',
+        'res-working-gal': '3.5',
+        'gh-feed-strength': 'medium',
+        'gh-feed-week': 'b3',
+        'res-level-mid': '13.25'
       },
       events: Array.from({ length: 5 }, blankEvent)
     });
@@ -2101,6 +2337,8 @@
       calculate();
       populateDiagPlantDropdown();
       renderTentFootprints();
+      syncGhSelectors();
+      renderLedDliSummary();
       applyDashLayout();
     }
 
@@ -2506,8 +2744,8 @@
     // =========================================================================
     // WORKSPACE SWITCHING & DASHBOARD
     // =========================================================================
-    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
-    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
+    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'strains', 'ipm', 'history', 'review', 'journal'];
+    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', ipm: 'ipm', history: 'overview', review: 'review', journal: 'journal' };
 
     function workspace(name) {
       for (const k of ALL_WORKSPACES) {
@@ -2521,6 +2759,7 @@
       else if (name === 'review') reviewRecord();
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
       else if (name === 'strains') { renderStrainEncyclopedia(); }
+      else if (name === 'ipm') { renderIpmAndHarvestWorkspace(); }
       else if (name === 'journal') { $('j-date').value = db.active; $('j-search').value = ''; renderJournal(); }
     }
 
@@ -2528,6 +2767,7 @@
     $('tab-log').onclick = () => workspace('log');
     $('tab-diagnostic').onclick = () => workspace('diagnostic');
     $('tab-strains').onclick = () => workspace('strains');
+    $('tab-ipm').onclick = () => workspace('ipm');
     $('tab-history').onclick = () => workspace('history');
     $('tab-review').onclick = () => workspace('review');
     $('tab-journal').onclick = () => workspace('journal');
@@ -2859,6 +3099,9 @@
       if (ctx.matchedEventsCount > 0) badgeParts.push(`${ctx.matchedEventsCount} matched event(s)`);
       display('diag-plant-telemetry-badge', badgeParts.length ? badgeParts.join(' · ') : (ctx.val === 'all' ? 'Room-wide baseline' : 'No plant-specific substrate readings yet'));
 
+      const resMidEcSync = num(rec?.fields?.['res-ec-mid']);
+      if (resMidEcSync !== null && $('diag-cur-ec')) $('diag-cur-ec').value = resMidEcSync.toFixed(2);
+      syncGhSelectors();
       runDiagnostic();
       setStatus(`Synced telemetry for ${ctx.label}.`);
     }
@@ -3143,6 +3386,325 @@
       }).join('');
     }
 
+
+    // =========================================================================
+    // GENERAL HYDROPNICS FLORA SERIES 3-PART FEED PROGRAM & DOSING CALCULATOR
+    // Official GH FloraMicro / FloraGro / FloraBloom ml/gal (3.78541 L/gal)
+    // =========================================================================
+    const LITERS_PER_GAL = 3.785411784;
+    const GH_FLORA_SCHEDULE = {
+      g1: {
+        label: 'Grow Wk 1 · Seedling / Clone (18H)',
+        diagStage: 'seedling',
+        light:      { micro: 1.8, gro: 1.8, bloom: 1.8, ec: [0.4, 0.5], ppm500: '200–300', nPpm: 45 },
+        medium:     { micro: 2.0, gro: 2.0, bloom: 2.0, ec: [0.5, 0.6], ppm500: '250–350', nPpm: 50 },
+        aggressive: { micro: 2.5, gro: 2.5, bloom: 2.5, ec: [0.6, 0.8], ppm500: '300–400', nPpm: 60 }
+      },
+      g2: {
+        label: 'Grow Wk 2 · Early Growth (18H)',
+        diagStage: 'veg',
+        light:      { micro: 3.6, gro: 3.4, bloom: 2.6, ec: [0.9, 1.1], ppm500: '400–550', nPpm: 95 },
+        medium:     { micro: 4.2, gro: 3.8, bloom: 3.0, ec: [1.0, 1.2], ppm500: '500–650', nPpm: 110 },
+        aggressive: { micro: 5.2, gro: 4.8, bloom: 3.7, ec: [1.3, 1.5], ppm500: '600–800', nPpm: 135 }
+      },
+      g3: {
+        label: 'Grow Wk 3 · Early Growth (18H)',
+        diagStage: 'veg',
+        light:      { micro: 4.9, gro: 4.6, bloom: 3.4, ec: [1.2, 1.4], ppm500: '550–750', nPpm: 125 },
+        medium:     { micro: 5.6, gro: 5.2, bloom: 3.8, ec: [1.3, 1.6], ppm500: '650–850', nPpm: 145 },
+        aggressive: { micro: 7.0, gro: 6.5, bloom: 4.8, ec: [1.7, 2.1], ppm500: '850–1050', nPpm: 180 }
+      },
+      g4: {
+        label: 'Grow Wk 4 · Late Growth (18H)',
+        diagStage: 'veg',
+        light:      { micro: 6.0, gro: 5.6, bloom: 4.2, ec: [1.4, 1.7], ppm500: '700–900', nPpm: 150 },
+        medium:     { micro: 6.8, gro: 6.4, bloom: 4.8, ec: [1.6, 2.0], ppm500: '800–1000', nPpm: 170 },
+        aggressive: { micro: 8.5, gro: 8.0, bloom: 6.0, ec: [2.0, 2.5], ppm500: '1050–1250', nPpm: 210 }
+      },
+      b1: {
+        label: 'Bloom Wk 1 · Early Bloom (12H)',
+        diagStage: 'early_flower',
+        light:      { micro: 5.3, gro: 4.6, bloom: 6.0, ec: [1.4, 1.7], ppm500: '700–850', nPpm: 125 },
+        medium:     { micro: 6.1, gro: 5.3, bloom: 6.8, ec: [1.6, 1.9], ppm500: '800–1000', nPpm: 145 },
+        aggressive: { micro: 7.6, gro: 6.6, bloom: 8.5, ec: [2.0, 2.4], ppm500: '1000–1200', nPpm: 180 }
+      },
+      b2: {
+        label: 'Bloom Wk 2 · Early Bloom (12H)',
+        diagStage: 'early_flower',
+        light:      { micro: 5.3, gro: 4.6, bloom: 6.0, ec: [1.4, 1.7], ppm500: '700–850', nPpm: 125 },
+        medium:     { micro: 6.1, gro: 5.3, bloom: 6.8, ec: [1.6, 1.9], ppm500: '800–1000', nPpm: 145 },
+        aggressive: { micro: 7.6, gro: 6.6, bloom: 8.5, ec: [2.0, 2.4], ppm500: '1000–1200', nPpm: 180 }
+      },
+      b3: {
+        label: 'Bloom Wk 3 · Mid Bloom (12H)',
+        diagStage: 'mid_flower',
+        light:      { micro: 4.6, gro: 4.6, bloom: 6.6, ec: [1.4, 1.7], ppm500: '700–850', nPpm: 115 },
+        medium:     { micro: 5.3, gro: 5.3, bloom: 7.6, ec: [1.6, 1.9], ppm500: '800–1000', nPpm: 130 },
+        aggressive: { micro: 6.6, gro: 6.6, bloom: 9.5, ec: [1.9, 2.4], ppm500: '950–1200', nPpm: 160 }
+      },
+      b4: {
+        label: 'Bloom Wk 4 · Mid Bloom (12H)',
+        diagStage: 'mid_flower',
+        light:      { micro: 4.6, gro: 4.6, bloom: 6.6, ec: [1.4, 1.7], ppm500: '700–850', nPpm: 115 },
+        medium:     { micro: 5.3, gro: 5.3, bloom: 7.6, ec: [1.6, 1.9], ppm500: '800–1000', nPpm: 130 },
+        aggressive: { micro: 6.6, gro: 6.6, bloom: 9.5, ec: [1.9, 2.4], ppm500: '950–1200', nPpm: 160 }
+      },
+      b5: {
+        label: 'Bloom Wk 5 · Mid Bloom (12H)',
+        diagStage: 'mid_flower',
+        light:      { micro: 4.6, gro: 4.6, bloom: 6.6, ec: [1.4, 1.7], ppm500: '700–850', nPpm: 115 },
+        medium:     { micro: 5.3, gro: 5.3, bloom: 7.6, ec: [1.6, 1.9], ppm500: '800–1000', nPpm: 130 },
+        aggressive: { micro: 6.6, gro: 6.6, bloom: 9.5, ec: [1.9, 2.4], ppm500: '950–1200', nPpm: 160 }
+      },
+      b6: {
+        label: 'Bloom Wk 6 · Late Bloom (12H)',
+        diagStage: 'late_flower',
+        light:      { micro: 3.3, gro: 3.3, bloom: 4.0, ec: [0.9, 1.1], ppm500: '450–600', nPpm: 80 },
+        medium:     { micro: 3.8, gro: 3.8, bloom: 4.5, ec: [1.0, 1.3], ppm500: '500–650', nPpm: 90 },
+        aggressive: { micro: 4.7, gro: 4.7, bloom: 5.7, ec: [1.3, 1.6], ppm500: '650–800', nPpm: 115 }
+      },
+      b7: {
+        label: 'Bloom Wk 7 · Late Bloom / Ripen (12H)',
+        diagStage: 'late_flower',
+        light:      { micro: 3.3, gro: 3.3, bloom: 4.0, ec: [0.9, 1.1], ppm500: '450–600', nPpm: 80 },
+        medium:     { micro: 3.8, gro: 3.8, bloom: 4.6, ec: [1.0, 1.3], ppm500: '500–650', nPpm: 90 },
+        aggressive: { micro: 4.7, gro: 4.7, bloom: 5.7, ec: [1.3, 1.6], ppm500: '650–800', nPpm: 115 }
+      },
+      b8: {
+        label: 'Bloom Wk 8 · Ripen Taper (12H)',
+        diagStage: 'late_flower',
+        light:      { micro: 2.0, gro: 2.0, bloom: 3.2, ec: [0.6, 0.8], ppm500: '300–400', nPpm: 60 },
+        medium:     { micro: 2.3, gro: 2.3, bloom: 3.6, ec: [0.7, 0.9], ppm500: '350–450', nPpm: 70 },
+        aggressive: { micro: 2.8, gro: 2.8, bloom: 4.5, ec: [0.9, 1.1], ppm500: '450–550', nPpm: 85 }
+      },
+      b9: {
+        label: 'Bloom Wk 9 · Flush (Water Only)',
+        diagStage: 'late_flower',
+        light:      { micro: 0.0, gro: 0.0, bloom: 0.0, ec: [0.0, 0.2], ppm500: '0–100', nPpm: 0 },
+        medium:     { micro: 0.0, gro: 0.0, bloom: 0.0, ec: [0.0, 0.2], ppm500: '0–100', nPpm: 0 },
+        aggressive: { micro: 0.0, gro: 0.0, bloom: 0.0, ec: [0.0, 0.2], ppm500: '0–100', nPpm: 0 }
+      }
+    };
+
+    function getGhReservoirState() {
+      const gal = parseFloat(rec?.fields?.['res-working-gal'] || '3.5') || 3.5;
+      const strength = rec?.fields?.['gh-feed-strength'] || 'medium';
+      const weekKey = rec?.fields?.['gh-feed-week'] || 'b3';
+      const wkObj = GH_FLORA_SCHEDULE[weekKey] || GH_FLORA_SCHEDULE.b3;
+      const spec = wkObj[strength] || wkObj.medium;
+      const liters = gal * LITERS_PER_GAL;
+      const microMl = +(spec.micro * gal).toFixed(1);
+      const groMl = +(spec.gro * gal).toFixed(1);
+      const bloomMl = +(spec.bloom * gal).toFixed(1);
+      const waterType = rec?.fields?.['res-water-type'] || 'ro';
+      const baseEc = parseFloat(rec?.fields?.['res-base-ec'] ?? (waterType === 'ro' ? '0.02' : '0.25')) || 0;
+      const calMagMl = waterType === 'ro' && weekKey !== 'b9' ? +(2.5 * gal).toFixed(1) : 0;
+      const targetEcMid = +(((spec.ec[0] + spec.ec[1]) / 2) + baseEc).toFixed(2);
+      return {
+        waterType,
+        baseEc,
+        calMagMl,
+        gal,
+        liters: +liters.toFixed(2),
+        strength,
+        strengthLabel: strength === 'aggressive' ? 'Aggressive Feed' : (strength === 'light' ? 'Light Feed' : 'Medium Feed'),
+        weekKey,
+        weekLabel: wkObj.label,
+        diagStage: wkObj.diagStage,
+        perGal: spec,
+        microMl,
+        groMl,
+        bloomMl,
+        ecMin: spec.ec[0],
+        ecMax: spec.ec[1],
+        targetEcMid,
+        ppm500: spec.ppm500,
+        nPpm: spec.nPpm
+      };
+    }
+
+    function onResCalibChange(field, val) {
+      if (!rec) return;
+      if (field === 'gal') {
+        rec.fields['res-working-gal'] = String(val);
+        const liters = (parseFloat(val) * LITERS_PER_GAL).toFixed(2);
+        rec.fields['res-level-mid'] = liters;
+        if ($('res-level-mid')) $('res-level-mid').value = liters;
+      } else if (field === 'strength') {
+        rec.fields['gh-feed-strength'] = String(val);
+      } else if (field === 'waterType') {
+        rec.fields['res-water-type'] = String(val);
+        if (val === 'ro' && (!rec.fields['res-base-ec'] || parseFloat(rec.fields['res-base-ec']) > 0.1)) {
+          rec.fields['res-base-ec'] = '0.02';
+        }
+      } else if (field === 'baseEc') {
+        rec.fields['res-base-ec'] = String(val);
+      } else if (field === 'week') {
+        rec.fields['gh-feed-week'] = String(val);
+        const wkObj = GH_FLORA_SCHEDULE[val];
+        if (wkObj && $('diag-stage')) {
+          $('diag-stage').value = wkObj.diagStage;
+        }
+      }
+      syncGhSelectors();
+      calculate();
+      save();
+      if (!$('diagnostic').hidden) runDiagnostic();
+      const st = getGhReservoirState();
+      setStatus(`Updated Commander 5-Gal Tote: ${st.gal.toFixed(1)} gal (${st.liters} L) · ${st.strengthLabel} · ${st.weekLabel}`);
+    }
+
+    function syncGhSelectors() {
+      const st = getGhReservoirState();
+      if ($('res-working-gal')) $('res-working-gal').value = st.gal.toFixed(1);
+      if ($('diag-working-gal')) $('diag-working-gal').value = st.gal.toFixed(1);
+      if ($('gh-feed-strength')) $('gh-feed-strength').value = st.strength;
+      if ($('diag-gh-strength')) $('diag-gh-strength').value = st.strength;
+      if ($('gh-feed-week')) $('gh-feed-week').value = st.weekKey;
+      if ($('diag-gh-week')) $('diag-gh-week').value = st.weekKey;
+
+      if ($('res-water-type')) $('res-water-type').value = st.waterType;
+      if ($('res-base-ec')) $('res-base-ec').value = st.baseEc.toFixed(2);
+      renderTopOffTracker();
+      display('res-gal-badge', `${st.gal.toFixed(1)} gal (${st.liters} L)`);
+      display('diag-dosing-vol-tag', `${st.gal.toFixed(1)} gal (${st.liters} L)`);
+
+      const logBar = $('log-gh-recipe-bar');
+      if (logBar) {
+        if (st.weekKey === 'b9') {
+          logBar.innerHTML = `<strong>💧 Flush Week (Water Only):</strong> Fill tote to <strong>${st.gal.toFixed(1)} gal (${st.liters} L)</strong> with pH-balanced plain water (pH 5.7–6.0 · EC 0.0–0.2 mS/cm).`;
+        } else {
+          logBar.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">
+              <strong style="color:var(--ink);">Fresh Batch Mix for ${st.gal.toFixed(1)} gal (${st.liters} L) · ${esc(st.strengthLabel)}</strong>
+              <span class="mono" style="font-size:11px;color:var(--calc-ink);font-weight:700;">Target EC: ${st.ecMin.toFixed(1)}–${st.ecMax.toFixed(1)} mS/cm (${st.ppm500} PPM · ${st.nPpm} ppm N)</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;font-weight:700;margin-bottom:6px;">
+              ${st.calMagMl > 0 ? `<label style="cursor:pointer;background:#e0f2fe;color:#075985;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" ${mixStepsDone.has('calmag') ? 'checked' : ''} onchange="toggleMixStep('calmag')" /> 0️⃣ CALiMAGic (RO): ${st.calMagMl} mL</label>` : ''}
+              <label style="cursor:pointer;background:#f3e8ff;color:#581c87;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" ${mixStepsDone.has('micro') ? 'checked' : ''} onchange="toggleMixStep('micro')" /> 1️⃣ FloraMicro: ${st.microMl} mL <small style="font-weight:400;">(${st.perGal.micro}/gal)</small></label>
+              <label style="cursor:pointer;background:#dcfce7;color:#14532d;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" ${mixStepsDone.has('gro') ? 'checked' : ''} onchange="toggleMixStep('gro')" /> 2️⃣ FloraGro: ${st.groMl} mL <small style="font-weight:400;">(${st.perGal.gro}/gal)</small></label>
+              <label style="cursor:pointer;background:#fce7f3;color:#831843;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" ${mixStepsDone.has('bloom') ? 'checked' : ''} onchange="toggleMixStep('bloom')" /> 3️⃣ FloraBloom: ${st.bloomMl} mL <small style="font-weight:400;">(${st.perGal.bloom}/gal)</small></label>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="sub" style="font-size:10.5px;">Base water: <strong>${st.waterType.toUpperCase()} (${st.baseEc.toFixed(2)} EC)</strong> · Stir thoroughly between each part, circulate 10 min, then pH to 5.7–6.0.</span>
+              <button type="button" id="mix-timer-btn" onclick="toggleMixCirculateTimer()" style="min-height:25px;padding:2px 8px;font-size:11px;background:var(--wash);">${mixTimerInterval ? '⏸ Mixing...' : '⏱️ 10m Mix Timer'}</button>
+            </div>
+          `;
+        }
+      }
+      renderGhDosingCalculator();
+    }
+
+    function computeExactRemediationDosing() {
+      const st = getGhReservoirState();
+      const curPh = parseFloat($('diag-ph')?.value || '5.90');
+      const curEc = parseFloat($('diag-cur-ec')?.value ?? rec?.fields?.['res-ec-mid'] ?? '1.50');
+      const diagId = activeDiagResult?.id || '';
+      const targetPh = 5.85;
+
+      // 1. pH Adjustment calculation (GH Liquid pH Down / pH Up in soft/RO-blended hydro solution: ~0.30–0.45 mL per gallon per 0.5 pH shift)
+      const phDiff = +(curPh - targetPh).toFixed(2);
+      let phAction = 'No pH adjustment needed (already in 5.65–6.05 hydro sweet spot).';
+      let phMlEstimate = 0;
+      if (curPh > 6.05) {
+        // Conservative initial dose: ~0.35 mL/gal per 0.5 pH units (so ~0.7 mL/gal per 1.0 pH unit)
+        phMlEstimate = Math.max(0.2, +((phDiff * 0.70) * st.gal).toFixed(1));
+        phAction = `Add <strong>${phMlEstimate} mL GH pH Down</strong> (start with <strong>${+(phMlEstimate * 0.65).toFixed(1)} mL</strong>, circulate 15 min, re-test to hit pH 5.8–5.9).`;
+      } else if (curPh < 5.60) {
+        phMlEstimate = Math.max(0.2, +((Math.abs(phDiff) * 0.75) * st.gal).toFixed(1));
+        phAction = `Add <strong>${phMlEstimate} mL GH pH Up</strong> (start with <strong>${+(phMlEstimate * 0.65).toFixed(1)} mL</strong>, circulate 15 min, re-test to hit pH 5.8–5.9).`;
+      }
+
+      // 2. EC / 3-Part Nutrient Adjustment Calculation
+      const ecGap = +(st.targetEcMid - curEc).toFixed(2);
+      let ecAction = '';
+      let addMicro = 0, addGro = 0, addBloom = 0;
+      let diluteGal = 0;
+
+      if (st.weekKey === 'b9') {
+        ecAction = `Flush week active: Drain tote and refill with <strong>${st.gal.toFixed(1)} gal (${st.liters} L)</strong> of plain pH-balanced water (0 mL nutrients).`;
+      } else if (Number.isFinite(curEc) && curEc > st.ecMax + 0.10) {
+        // Too concentrated -> calculate exact fresh water dilution volume
+        const targetAfterDilute = st.targetEcMid;
+        const keepGal = +(st.gal * (targetAfterDilute / curEc)).toFixed(2);
+        diluteGal = Math.max(0.25, +(st.gal - keepGal).toFixed(2));
+        const diluteL = +(diluteGal * LITERS_PER_GAL).toFixed(1);
+        ecAction = `EC (${curEc.toFixed(2)}) exceeds stage max (${st.ecMax.toFixed(1)} mS/cm): Remove <strong>${diluteGal} gal (${diluteL} L)</strong> from tote and replace with fresh pH-balanced water to drop EC to ~${targetAfterDilute.toFixed(2)} mS/cm.`;
+      } else if (Number.isFinite(curEc) && ecGap >= 0.15 && st.targetEcMid > 0) {
+        // Needs nutrient top-up -> scale the exact stage ratio by (ecGap / targetEcMid)
+        const fraction = Math.min(1.0, ecGap / st.targetEcMid);
+        addMicro = +(st.microMl * fraction).toFixed(1);
+        addGro = +(st.groMl * fraction).toFixed(1);
+        addBloom = +(st.bloomMl * fraction).toFixed(1);
+
+        // Apply targeted ratio nudge if a specific deficiency is active
+        let diagNudgeNote = '';
+        if (diagId === 'n_def') {
+          addMicro = +(addMicro * 1.15).toFixed(1);
+          addGro = +(addGro * 1.20).toFixed(1);
+          diagNudgeNote = ' (includes +15–20% Micro/Gro boost for Nitrogen deficiency)';
+        } else if (diagId === 'p_def' || diagId === 'k_def') {
+          addBloom = +(addBloom * 1.20).toFixed(1);
+          diagNudgeNote = ' (includes +20% FloraBloom boost for P/K demand)';
+        } else if (diagId === 'ca_def' || diagId === 'mg_def') {
+          addMicro = +(addMicro * 1.15).toFixed(1);
+          diagNudgeNote = ' (includes +15% FloraMicro + 2–3 ml/gal CALiMAGic)';
+        }
+
+        ecAction = `Raise EC by <strong>+${ecGap.toFixed(2)} mS/cm</strong> (from ${curEc.toFixed(2)} → ${st.targetEcMid.toFixed(2)} mS/cm) in your <strong>${st.gal.toFixed(1)} gal</strong> tote: add <strong>${addMicro} mL FloraMicro</strong> → <strong>${addGro} mL FloraGro</strong> → <strong>${addBloom} mL FloraBloom</strong>${diagNudgeNote}.`;
+      } else {
+        ecAction = `Tank EC (${curEc.toFixed(2)} mS/cm) is already right inside your stage target (${st.ecMin.toFixed(1)}–${st.ecMax.toFixed(1)} mS/cm).`;
+      }
+
+      // 3. Canopy Lighting / PPFD Check
+      const ppfd = num(rec?.fields?.['env-ppfd-mid']);
+      const dli = num(rec?.fields?.['env-dli-mid']);
+      const leafTemp = num(rec?.fields?.['env-leaf-mid']);
+      const co2 = num(rec?.fields?.['env-co2-mid']);
+      let lightAction = 'No PPFD reading logged in Section 01 yet (log Midday PPFD to calculate exact dimmer/height shifts).';
+      if (ppfd !== null) {
+        const isBloom = st.weekKey.startsWith('b');
+        const targetPpfd = st.weekKey === 'g1' ? 300 : (!isBloom ? 550 : (co2 && co2 > 900 ? 1000 : 850));
+        if (ppfd > targetPpfd + 120) {
+          const cutPct = Math.min(35, Math.round(((ppfd - targetPpfd) / ppfd) * 100));
+          lightAction = `⚠️ High Light (${ppfd} µmol/m²/s vs. ~${targetPpfd} target): Dim LED by ~<strong>${cutPct}%</strong> or raise light <strong>4–6 inches</strong> to prevent upper-canopy bleaching/tacoing.`;
+        } else if (ppfd < targetPpfd - 150) {
+          const boostPct = Math.min(35, Math.round(((targetPpfd - ppfd) / Math.max(200, ppfd)) * 100));
+          lightAction = `💡 Low Light (${ppfd} µmol/m²/s vs. ~${targetPpfd} target): Increase LED dimmer by ~<strong>+${boostPct}%</strong> or lower fixture <strong>3–4 inches</strong> for stronger photosynthesis.`;
+        } else {
+          lightAction = `✅ Canopy PPFD (${ppfd} µmol/m²/s${dli !== null ? ' · DLI ' + dli : ''}) is well matched to ${st.weekLabel}.`;
+        }
+      }
+
+      return { st, curPh, curEc, phDiff, phAction, phMlEstimate, ecAction, addMicro, addGro, addBloom, diluteGal, lightAction, ppfd, dli, leafTemp };
+    }
+
+    function renderGhDosingCalculator() {
+      const out = $('diag-gh-dosing-output');
+      if (!out) return;
+      const d = computeExactRemediationDosing();
+      const st = d.st;
+
+      out.innerHTML = `
+        <div style="background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin-bottom:8px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-bottom:4px;">
+            <strong style="color:var(--ink);">Full Fresh Reservoir Mix (${st.gal.toFixed(1)} gal / ${st.liters} L):</strong>
+            <span class="mono" style="font-size:11px;color:var(--calc-ink);font-weight:700;">Target ${st.ecMin.toFixed(1)}–${st.ecMax.toFixed(1)} mS/cm (${st.ppm500} PPM)</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;font-weight:700;font-size:11.5px;">
+            <span style="background:#f3e8ff;color:#581c87;padding:2px 7px;border-radius:5px;">FloraMicro: ${st.microMl} mL</span>
+            <span style="background:#dcfce7;color:#14532d;padding:2px 7px;border-radius:5px;">FloraGro: ${st.groMl} mL</span>
+            <span style="background:#fce7f3;color:#831843;padding:2px 7px;border-radius:5px;">FloraBloom: ${st.bloomMl} mL</span>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #9ecbb2;border-left:3.5px solid #165b47;border-radius:7px;padding:8px 10px;line-height:1.45;">
+          <div style="margin-bottom:4px;"><strong>1. pH Correction (Current ${d.curPh.toFixed(2)}):</strong> ${d.phAction}</div>
+          <div style="margin-bottom:4px;"><strong>2. Nutrient / EC Correction:</strong> ${d.ecAction}</div>
+          <div><strong>3. Canopy Light Check:</strong> ${d.lightAction}</div>
+        </div>
+      `;
+    }
+
     function runDiagnostic() {
       const medium = $('diag-medium').value;
       const stage = $('diag-stage').value;
@@ -3157,6 +3719,7 @@
       display('diag-temp-lbl', temp.toFixed(0) + '°F');
       display('ph-cursor-val', ph.toFixed(2));
       renderDiagStrainCard();
+      renderGhDosingCalculator();
 
       const minPh = medium === 'soil' ? 6.0 : 5.5;
       const maxPh = medium === 'soil' ? 7.0 : 6.5;
@@ -3413,6 +3976,7 @@
         if (seq !== journalRenderSequence) return;
 
         display('j-total-badge', `${allSorted.length} saved entr${allSorted.length === 1 ? 'y' : 'ies'}`);
+        renderBeforeAfterCompare();
 
         // Always render Last 5 Recent Entries regardless of search filter
         const recent5 = allSorted.slice(0, 5);
@@ -3553,6 +4117,9 @@
     let diagVideoFile = null;
     let diagVideoObjectUrl = null;
     let lastAiDiagnosisSummary = '';
+    let lastAiFullDiagnosis = '';
+    let lastAiMediaDataUrl = '';
+    let lastAiSavedEntryId = null;
 
     function loadSavedApiKey() {
       try {
@@ -3664,6 +4231,7 @@
         $('diag-photo-preview-wrap').hidden = false;
         $('btn-clear-diag-photo').hidden = false;
         $('btn-run-ai-vision').disabled = false;
+        if ($('btn-scan-meter-ocr')) $('btn-scan-meter-ocr').disabled = (kind !== 'image');
         display('ai-vision-status', `${kind === 'video' ? 'Video walkthrough' : 'Photo'} loaded. Ready for AI Vision analysis.`);
       } catch (err) {
         display('ai-vision-status', '⚠️ ' + err.message);
@@ -3690,6 +4258,7 @@
       $('diag-photo-preview-wrap').hidden = true;
       $('btn-clear-diag-photo').hidden = true;
       $('btn-run-ai-vision').disabled = true;
+      if ($('btn-scan-meter-ocr')) $('btn-scan-meter-ocr').disabled = true;
       $('ai-vision-result').hidden = true;
       display('ai-vision-status', '');
     }
@@ -3769,9 +4338,21 @@
         : 'Analyze the attached plant photo together with the grower\'s live telemetry:';
 
       const tentSpecs = getTentSpecSummary();
+      const dosingInfo = computeExactRemediationDosing();
+      const ghSt = dosingInfo.st;
+      const ppfdVal = rec?.fields?.['env-ppfd-mid'] || 'not logged';
+      const dliVal = rec?.fields?.['env-dli-mid'] || 'not logged';
+      const leafTempVal = rec?.fields?.['env-leaf-mid'] || 'not logged';
+      const co2Val = rec?.fields?.['env-co2-mid'] || 'not logged';
       const promptText = [
         'You are an expert commercial cannabis & hydroponic plant pathologist and agronomist.',
         mediaIntro,
+        `- Reservoir Hardware & Working Fill Volume: Project Source Commander 5-Gal Tote filled to ${ghSt.gal.toFixed(1)} US gal (${ghSt.liters} Liters)`,
+        `- Nutrient Program: General Hydroponics Flora Series 3-Part (${ghSt.strengthLabel} · ${ghSt.weekLabel})`,
+        `- GH Flora Fresh Mix Target for ${ghSt.gal.toFixed(1)} gal: FloraMicro ${ghSt.microMl} mL (${ghSt.perGal.micro} ml/gal) + FloraGro ${ghSt.groMl} mL (${ghSt.perGal.gro} ml/gal) + FloraBloom ${ghSt.bloomMl} mL (${ghSt.perGal.bloom} ml/gal) | Target EC: ${ghSt.ecMin.toFixed(1)}–${ghSt.ecMax.toFixed(1)} mS/cm (${ghSt.ppm500} PPM 500-scale, ${ghSt.nPpm} ppm N)`,
+        `- Current Reservoir EC: ${dosingInfo.curEc.toFixed(2)} mS/cm | Pre-Calculated Tank Correction: ${dosingInfo.ecAction.replace(/<[^>]+>/g, '')}`,
+        `- Current Reservoir pH: ${ph} | Pre-Calculated pH Correction: ${dosingInfo.phAction.replace(/<[^>]+>/g, '')}`,
+        `- Canopy Lighting & Climate: Midday PPFD = ${ppfdVal} µmol/m²/s | DLI = ${dliVal} mol/m²/d | Leaf Temp = ${leafTempVal} °F | Air Temp = ${temp} °F | VPD = ${vpd} kPa | CO2 = ${co2Val} ppm`,
         `- Active Grow Tent Footprint: ${tentSpecs.label} (${tentSpecs.dimensions}, ${tentSpecs.sqft} sq ft, ${tentSpecs.spacingNote})`,
         `- Full Tent Layout Map: ${tentSpecs.fullMapString}`,
         `- Target Plant / Cultivar: ${plantCtx.label}`,
@@ -3793,8 +4374,8 @@
         'Provide a concise, practical, field-ready diagnosis structured into 4 short sections:',
         '1. Visual & Telemetry Assessment (what you observe across the leaves/canopy and whether pH/EC lockout or VPD explains it)',
         '2. Primary Diagnosis & Top Differential (ranked likelihood)',
-        '3. Immediate Corrective Action Protocol (exact pH, EC, environmental, or IPM steps)',
-        '4. Verification Check (what to inspect with a loupe, root check, or runoff test over the next 3-5 days)'
+        '3. Exact Reservoir & Lighting Action Protocol (give exact mL of GH pH Down/Up and exact mL of FloraMicro, FloraGro, and FloraBloom for the ' + ghSt.gal.toFixed(1) + '-gallon tote, plus exact LED dimmer % or hanging height adjustment if light intensity is too high or too low)',
+        '4. Verification Check (what to inspect with a loupe, root check, or runoff/pH re-test over the next 3-5 days)'
       ].join('\n');
 
       try {
@@ -3877,26 +4458,117 @@
           throw Error(`Empty response returned from Gemini API${details ? ' (' + details + ')' : ''}. Try switching to Gemini 3.8 Flash or Gemini 3.5 Flash-Lite in the dropdown.`);
         }
 
+        lastAiFullDiagnosis = rawText;
         lastAiDiagnosisSummary = rawText.replace(/\*\*/g, '').slice(0, 320).replace(/\s+/g, ' ');
+        lastAiSavedEntryId = null;
+        if (diagMediaKind === 'image' && diagMediaBase64) {
+          lastAiMediaDataUrl = `data:${diagMediaMime};base64,${diagMediaBase64}`;
+        } else if (diagMediaKind === 'video' && diagVideoFile && diagVideoFile.size <= 250 * 1024 * 1024) {
+          try {
+            const vidB64 = await readVideoAsBase64(diagVideoFile);
+            lastAiMediaDataUrl = `data:${vidB64.mime};base64,${vidB64.base64}`;
+          } catch (e) {
+            lastAiMediaDataUrl = '';
+          }
+        } else {
+          lastAiMediaDataUrl = '';
+        }
+
         const formattedHtml = esc(rawText)
           .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
           .replace(/\n/g, '<br>');
 
         const modeTag = diagMediaKind === 'video' ? 'Video Walkthrough' : 'Photo';
+        const autoSaveChecked = $('ai-autosave-journal')?.checked;
+        let autoSaveNote = '';
+        if (autoSaveChecked) {
+          const savedId = await archiveAiDiagnosisToJournal(true);
+          if (savedId) {
+            autoSaveNote = ` · 💾 Archived with ${diagMediaKind === 'video' ? 'video' : 'photo'} in Photo & Equipment Journal`;
+          }
+        }
+
         const resBox = $('ai-vision-result');
         resBox.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid #c5d6cd;padding-bottom:6px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;border-bottom:1px solid #c5d6cd;padding-bottom:6px;">
             <strong style="color:var(--ink);">🤖 AI ${modeTag} Diagnosis · ${esc(plantCtx.label)} <span class="mono sub">(${esc(usedModel)})</span></strong>
-            <button type="button" onclick="sendAiDiagnosisToLog()" style="font-size:11px;padding:3px 8px;min-height:28px;">📋 Copy AI Note to Section 06</button>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" id="btn-save-ai-journal" onclick="archiveAiDiagnosisToJournal(false)" style="font-size:11px;padding:3px 8px;min-height:28px;background:var(--wash);">${lastAiSavedEntryId ? '✅ Saved in Journal (View)' : '📸 Save Media + Diagnosis to Journal'}</button>
+              <button type="button" onclick="sendAiDiagnosisToLog()" style="font-size:11px;padding:3px 8px;min-height:28px;">📋 Copy Note to Daily Log</button>
+            </div>
           </div>
           <div style="line-height:1.45;">${formattedHtml}</div>
         `;
         resBox.hidden = false;
-        display('ai-vision-status', `✅ AI ${modeTag} analysis complete.`);
+        display('ai-vision-status', `✅ AI ${modeTag} analysis complete${autoSaveNote}.`);
       } catch (err) {
         display('ai-vision-status', '❌ AI Vision failed: ' + err.message);
       } finally {
         btn.disabled = false;
+      }
+    }
+
+
+    async function archiveAiDiagnosisToJournal(isAuto = false) {
+      if (!lastAiFullDiagnosis) return null;
+      if (lastAiSavedEntryId && !isAuto) {
+        workspace('journal');
+        setTimeout(() => focusJournalEntry(lastAiSavedEntryId), 120);
+        return lastAiSavedEntryId;
+      }
+      if (lastAiSavedEntryId && isAuto) return lastAiSavedEntryId;
+
+      try {
+        const plantCtx = getSelectedPlantContext();
+        const tentSpecs = getTentSpecSummary();
+        const modeTag = diagMediaKind === 'video' ? 'AI Video Diagnosis' : 'AI Photo Diagnosis';
+        const ph = $('diag-ph')?.value || '';
+        const ecDelta = $('diag-ec')?.value || '';
+        const vpd = $('diag-vpd')?.value || '';
+        const temp = $('diag-temp')?.value || '';
+        const ruleMatch = activeDiagResult ? activeDiagResult.name : 'None';
+
+        const headerLines = [
+          `[${modeTag} · ${tentSpecs.shortTitle}]`,
+          `Plant: ${plantCtx.label}`,
+          `Telemetry: pH ${ph} | EC Δ ${ecDelta} mS/cm | VPD ${vpd} kPa | Temp ${temp}°F | Canopy Zone: ${diagLoc}`,
+          `Rule-Based Gatekeeper Match: ${ruleMatch}`,
+          '----------------------------------------',
+          lastAiFullDiagnosis.replace(/\*\*/g, '')
+        ].join('\n');
+
+        const entryId = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+        const row = validateEntry({
+          id: entryId,
+          date: db.active,
+          type: 'Observation',
+          subject: plantCtx.label.slice(0, 120),
+          title: `${modeTag}: ${plantCtx.shortName} (${db.active})`.slice(0, 160),
+          notes: headerLines.slice(0, 10000),
+          photo: lastAiMediaDataUrl || ''
+        });
+
+        await journalOp('readwrite', s => s.add(row));
+        lastAiSavedEntryId = entryId;
+
+        // Also stamp a concise link note into today's Daily Log Section 06 so both logs stay connected
+        const prefix = plantCtx.val === 'all' ? '[AI Vision]' : `[AI Vision · ${plantCtx.shortName}]`;
+        const logStamp = `${prefix} ${lastAiDiagnosisSummary} (Full report + ${diagMediaKind === 'video' ? 'video' : 'photo'} archived in Photo & Equipment Journal)`;
+        const prevExtra = (rec.fields['note-extra'] || '').trim();
+        if (!prevExtra.includes(lastAiDiagnosisSummary.slice(0, 60))) {
+          rec.fields['note-extra'] = prevExtra ? `${prevExtra}\n${logStamp}` : logStamp;
+          save();
+        }
+
+        const btn = $('btn-save-ai-journal');
+        if (btn) btn.textContent = '✅ Saved in Journal (View)';
+        if (!isAuto) {
+          setStatus(`Saved ${diagMediaKind === 'video' ? 'video' : 'photo'} + full AI diagnosis to Photo & Equipment Journal.`);
+        }
+        return entryId;
+      } catch (err) {
+        if (!isAuto) display('ai-vision-status', '⚠️ Could not archive to Journal: ' + err.message);
+        return null;
       }
     }
 
@@ -5406,6 +6078,7 @@
 
       display('tent-dim-badge', cfg.label);
       display('tent-agronomy-tip', cfg.agronomyTip);
+      renderTentCompatibilityAlerts();
       display('dash-tent-subtitle', `${cfg.label} · ${getTentSpecSummary().fullMapString}`);
       renderDashTentRoster();
 
@@ -5433,6 +6106,544 @@
           </div>`;
         }).join('');
       }
+    }
+
+
+    // =========================================================================
+    // #2, #3, #4, #5: MIXING CHECKLIST + TIMER, SOURCE WATER, LED/DLI & TOP-OFF TRACKER
+    // =========================================================================
+    let mixTimerInterval = null;
+    let mixTimerSecondsLeft = 600;
+    const mixStepsDone = new Set();
+
+    function toggleMixStep(stepId) {
+      if (mixStepsDone.has(stepId)) mixStepsDone.delete(stepId);
+      else mixStepsDone.add(stepId);
+      syncGhSelectors();
+    }
+
+    function toggleMixCirculateTimer() {
+      if (mixTimerInterval) {
+        clearInterval(mixTimerInterval);
+        mixTimerInterval = null;
+        syncGhSelectors();
+        return;
+      }
+      if (mixTimerSecondsLeft <= 0) mixTimerSecondsLeft = 600;
+      mixTimerInterval = setInterval(() => {
+        mixTimerSecondsLeft--;
+        if (mixTimerSecondsLeft <= 0) {
+          clearInterval(mixTimerInterval);
+          mixTimerInterval = null;
+          setStatus('✅ 10-minute reservoir circulation complete — ready to test & adjust pH!');
+        }
+        const lbl = $('mix-timer-btn');
+        if (lbl) {
+          const m = Math.floor(mixTimerSecondsLeft / 60);
+          const s = String(mixTimerSecondsLeft % 60).padStart(2, '0');
+          lbl.textContent = mixTimerInterval ? `⏸ Mixing: ${m}:${s}` : '⏱️ 10m Mix Timer';
+        }
+      }, 1000);
+      syncGhSelectors();
+    }
+
+    function markReservoirChangeoutToday() {
+      if (!rec) return;
+      rec.fields['res-changeout-flag'] = '1';
+      const st = getGhReservoirState();
+      const prevActions = (rec.fields['note-actions'] || '').trim();
+      const stamp = `[Reservoir Changeout] Drained & refilled Commander 5-Gal Tote (${st.gal.toFixed(1)} gal / ${st.liters} L · ${st.strengthLabel} ${st.weekLabel})`;
+      if (!prevActions.includes('[Reservoir Changeout]')) {
+        rec.fields['note-actions'] = prevActions ? `${prevActions} | ${stamp}` : stamp;
+      }
+      render();
+      save();
+      setStatus('Logged full reservoir drain & refill for ' + db.active + '. Top-off counter reset.');
+    }
+
+    function renderTopOffTracker() {
+      const bar = $('res-topoff-tracker-bar');
+      if (!bar || !rec) return;
+      const st = getGhReservoirState();
+      const sorted = Object.keys(db.records).sort();
+      const activeIdx = sorted.indexOf(db.active);
+      let cumAddedL = 0;
+      let sinceDate = sorted[0] || db.active;
+      for (let i = activeIdx; i >= 0; i--) {
+        const d = sorted[i];
+        const r = db.records[d];
+        if (i < activeIdx && r?.fields?.['res-changeout-flag'] === '1') {
+          sinceDate = d;
+          break;
+        }
+        for (const sl of slots) {
+          const v = num(r?.fields?.['res-added-' + sl]);
+          if (v !== null) cumAddedL += v;
+        }
+        if (r?.fields?.['res-changeout-flag'] === '1') {
+          sinceDate = d;
+          break;
+        }
+      }
+      const pctTurnover = st.liters > 0 ? Math.round((cumAddedL / st.liters) * 100) : 0;
+      const isDue = pctTurnover >= 100;
+      bar.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;border:1px solid ${isDue ? '#f5c66c' : 'var(--line)'};background:${isDue ? 'var(--warn-bg)' : '#fff'};color:${isDue ? 'var(--warn-ink)' : 'var(--ink)'};">
+          <span><strong>🔄 Tote Top-Off Turnover (since ${esc(sinceDate)}):</strong> ${cumAddedL.toFixed(1)} L added / ${st.liters} L tote (${pctTurnover}%) ${isDue ? '— <strong>100% turnover reached: full drain & refill recommended!</strong>' : ''}</span>
+          ${rec.fields['res-changeout-flag'] === '1' ? '<span class="mono" style="font-weight:700;color:#065f46;">✅ Refilled Today</span>' : ''}
+        </div>
+      `;
+    }
+
+    function onLedConfigChange() {
+      if (!rec) return;
+      rec.fields['led-photoperiod'] = $('led-photoperiod')?.value || '12';
+      rec.fields['led-max-ppfd'] = $('led-max-ppfd')?.value || '1050';
+      rec.fields['led-dimmer-pct'] = $('led-dimmer-pct')?.value || '75';
+      rec.fields['led-height-in'] = $('led-height-in')?.value || '18';
+      renderLedDliSummary();
+      save();
+    }
+
+    function renderLedDliSummary() {
+      const box = $('led-dli-summary');
+      if (!box || !rec) return;
+      const photoH = parseFloat(rec.fields['led-photoperiod'] || '12') || 12;
+      const maxPpfd = parseFloat(rec.fields['led-max-ppfd'] || '1050') || 1050;
+      const dimmer = parseFloat(rec.fields['led-dimmer-pct'] || '75') || 75;
+      const heightIn = parseFloat(rec.fields['led-height-in'] || '18') || 18;
+
+      if ($('led-photoperiod')) $('led-photoperiod').value = String(photoH);
+      if ($('led-max-ppfd')) $('led-max-ppfd').value = String(maxPpfd);
+      if ($('led-dimmer-pct')) $('led-dimmer-pct').value = String(dimmer);
+      if ($('led-height-in')) $('led-height-in').value = String(heightIn);
+
+      // Estimate canopy PPFD from measured Midday PPFD if entered, otherwise from LED Max PPFD * Dimmer% * (18 / height)^1.15
+      const measuredPpfd = num(rec.fields['env-ppfd-mid']);
+      const estPpfd = measuredPpfd !== null ? measuredPpfd : Math.round(maxPpfd * (dimmer / 100) * Math.pow(18 / Math.max(6, heightIn), 1.1));
+      const dli = +((estPpfd * photoH * 3600) / 1000000).toFixed(1);
+
+      const ghSt = getGhReservoirState();
+      const isBloom = ghSt.weekKey.startsWith('b');
+      const co2 = num(rec.fields['env-co2-mid']);
+      const targetPpfd = ghSt.weekKey === 'g1' ? 300 : (!isBloom ? 550 : (co2 && co2 > 900 ? 1000 : 850));
+      const targetDli = +((targetPpfd * photoH * 3600) / 1000000).toFixed(1);
+      const idealDimmer = Math.min(100, Math.max(15, Math.round((targetPpfd / Math.max(100, maxPpfd * Math.pow(18 / Math.max(6, heightIn), 1.1))) * 100)));
+
+      box.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+          <span><strong>${measuredPpfd !== null ? 'Measured' : 'Est.'} PPFD:</strong> ${estPpfd} µmol/m²/s &middot; <strong>DLI:</strong> ${dli} mol/m²/d <span class="sub">(Stage target: ~${targetPpfd} PPFD / ${targetDli} DLI · Ideal dimmer ~${idealDimmer}%)</span></span>
+          <button type="button" onclick="applyCalculatedPpfdToLog(${estPpfd}, ${dli})" style="min-height:24px;padding:1px 7px;font-size:10.5px;">📥 Fill Midday PPFD/DLI</button>
+        </div>
+      `;
+    }
+
+    function applyCalculatedPpfdToLog(ppfdVal, dliVal) {
+      if (!rec) return;
+      rec.fields['env-ppfd-mid'] = String(ppfdVal);
+      rec.fields['env-dli-mid'] = String(dliVal);
+      render();
+      save();
+      setStatus(`Populated Midday PPFD (${ppfdVal}) and DLI (${dliVal}) in Section 01.`);
+    }
+
+    // =========================================================================
+    // #9: MULTI-CULTIVAR COMPATIBILITY ALERTS (Flower Window & Stretch Gaps)
+    // =========================================================================
+    function renderTentCompatibilityAlerts() {
+      const box = $('tent-compat-alerts');
+      if (!box || !rec) return;
+      const assigned = TENT_ZONES.map(z => {
+        const idxStr = rec.fields[z.key] ?? '';
+        if (idxStr === '' || !['0', '1', '2', '3'].includes(idxStr)) return null;
+        const idx = Number(idxStr);
+        const name = (rec.fields['name-' + idx] || '').trim() || `Plant ${idx + 1}`;
+        return { zone: z.short, name, strain: findMatchingStrain(name) };
+      }).filter(Boolean).filter(x => x.strain);
+
+      if (assigned.length < 2) {
+        box.innerHTML = '';
+        return;
+      }
+
+      const alerts = [];
+      // Parse flower days range
+      const flowerRanges = assigned.map(a => {
+        const m = a.strain.flower.match(/(\d+)(?:[–-](\d+))?/);
+        const lo = m ? Number(m[1]) : 60;
+        const hi = m && m[2] ? Number(m[2]) : lo;
+        return { name: a.name, zone: a.zone, lo, hi };
+      });
+      const minFinish = Math.min(...flowerRanges.map(f => f.lo));
+      const maxFinish = Math.max(...flowerRanges.map(f => f.hi));
+      if (maxFinish - minFinish >= 10) {
+        const earliest = flowerRanges.find(f => f.lo === minFinish);
+        const latest = flowerRanges.find(f => f.hi === maxFinish);
+        alerts.push(`⏳ <strong>Harvest Window Spread (${maxFinish - minFinish} days):</strong> <em>${esc(earliest.name)}</em> (${earliest.lo}d) finishes ~${Math.round((maxFinish - minFinish) / 7)} wk(s) earlier than <em>${esc(latest.name)}</em> (${latest.hi}d)—plan separate flush buckets or staggered harvest.`);
+      }
+
+      // Check stretch mismatch
+      const stretchScores = assigned.map(a => {
+        const s = a.strain.stretch.toLowerCase();
+        const score = s.includes('very high') ? 4 : (s.includes('high') ? 3 : (s.includes('moderate') ? 2 : 1));
+        return { name: a.name, zone: a.zone, score, label: a.strain.stretch.split('·')[0].trim() };
+      });
+      const minStretch = Math.min(...stretchScores.map(s => s.score));
+      const maxStretch = Math.max(...stretchScores.map(s => s.score));
+      if (maxStretch - minStretch >= 2) {
+        const shortP = stretchScores.find(s => s.score === minStretch);
+        const tallP = stretchScores.find(s => s.score === maxStretch);
+        alerts.push(`📐 <strong>Canopy Height / Stretch Gap:</strong> <em>${esc(shortP.name)}</em> (${esc(shortP.label)}) vs. <em>${esc(tallP.name)}</em> (${esc(tallP.label)})—place pot risers under shorter plants to keep canopy PPFD even.`);
+      }
+
+      if (!alerts.length) {
+        box.innerHTML = `<div class="gate-banner" style="padding:6px 9px;font-size:11.5px;">✅ <strong>Multi-Cultivar Compatibility:</strong> Assigned tent cultivars share compatible flowering windows and canopy stretch behavior.</div>`;
+      } else {
+        box.innerHTML = `<div class="gate-banner warn" style="padding:7px 10px;font-size:11.5px;line-height:1.45;">${alerts.join('<br>')}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // #8: AI VISION METER / PEN SCREEN OCR AUTO-FILL
+    // =========================================================================
+    async function scanMeterPhotoToLog() {
+      const apiKey = ($('gemini-api-key')?.value || '').trim();
+      if (!apiKey) {
+        display('ai-vision-status', '⚠️ Paste your free Gemini API key above first.');
+        return;
+      }
+      if (diagMediaKind !== 'image' || !diagMediaBase64) {
+        display('ai-vision-status', '⚠️ Take or upload a clear photo of your pH/EC pen, hygrometer, or PAR meter screen first.');
+        return;
+      }
+      const btn = $('btn-scan-meter-ocr');
+      btn.disabled = true;
+      display('ai-vision-status', '⏳ Reading meter display values with Gemini Vision...');
+
+      const ocrPrompt = [
+        'Extract any hydroponic or environmental meter readings visible in this image.',
+        'Return ONLY valid raw JSON (no markdown fences) with numeric values (or null if not visible) for:',
+        '{"ph": null, "ec": null, "ppm": null, "tempF": null, "rh": null, "vpd": null, "ppfd": null, "waterTempF": null, "notes": "short summary of meters seen"}'
+      ].join('
+');
+
+      try {
+        const model = $('gemini-model-select')?.value || 'gemini-3.5-flash-lite';
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: ocrPrompt }, { inline_data: { mime_type: diagMediaMime, data: diagMediaBase64 } }] }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 400 }
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw Error(data?.error?.message || `HTTP ${resp.status}`);
+        const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (!match) throw Error('Could not detect numeric meter display in photo.');
+        const parsed = JSON.parse(match[0]);
+
+        const applied = [];
+        if (typeof parsed.ph === 'number' && parsed.ph > 0 && parsed.ph <= 14) {
+          rec.fields['res-ph-mid'] = parsed.ph.toFixed(2);
+          applied.push(`Reservoir pH = ${parsed.ph.toFixed(2)}`);
+        }
+        if (typeof parsed.ec === 'number' && parsed.ec >= 0 && parsed.ec <= 10) {
+          rec.fields['res-ec-mid'] = parsed.ec.toFixed(2);
+          applied.push(`Reservoir EC = ${parsed.ec.toFixed(2)}`);
+        }
+        if (typeof parsed.waterTempF === 'number') {
+          rec.fields['res-temp-mid'] = parsed.waterTempF.toFixed(1);
+          applied.push(`Water Temp = ${parsed.waterTempF.toFixed(1)}°F`);
+        }
+        if (typeof parsed.tempF === 'number') {
+          rec.fields['env-temp-mid'] = parsed.tempF.toFixed(1);
+          applied.push(`Air Temp = ${parsed.tempF.toFixed(1)}°F`);
+        }
+        if (typeof parsed.rh === 'number') {
+          rec.fields['env-rh-mid'] = parsed.rh.toFixed(1);
+          applied.push(`RH = ${parsed.rh.toFixed(1)}%`);
+        }
+        if (typeof parsed.vpd === 'number') {
+          rec.fields['env-vpd-mid'] = parsed.vpd.toFixed(2);
+          applied.push(`VPD = ${parsed.vpd.toFixed(2)} kPa`);
+        }
+        if (typeof parsed.ppfd === 'number') {
+          rec.fields['env-ppfd-mid'] = String(Math.round(parsed.ppfd));
+          applied.push(`PPFD = ${Math.round(parsed.ppfd)}`);
+        }
+
+        if (!applied.length) {
+          display('ai-vision-status', '⚠️ No readable meter numbers detected in photo. Try a closer shot of the digital screen.');
+        } else {
+          render();
+          save();
+          syncLogToDiagnostic();
+          display('ai-vision-status', `✅ Auto-filled today's Daily Log from meter photo: ${applied.join(' · ')}`);
+          setStatus(`Auto-filled ${applied.length} reading(s) from meter photo.`);
+        }
+      } catch (err) {
+        display('ai-vision-status', '❌ Meter scan failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // #1: BEFORE-AND-AFTER RECOVERY TIMELINE (SIDE-BY-SIDE PHOTO COMPARE)
+    // =========================================================================
+    let baPhotoEntries = [];
+    async function renderBeforeAfterCompare() {
+      const subSel = $('ba-subject-select');
+      if (!subSel) return;
+      try {
+        const all = (await journalEntries()).filter(r => r.photo && photoPattern.test(r.photo)).sort((a, b) => a.date.localeCompare(b.date));
+        baPhotoEntries = all;
+        const prevSub = subSel.value || 'all';
+        const subjects = [...new Set(all.map(r => r.subject))];
+        subSel.innerHTML = `<option value="all">All Subjects (${all.length} photos)</option>` +
+          subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+        if ([...subSel.options].some(o => o.value === prevSub)) subSel.value = prevSub;
+
+        const filtered = subSel.value === 'all' ? all : all.filter(r => r.subject === subSel.value);
+        const lSel = $('ba-left-select');
+        const rSel = $('ba-right-select');
+        if (!filtered.length) {
+          lSel.innerHTML = '<option value="">No photos</option>';
+          rSel.innerHTML = '<option value="">No photos</option>';
+          $('ba-compare-grid').innerHTML = `<div class="sub" style="grid-column:1/-1;">Save or auto-archive at least 2 photos in Crop Diagnostics or Journal to compare before-and-after recovery side by side.</div>`;
+          return;
+        }
+        const opts = filtered.map(r => `<option value="${esc(r.id)}">${esc(r.date)} · ${esc(r.title.slice(0, 32))}</option>`).join('');
+        lSel.innerHTML = opts;
+        rSel.innerHTML = opts;
+        lSel.value = filtered[0].id;
+        rSel.value = filtered[filtered.length - 1].id;
+        renderBeforeAfterImages();
+      } catch (e) {}
+    }
+
+    function renderBeforeAfterImages() {
+      const grid = $('ba-compare-grid');
+      if (!grid) return;
+      const leftItem = baPhotoEntries.find(x => x.id === $('ba-left-select')?.value);
+      const rightItem = baPhotoEntries.find(x => x.id === $('ba-right-select')?.value);
+      const cardHtml = (item, tag) => {
+        if (!item) return `<div style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;" class="sub">Select a photo</div>`;
+        return `<div style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <strong style="font-size:12px;color:var(--ink);">${tag}: ${esc(item.date)}</strong>
+            <span class="sub" style="font-size:11px;">${esc(item.subject)}</span>
+          </div>
+          <img src="${esc(item.photo)}" alt="${esc(item.title)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:6px;border:1px solid var(--line);" />
+          <div style="font-size:11.5px;font-weight:700;margin-top:5px;color:var(--ink);">${esc(item.title)}</div>
+          <div class="sub" style="font-size:11px;margin-top:2px;">${esc(item.notes.slice(0, 140))}${item.notes.length > 140 ? '…' : ''}</div>
+        </div>`;
+      };
+      grid.innerHTML = cardHtml(leftItem, '⬅️ Before') + cardHtml(rightItem, '➡️ After / Latest');
+    }
+
+    // =========================================================================
+    // #6 & #7: SMART IPM ROTATION & HARVEST / DRY / CURE ROOM TRACKER
+    // =========================================================================
+    const IPM_STORAGE_KEY = 'hydro-studio-ipm-v1';
+    const HARVEST_STORAGE_KEY = 'hydro-studio-harvest-v1';
+
+    function loadJsonList(k) {
+      try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function saveJsonList(k, arr) {
+      try { localStorage.setItem(k, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function renderIpmAndHarvestWorkspace() {
+      if ($('ipm-date') && !$('ipm-date').value) $('ipm-date').value = db.active;
+      if ($('harv-date') && !$('harv-date').value) $('harv-date').value = db.active;
+
+      // Populate harvest cultivar selector from active slots + built-in strains
+      const hSel = $('harv-strain-select');
+      if (hSel && rec) {
+        const slotOpts = [0, 1, 2, 3].map(i => {
+          const nm = (rec.fields['name-' + i] || '').trim() || `Plant ${i + 1}`;
+          return `<option value="Slot ${i + 1}: ${esc(nm)}">Slot ${i + 1}: ${esc(nm)}</option>`;
+        }).join('');
+        hSel.innerHTML = slotOpts + `<option value="Whole Tent Harvest">Whole Tent Harvest</option>`;
+      }
+
+      // Check current GH bloom week for foliar spray cutoff guardrail
+      const ghSt = getGhReservoirState();
+      const guard = $('ipm-bloom-guardrail');
+      if (guard) {
+        const bloomWkNum = ghSt.weekKey.startsWith('b') ? Number(ghSt.weekKey.slice(1)) : 0;
+        if (bloomWkNum >= 3) {
+          guard.className = 'gate-banner lockout';
+          guard.innerHTML = `🚨 <strong>Foliar Spray Cutoff Active (${esc(ghSt.weekLabel)}):</strong> Do NOT spray oils, soaps, or wettable sulfur on developing flowers after Week 2 of bloom—use root inoculants (<em>Southern Ag GFF / Hydroguard</em>) or beneficial predators only.`;
+        } else {
+          guard.className = 'gate-banner';
+          guard.innerHTML = `✅ <strong>Foliar Window Open (${esc(ghSt.weekLabel)}):</strong> Rotate modes of action every 5–7 days and spray right before lights-off. Never apply oil sprays within 14 days of sulfur.`;
+        }
+      }
+
+      const ipmList = loadJsonList(IPM_STORAGE_KEY);
+      const ipmWrap = $('ipm-history-list');
+      if (ipmWrap) {
+        ipmWrap.innerHTML = ipmList.length
+          ? ipmList.map((item, idx) => `
+              <div style="border-top:1px solid var(--line);padding:8px 2px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:12px;">
+                <div>
+                  <strong>${esc(item.date)}</strong> · <span style="color:var(--calc-ink);font-weight:700;">${esc(item.method)}</span>
+                  <div style="font-weight:600;color:var(--ink);margin-top:2px;">${esc(item.product)}</div>
+                  ${item.notes ? `<div class="sub">${esc(item.notes)}</div>` : ''}
+                </div>
+                <button type="button" onclick="deleteIpmEntry(${idx})" style="min-height:26px;padding:2px 7px;font-size:11px;">×</button>
+              </div>
+            `).join('')
+          : '<p class="sub">No IPM applications logged yet.</p>';
+      }
+
+      // Dry room 60°F / 60% RH check using today's environment readings
+      const dryBanner = $('dry-room-telemetry-banner');
+      if (dryBanner && rec) {
+        const t = num(rec.fields['env-temp-mid']);
+        const h = num(rec.fields['env-rh-mid']);
+        if (t !== null && h !== null) {
+          const ok = t >= 58 && t <= 64 && h >= 55 && h <= 63;
+          dryBanner.className = ok ? 'gate-banner' : 'gate-banner warn';
+          dryBanner.innerHTML = ok
+            ? `✅ <strong>Dry / Cure Climate On Target:</strong> Midday ${t.toFixed(1)}°F / ${h.toFixed(0)}% RH (Ideal 60°F / 60% RH slow-dry zone).`
+            : `🌡️ <strong>Current Log Climate (${t.toFixed(1)}°F / ${h.toFixed(0)}% RH):</strong> For post-harvest drying, target <strong>60°F &amp; 60% RH</strong> for 10–14 days until small stems snap cleanly.`;
+        } else {
+          dryBanner.className = 'gate-banner';
+          dryBanner.innerHTML = `🎯 <strong>Post-Harvest Dry/Cure Target:</strong> 60°F / 60% RH (10–14 days slow dry) → Cure in airtight jars/Grove Bags at 58–62% RH.`;
+        }
+      }
+
+      const harvList = loadJsonList(HARVEST_STORAGE_KEY);
+      const tentCfg = getTentSpecSummary();
+      const totalDryG = harvList.reduce((acc, x) => acc + (Number(x.dryG) || 0), 0);
+      const totalWetG = harvList.reduce((acc, x) => acc + (Number(x.wetG) || 0), 0);
+      const gPerSqFt = tentCfg.sqft > 0 && totalDryG > 0 ? (totalDryG / tentCfg.sqft).toFixed(1) : '—';
+
+      const sumBox = $('harvest-yield-summary');
+      if (sumBox) {
+        sumBox.innerHTML = harvList.length ? `
+          <div style="background:var(--wash);border:1px solid #bde0cf;border-radius:8px;padding:8px 10px;font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+            <span><strong>Total Wet:</strong> ${totalWetG.toFixed(1)} g</span>
+            <span><strong>Total Dry Yield:</strong> ${totalDryG.toFixed(1)} g (${(totalDryG / 28.3495).toFixed(2)} oz)</span>
+            <span><strong>Tent Efficiency (${tentCfg.shortTitle}):</strong> ${gPerSqFt} g/sq ft</span>
+          </div>
+        ` : '';
+      }
+
+      const harvWrap = $('harvest-list');
+      if (harvWrap) {
+        harvWrap.innerHTML = harvList.length
+          ? harvList.map((item, idx) => {
+              const shrink = item.wetG > 0 && item.dryG > 0 ? ` (${Math.round((item.dryG / item.wetG) * 100)}% dry retention)` : '';
+              return `<div style="border-top:1px solid var(--line);padding:8px 2px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:12px;">
+                <div>
+                  <strong>${esc(item.date)} · ${esc(item.strain)}</strong>
+                  <div class="mono" style="font-size:11.5px;color:var(--calc-ink);font-weight:700;margin-top:2px;">Wet: ${item.wetG || '—'} g → Dry: ${item.dryG || '—'} g${shrink}</div>
+                  ${item.cureNote ? `<div class="sub">Cure: ${esc(item.cureNote)}</div>` : ''}
+                  ${item.notes ? `<div class="sub">${esc(item.notes)}</div>` : ''}
+                </div>
+                <button type="button" onclick="deleteHarvestEntry(${idx})" style="min-height:26px;padding:2px 7px;font-size:11px;">×</button>
+              </div>`;
+            }).join('')
+          : '<p class="sub">No harvest or cure records saved yet.</p>';
+      }
+    }
+
+    $('ipm-form').onsubmit = e => {
+      e.preventDefault();
+      const arr = loadJsonList(IPM_STORAGE_KEY);
+      arr.unshift({
+        date: $('ipm-date').value,
+        method: $('ipm-method').value,
+        product: $('ipm-product').value,
+        notes: $('ipm-notes').value.trim()
+      });
+      saveJsonList(IPM_STORAGE_KEY, arr);
+      $('ipm-notes').value = '';
+      renderIpmAndHarvestWorkspace();
+      setStatus('Saved IPM application.');
+    };
+
+    function deleteIpmEntry(idx) {
+      const arr = loadJsonList(IPM_STORAGE_KEY);
+      arr.splice(idx, 1);
+      saveJsonList(IPM_STORAGE_KEY, arr);
+      renderIpmAndHarvestWorkspace();
+    }
+
+    $('harvest-form').onsubmit = e => {
+      e.preventDefault();
+      const arr = loadJsonList(HARVEST_STORAGE_KEY);
+      arr.unshift({
+        date: $('harv-date').value,
+        strain: $('harv-strain-select').value,
+        wetG: parseFloat($('harv-wet-g').value) || 0,
+        dryG: parseFloat($('harv-dry-g').value) || 0,
+        cureNote: $('harv-cure-note').value.trim(),
+        notes: $('harv-notes').value.trim()
+      });
+      saveJsonList(HARVEST_STORAGE_KEY, arr);
+      e.target.reset();
+      $('harv-date').value = db.active;
+      renderIpmAndHarvestWorkspace();
+      setStatus('Saved harvest & cure record.');
+    };
+
+    function deleteHarvestEntry(idx) {
+      const arr = loadJsonList(HARVEST_STORAGE_KEY);
+      arr.splice(idx, 1);
+      saveJsonList(HARVEST_STORAGE_KEY, arr);
+      renderIpmAndHarvestWorkspace();
+    }
+
+    // =========================================================================
+    // #10: ONE-CLICK FULL GROW CYCLE REPORT EXPORT
+    // =========================================================================
+    function generateFullGrowCycleReport() {
+      const dates = Object.keys(db.records).sort();
+      const start = dates[0] || db.active;
+      const end = dates.at(-1) || db.active;
+      const tent = getTentSpecSummary();
+      const ipmList = loadJsonList(IPM_STORAGE_KEY);
+      const harvList = loadJsonList(HARVEST_STORAGE_KEY);
+      const totalDryG = harvList.reduce((a, b) => a + (Number(b.dryG) || 0), 0);
+
+      const rowsHtml = dates.map(d => {
+        const r = db.records[d];
+        const f = r.fields;
+        return `<tr>
+          <td>${esc(d)}</td>
+          <td>${esc([f.week, f.area].filter(Boolean).join(' / ') || '—')}</td>
+          <td>${esc(f['res-ph-mid'] || '—')}</td>
+          <td>${esc(f['res-ec-mid'] || '—')}</td>
+          <td>${esc(f['env-temp-mid'] || '—')}°F / ${esc(f['env-rh-mid'] || '—')}%</td>
+          <td>${esc(f['env-vpd-mid'] || '—')}</td>
+          <td>${esc(f['env-ppfd-mid'] || '—')}</td>
+          <td>${esc((f['note-health'] || f['note-actions'] || '').slice(0, 95) || '—')}</td>
+        </tr>`;
+      }).join('');
+
+      $('weekly-print').innerHTML = `
+        <h1>Hydro Studio Elite v9.6 — Complete Grow Cycle Report</h1>
+        <p><strong>Cycle Span:</strong> ${esc(start)} to ${esc(end)} (${dates.length} logged days) &middot; <strong>Active Tent:</strong> ${esc(tent.label)} &middot; <strong>Layout:</strong> ${esc(tent.fullMapString)}</p>
+        <p><strong>Total Dry Harvest Logged:</strong> ${totalDryG.toFixed(1)} g (${(totalDryG / 28.3495).toFixed(2)} oz) &middot; <strong>IPM Applications Logged:</strong> ${ipmList.length}</p>
+        <h2>Daily Telemetry &amp; Diagnostic Log</h2>
+        <table>
+          <thead><tr><th>Date</th><th>Week / Stage</th><th>Mid pH</th><th>Mid EC</th><th>Air / RH</th><th>VPD</th><th>PPFD</th><th>Health &amp; Action Notes</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        ${ipmList.length ? `<h2>IPM &amp; Biological Rotation History</h2><table><thead><tr><th>Date</th><th>Method</th><th>Product</th><th>Notes</th></tr></thead><tbody>${ipmList.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.method)}</td><td>${esc(x.product)}</td><td>${esc(x.notes)}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${harvList.length ? `<h2>Harvest, Dry &amp; Cure Summary</h2><table><thead><tr><th>Date</th><th>Cultivar</th><th>Wet (g)</th><th>Dry (g)</th><th>Cure / Notes</th></tr></thead><tbody>${harvList.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.strain)}</td><td>${x.wetG}</td><td>${x.dryG}</td><td>${esc([x.cureNote, x.notes].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>` : ''}
+      `;
+      document.body.classList.add('print-weekly');
+      window.print();
+      document.body.classList.remove('print-weekly');
     }
 
     loadSavedApiKey();
