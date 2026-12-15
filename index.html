@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Measurement Studio 8.2 — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Measurement Studio 8.3 — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1004,7 +1004,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 08.2</strong>
+      <strong>HYDRO STUDIO / 08.3</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -1440,10 +1440,28 @@
         <p class="sub">Lineage, flowering windows, stretch behavior, terpene dominance, and target hydro EC/VPD profiles &middot; assign directly to Daily Log slots</p>
       </div>
       <div class="tools">
-        <button type="button" onclick="toggleCustomStrainForm()">+ Add Custom Cultivar</button>
+        <button type="button" onclick="toggleCustomStrainForm()">+ Manual Entry</button>
+        <button type="button" onclick="$('strain-import-file').click()">Import JSON</button>
+        <input type="file" id="strain-import-file" accept=".json,application/json" hidden onchange="importStrainsJSON(event)" />
         <button type="button" onclick="exportStrainsJSON()">Export Library JSON</button>
         <button type="button" class="primary" onclick="workspace('log')">Back to daily log</button>
       </div>
+    </div>
+
+    <!-- AI INSTANT STRAIN RESEARCH & AUTO-FILL BAR -->
+    <div class="tile" style="margin-bottom:14px;background:var(--wash);border:1.5px solid #24594a;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+        <strong style="color:var(--ink);font-size:13px;">🤖 AI Instant Strain Researcher (Any of the 34,531+ THCFarmer / Breeder Cultivars)</strong>
+        <span class="sub" style="font-size:11px;">Uses your saved Gemini API key from Crop Diagnostics · Zero manual typing</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input type="text" id="ai-strain-query" placeholder="Enter any cultivar name or paste THCFarmer strain info (e.g. Permanent Marker, Jealousy, RS11, Gorilla Zkittlez)..."
+          style="flex:1;min-width:240px;min-height:38px;padding:6px 10px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-size:13px;" />
+        <button type="button" id="btn-ai-research-strain" class="primary" onclick="researchStrainWithAI()" style="min-height:38px;">
+          ✨ Research &amp; Add to Encyclopedia
+        </button>
+      </div>
+      <div id="ai-strain-status" class="sub" role="status" style="margin-top:6px;"></div>
     </div>
 
     <!-- ADD / EDIT CUSTOM STRAIN FORM -->
@@ -1464,6 +1482,7 @@
           </select>
         </label>
         <label>Flowering Window<input id="st-flower" required maxlength="40" placeholder="e.g. 56–63 days (8–9 wks)" /></label>
+        <label>THC % &amp; Yield Benchmark<input id="st-thc" maxlength="60" placeholder="e.g. 24–28% THC · 500 g/m²" /></label>
         <label>Stretch &amp; Structure<input id="st-stretch" maxlength="80" placeholder="e.g. Moderate (1.5x–2x), dense colas" /></label>
         <label>Dominant Terpenes (comma-separated)<input id="st-terps" maxlength="120" placeholder="e.g. Caryophyllene, Limonene, Myrcene" /></label>
         <label>Target Peak EC &amp; pH<input id="st-ec" maxlength="60" placeholder="e.g. 2.0–2.4 mS/cm · pH 5.8–6.0" /></label>
@@ -1515,7 +1534,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v8.2 / local record</div>
+      <div class="sub">v8.3 / local record</div>
     </div>
 
     <div class="meta">
@@ -3287,6 +3306,8 @@
         lineage: 'Super Lemon Haze #5/150 × MAC 11 (MAC 1 twin male)',
         type: 'Sativa-Dominant Hybrid',
         flower: '56–63 days (8–9 wks)',
+        thc: '24–28% THC',
+        yield: '450–550 g/m²',
         stretch: 'Low–Moderate (1.3x–1.6x) · Sturdy conical structure',
         terps: ['Terpinolene', 'Limonene', 'Caryophyllene'],
         ec: '1.8–2.2 mS/cm · pH 5.7–6.0',
@@ -3300,6 +3321,8 @@
         lineage: "Chem's Sis × Sour Dubb × Chocolate Diesel",
         type: 'Balanced Hybrid',
         flower: '58–65 days (8.5–9.5 wks)',
+        thc: '25–30% THC',
+        yield: '500–600 g/m²',
         stretch: 'High (2.0x–2.5x) · Vigorous lateral branching',
         terps: ['Caryophyllene', 'Myrcene', 'Limonene'],
         ec: '2.0–2.4 mS/cm · pH 5.8–6.1',
@@ -3313,6 +3336,8 @@
         lineage: 'GMO (Chemdog D × Girl Scout Cookies) × Rootbeer',
         type: 'Indica-Dominant Hybrid',
         flower: '63–70 days (9–10 wks)',
+        thc: '25–29% THC',
+        yield: '500–600 g/m²',
         stretch: 'Moderate–High (1.8x–2.2x) · Foxtailing spear colas',
         terps: ['Caryophyllene', 'Myrcene', 'Humulene'],
         ec: '2.1–2.5 mS/cm · pH 5.8–6.0',
@@ -3326,11 +3351,373 @@
         lineage: 'Chem i95 × GMO Cookies',
         type: 'Sativa-Dominant Hybrid',
         flower: '58–65 days (8.5–9.5 wks)',
+        thc: '24–28% THC',
+        yield: '450–550 g/m²',
         stretch: 'Moderate–High (1.8x–2.2x) · Dense stacked calyxes',
         terps: ['Limonene', 'Caryophyllene', 'Myrcene'],
         ec: '2.0–2.4 mS/cm · pH 5.7–6.0',
         aroma: 'Loud diesel exhaust, garlic-Chem funk, cracked black pepper, subtle citrus',
         notes: 'Fast cerebral uplift paired with a grounded body finish. Produces compact, sticky, resin-heavy flowers late in bloom—prioritize aggressive under-canopy defoliation at day 21 and strong oscillating airflow to keep internal bud VPD on target.'
+      },
+      {
+        id: 'white-widow',
+        name: 'White Widow',
+        breeder: 'Green House Seed Co. (78 breeder releases)',
+        lineage: 'Brazilian Sativa Landrace × South Indian Indica',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '56 days (8 wks)',
+        thc: '20% THC',
+        yield: '450 g/m²',
+        stretch: 'Moderate (1.5x–1.8x) · Resin-frosted medium bush',
+        terps: ['Myrcene', 'Caryophyllene', 'Pinene'],
+        ec: '1.8–2.1 mS/cm · pH 5.7–6.0',
+        aroma: 'Earthy pine, sharp peppery spice, subtle floral incense',
+        notes: 'THCFarmer top-discussed classic (197 community threads). Vigorous, forgiving cultivar that coats bracts and sugar leaves in thick white resin glands by week 7. Benefits from slightly lower humidity (42–48% RH) in weeks 6–8 and a 48-hour dark or cool finish to maximize trichome density.'
+      },
+      {
+        id: 'blueberry',
+        name: 'Blueberry',
+        breeder: 'DJ Short (30 breeder releases)',
+        lineage: 'Afghani Indica × Thai × Purple Thai',
+        type: 'Indica-Dominant Hybrid',
+        flower: '53 days (7.5–8 wks)',
+        thc: '20–25% THC',
+        yield: '500–600 g/m²',
+        stretch: 'Low–Moderate (1.2x–1.5x) · Sturdy, compact, broad-leaf',
+        terps: ['Myrcene', 'Pinene', 'Caryophyllene'],
+        ec: '1.6–2.0 mS/cm · pH 5.8–6.1',
+        aroma: 'Sweet ripe blueberry muffin, vanilla earth, subtle berry musk',
+        notes: 'Fast-finishing 53-day Indica staple on THCFarmer. Sensitive to excessive Nitrogen and high EC spikes—keep feed moderate and watch for occasional leaf variegation/twist in early veg (normal DJ Short genetic trait). Cool night temps (66–68°F) bring out deep blue and lavender hues.'
+      },
+      {
+        id: 'white-fire',
+        name: 'White Fire (WiFi OG)',
+        breeder: 'OG Raskal Genetics (2 breeder releases)',
+        lineage: 'Fire OG × The White',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '65 days (9–9.5 wks)',
+        thc: '24–28% THC',
+        yield: '450–550 g/m²',
+        stretch: 'High (2.0x–2.4x) · Upright OG spears with heavy frost',
+        terps: ['Limonene', 'Caryophyllene', 'Myrcene'],
+        ec: '2.0–2.4 mS/cm · pH 5.8–6.0',
+        aroma: 'Sour lemon fuel, earthy OG Kush pine, peppery gas',
+        notes: 'Combines Fire OG’s loud lemon-diesel punch with The White’s extreme trichome coverage. Stretches noticeably in early flower; install trellis netting before flip and provide strong Calcium/Magnesium support during weeks 2–6.'
+      },
+      {
+        id: 'tahoe-og',
+        name: 'Tahoe OG',
+        breeder: 'The Cali Connection / Tahoe Cut (3 breeder releases)',
+        lineage: 'OG Kush (Tahoe Phenotype) × SFV OG Kush',
+        type: 'Balanced Hybrid',
+        flower: '63 days (9 wks)',
+        thc: '20–25% THC',
+        yield: '400–500 g/m²',
+        stretch: 'High (2.0x–2.5x) · Vine-like OG stems requiring support',
+        terps: ['Limonene', 'Caryophyllene', 'Myrcene'],
+        ec: '1.9–2.3 mS/cm · pH 5.8–6.1',
+        aroma: 'Pungent lemon-pine cleaner, earthy kush, fuel',
+        notes: 'Heavy-hitting OG phenotype prized on THCFarmer for fast, sedating Kush potency. Slendor lateral branches need early topping and double-layer trellising to prevent lodging once dense golf-ball colas swell in weeks 6–9.'
+      },
+      {
+        id: 'strawberry-cough',
+        name: 'Strawberry Cough',
+        breeder: 'Kyle Kushman / Dutch Passion (9 breeder releases)',
+        lineage: 'Haze × Strawberry Fields',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '67 days (9.5 wks)',
+        thc: '23% THC',
+        yield: '450–550 g/m²',
+        stretch: 'High (2.0x–2.4x) · Tall, airy sativa-leaning colas',
+        terps: ['Myrcene', 'Pinene', 'Caryophyllene'],
+        ec: '1.7–2.1 mS/cm · pH 5.7–6.0',
+        aroma: 'Fresh-picked sweet strawberries, skunky haze, herbal spice',
+        notes: 'Renowned for sweet berry aroma and smooth expanding smoke. Prefers moderate EC feeding with lighter Nitrogen after week 3 of bloom; good airflow through upper colas prevents late-flower botrytis.'
+      },
+      {
+        id: 'durban-poison',
+        name: 'Durban Poison',
+        breeder: 'Dutch Passion / South African Landrace (15 breeder releases)',
+        lineage: 'Pure South African Sativa Landrace (Durban Port)',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '56–63 days (8–9 wks)',
+        thc: '15–25% THC',
+        yield: '400 g/m²',
+        stretch: 'Very High (2.2x–2.8x) · Tall lanky structure with long colas',
+        terps: ['Terpinolene', 'Myrcene', 'Ocimene'],
+        ec: '1.6–2.0 mS/cm · pH 5.7–5.9',
+        aroma: 'Sweet anise/licorice, pine, tart citrus, herbal spice',
+        notes: 'Fast-finishing pure landrace sativa (8–9 weeks) with oversized resin glands prized for extraction. Top early and use aggressive LST/SCROG in compact tents (especially 2×2×4) to manage vigorous vertical stretch.'
+      },
+      {
+        id: 'big-bud',
+        name: 'Big Bud',
+        breeder: 'Sensi Seeds (15 breeder releases)',
+        lineage: 'Afghani × Northern Lights × Skunk #1',
+        type: 'Indica-Dominant Hybrid',
+        flower: '53 days (7.5–8 wks)',
+        thc: '20% THC',
+        yield: '550–650 g/m² (Very High)',
+        stretch: 'Low–Moderate (1.3x–1.6x) · Massive central colas',
+        terps: ['Myrcene', 'Caryophyllene', 'Pinene'],
+        ec: '1.9–2.3 mS/cm · pH 5.8–6.1',
+        aroma: 'Sweet earthy spice, fruity hash, classic Skunk musk',
+        notes: 'Commercial yield benchmark finishing in just 53 days. Colas become extraordinarily heavy and dense in weeks 6–8—stake or trellis every branch early and keep RH strictly below 48% in late bloom to protect thick flower clusters from bud rot.'
+      },
+      {
+        id: 'northern-lights-auto',
+        name: 'Northern Lights Auto',
+        breeder: 'Royal Queen / Sensi Seeds (21 breeder releases)',
+        lineage: 'Northern Lights (Afghani × Thai) × Ruderalis',
+        type: 'Indica-Dominant Hybrid',
+        flower: '60 days from sprout (Autoflower)',
+        thc: '18–22% THC',
+        yield: '450–550 g/m²',
+        stretch: 'Low (1.2x–1.4x) · Compact 30–42 inch autoflower',
+        terps: ['Myrcene', 'Caryophyllene', 'Pinene'],
+        ec: '1.4–1.8 mS/cm · pH 5.7–6.0',
+        aroma: 'Sweet pine forest, earthy hash, subtle herbal spice',
+        notes: 'Fast, low-odor autoflower ideal for compact 2×2×4 tents under 18/6 or 20/4 lighting. Start in final container (no transplanting) and keep EC gentler (1.4–1.8 mS/cm) than photoperiod cultivars.'
+      },
+      {
+        id: 'super-lemon-haze',
+        name: 'Super Lemon Haze',
+        breeder: 'Green House Seed Co. (11 breeder releases)',
+        lineage: 'Lemon Skunk × Super Silver Haze',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '65–73 days (9.5–10.5 wks)',
+        thc: '25% THC',
+        yield: '500–600 g/m²',
+        stretch: 'High (2.0x–2.5x) · Elongated sativa colas',
+        terps: ['Terpinolene', 'Caryophyllene', 'Myrcene'],
+        ec: '1.7–2.1 mS/cm · pH 5.7–5.9',
+        aroma: 'Candied lemon peel, tart citrus, sweet Haze spice',
+        notes: 'Two-time Cannabis Cup winner and THCFarmer favorite (46 threads). Prefers slightly lighter Nitrogen after week 3 of flower to avoid leafy foxtailing and responds strongly to high PPFD (950–1,050 µmol/m²/s) with supplemental CO₂.'
+      },
+      {
+        id: 'super-silver-haze',
+        name: 'Super Silver Haze',
+        breeder: 'Green House Seed Co. / Mr. Nice (20 breeder releases)',
+        lineage: '(Skunk #1 × Northern Lights #5) × Haze',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '63–70 days (9–10 wks)',
+        thc: '23% THC',
+        yield: '500–600 g/m²',
+        stretch: 'Very High (2.2x–2.6x) · Tall branching Haze spear structure',
+        terps: ['Myrcene', 'Caryophyllene', 'Limonene'],
+        ec: '1.8–2.1 mS/cm · pH 5.7–6.0',
+        aroma: 'Spicy cedar incense, bright citrus zest, sweet herbal skunk',
+        notes: 'Legendary 90s Haze hybrid combining energetic clarity with strong yields. Flip early in height-limited tents and utilize SCROG weaving during the first 3 weeks of 12/12.'
+      },
+      {
+        id: 'casey-jones',
+        name: 'Casey Jones',
+        breeder: 'Head Seeds / Devil’s Harvest (2 breeder releases)',
+        lineage: '(Oriental Express: Trainwreck × Thai) × East Coast Sour Diesel',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '63 days (9 wks)',
+        thc: '24% THC',
+        yield: '500–600 g/m²',
+        stretch: 'High (2.0x–2.4x) · Long, chunky Sour Diesel-style colas',
+        terps: ['Myrcene', 'Caryophyllene', 'Limonene'],
+        ec: '1.9–2.3 mS/cm · pH 5.8–6.0',
+        aroma: 'Sour fuel, earthy sweetness, tropical citrus funk',
+        notes: 'Fast-finishing 9-week sativa hybrid that packs dense ECSD-influenced colas onto vigorous Trainwreck frames. Strong feeder in mid-bloom; benefits from day-21 lower canopy stripping.'
+      },
+      {
+        id: 'sour-bubble',
+        name: 'Sour Bubble',
+        breeder: 'BOG Seeds (3 breeder releases)',
+        lineage: 'Bubblegum (Selected Indica Phenotype Backcross)',
+        type: 'Indica-Dominant Hybrid',
+        flower: '52 days (7.5 wks)',
+        thc: '28% THC',
+        yield: '350–450 g/m²',
+        stretch: 'Very Low (1.1x–1.3x) · Thick hollow stems, ultra-dense nuggets',
+        terps: ['Caryophyllene', 'Limonene', 'Myrcene'],
+        ec: '1.8–2.2 mS/cm · pH 5.8–6.1',
+        aroma: 'Sour sweet bubblegum, earthy kush, fruity hash',
+        notes: 'Cult THCFarmer indica famous for rock-hard, trichome-drenched buds and minimal stretch. Give extra vegetative time before flip so plants reach desired final canopy height, and strip oversized fan leaves to expose lower bud sites.'
+      },
+      {
+        id: 'grape-ape',
+        name: 'Grape Ape',
+        breeder: 'Apothecary Genetics / Granddaddy Purps (8 breeder releases)',
+        lineage: 'Mendocino Purps × Skunk #1 × Afghani',
+        type: 'Indica-Dominant Hybrid',
+        flower: '56 days (8 wks)',
+        thc: '22–25% THC',
+        yield: '450–550 g/m²',
+        stretch: 'Low–Moderate (1.2x–1.5x) · Compact, chunky purple colas',
+        terps: ['Myrcene', 'Pinene', 'Caryophyllene'],
+        ec: '1.8–2.2 mS/cm · pH 5.8–6.1',
+        aroma: 'Sweet concord grape candy, earthy berry, skunky hash',
+        notes: '8-week purple indica that thrives in compact tents. Lowering late-flower night temperatures by 8–10°F intensifies deep violet calyx coloration without sacrificing resin output.'
+      },
+      {
+        id: 'white-widow-auto',
+        name: 'White Widow Auto',
+        breeder: 'Dutch Passion / Dinafem (38 breeder releases)',
+        lineage: 'White Widow × Ruderalis',
+        type: 'Indica-Dominant Hybrid',
+        flower: '64 days from sprout (Autoflower)',
+        thc: '19–22% THC',
+        yield: '400–500 g/m²',
+        stretch: 'Low–Moderate (1.3x–1.5x) · Compact resinous autoflower',
+        terps: ['Myrcene', 'Caryophyllene', 'Pinene'],
+        ec: '1.5–1.8 mS/cm · pH 5.7–6.0',
+        aroma: 'Earthy pine, woody spice, clean sweet hash',
+        notes: 'Popular THCFarmer autoflower (38 breeder releases) delivering classic White Widow frost in ~9 weeks from seed. Responds well to gentle low-stress training (LST) in weeks 2–4 without topping.'
+      },
+      {
+        id: 'bruce-banner',
+        name: 'Bruce Banner',
+        breeder: 'Dark Horse Genetics (17 breeder releases)',
+        lineage: 'OG Kush × Strawberry Diesel',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '65 days (9–9.5 wks)',
+        thc: '28–30% THC',
+        yield: '500 g/m²',
+        stretch: 'High (2.0x–2.5x) · Vigorous apical spears with magenta hues',
+        terps: ['Caryophyllene', 'Limonene', 'Myrcene'],
+        ec: '2.0–2.4 mS/cm · pH 5.8–6.0',
+        aroma: 'Sweet strawberry diesel, pungent fuel, earthy Kush',
+        notes: 'High-potency powerhouse (28–30% THC on THCFarmer) that combines heavy OG/Diesel fuel with sweet berry undertones. Handles high light intensity and aggressive Potassium/Phosphorus feeding during weeks 4–7.'
+      },
+      {
+        id: 'purple-urkle',
+        name: 'Purple Urkle',
+        breeder: 'Northern California Heritage Cut (7 breeder releases)',
+        lineage: 'Mendocino Purps Phenotype Selection',
+        type: 'Indica-Dominant Hybrid',
+        flower: '60 days (8.5 wks)',
+        thc: '15–25% THC',
+        yield: '350–450 g/m²',
+        stretch: 'Low (1.2x–1.4x) · Short, bushy, slow-vegging purple frame',
+        terps: ['Myrcene', 'Pinene', 'Caryophyllene'],
+        ec: '1.7–2.1 mS/cm · pH 5.8–6.1',
+        aroma: 'Sweet grape, dark plum, skunk berry, earthy hash',
+        notes: 'Classic California purple heirloom with slow vegetative growth—allow 1–2 extra weeks of veg and prune interior shaded shoots so dense purple nuggets finish evenly.'
+      },
+      {
+        id: 'stardawg',
+        name: 'Stardawg',
+        breeder: 'Top Dawg Seeds (6 breeder releases)',
+        lineage: 'Chemdog 4 × Tres Dawg',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '60 days (8.5 wks)',
+        thc: '22–26% THC',
+        yield: '500–600 g/m²',
+        stretch: 'Moderate–High (1.8x–2.2x) · Sparkling crystal-coated colas',
+        terps: ['Caryophyllene', 'Limonene', 'Myrcene'],
+        ec: '2.0–2.4 mS/cm · pH 5.8–6.0',
+        aroma: 'Sharp chemical diesel, earthy pine, skunky funk',
+        notes: 'High-yielding Chem-family staple prized for dense trichome coverage and loud fuel terps. Strong Calcium/Magnesium appetite in mid-flower; install carbon filtration early.'
+      },
+      {
+        id: 'larry-og',
+        name: 'Larry OG (Lemon Larry)',
+        breeder: 'The Cali Connection / Orange County Cut (3 breeder releases)',
+        lineage: 'OG Kush × SFV OG',
+        type: 'Indica-Dominant Hybrid',
+        flower: '63 days (9 wks)',
+        thc: '24% THC',
+        yield: '450–500 g/m²',
+        stretch: 'Moderate–High (1.8x–2.1x) · Sturdy OG structure with orange pistils',
+        terps: ['Limonene', 'Myrcene', 'Caryophyllene'],
+        ec: '1.9–2.3 mS/cm · pH 5.8–6.0',
+        aroma: 'Sweet Meyer lemon, pine kush, clean fuel',
+        notes: 'Easier-growing, higher-yielding OG phenotype with bright citrus-pine aroma and dense calyxes. Trellis before week 3 of flower and maintain steady VPD (1.2–1.4 kPa) in mid-bloom.'
+      },
+      {
+        id: 'skywalker-og',
+        name: 'Skywalker OG',
+        breeder: 'Reserva Privada / DNA Genetics (4 breeder releases)',
+        lineage: 'Skywalker (Blueberry × Mazar) × OG Kush',
+        type: 'Indica-Dominant Hybrid',
+        flower: '74 days (10–10.5 wks)',
+        thc: '26% THC',
+        yield: '500–600 g/m²',
+        stretch: 'Moderate–High (1.7x–2.0x) · Heavy, resin-dripping colas',
+        terps: ['Myrcene', 'Caryophyllene', 'Limonene'],
+        ec: '2.0–2.4 mS/cm · pH 5.8–6.1',
+        aroma: 'Spicy herbal fuel, blueberry-earth kush, jet diesel',
+        notes: 'Longer-flowering (74-day) OG hybrid on THCFarmer that rewards patience with massive late-bloom weight and 26% THC resin. Taper Nitrogen down after week 6 for a clean white-ash finish.'
+      },
+      {
+        id: 'gorilla-glue-auto',
+        name: 'Gorilla Glue Auto',
+        breeder: 'FastBuds / Barney’s Farm (17 breeder releases)',
+        lineage: 'GG4 (Original Glue) × Ruderalis',
+        type: 'Balanced Hybrid',
+        flower: '73 days from sprout (Autoflower)',
+        thc: '24% THC',
+        yield: '450–600 g/m²',
+        stretch: 'Moderate (1.5x–1.8x) · Vigorous, sticky autoflower',
+        terps: ['Caryophyllene', 'Myrcene', 'Limonene'],
+        ec: '1.6–2.0 mS/cm · pH 5.7–6.0',
+        aroma: 'Pine diesel, sour coffee-chocolate, pungent earth',
+        notes: 'One of the heaviest-yielding, highest-resin autoflowers on THCFarmer. Feed gradually up to 1.8–2.0 mS/cm at peak flower and support side branches as buds pack on trichomes.'
+      },
+      {
+        id: 'trainwreck',
+        name: 'Trainwreck',
+        breeder: 'Arcata Cut / Green House Seed Co. (20 breeder releases)',
+        lineage: 'Mexican Sativa × Thai Sativa × Afghani Indica',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '67 days (9.5 wks)',
+        thc: '18–22% THC',
+        yield: '500 g/m²',
+        stretch: 'High (2.0x–2.5x) · Thin, flexible stems that flop under bud weight',
+        terps: ['Terpinolene', 'Myrcene', 'Pinene'],
+        ec: '1.7–2.1 mS/cm · pH 5.7–6.0',
+        aroma: 'Sharp lemon-pine menthol, spicy cedar, sweet haze',
+        notes: 'Arcata heritage cultivar famous for rapid cerebral onset and floppy, vine-like branches—requires full SCROG netting or bamboo stakes by week 3 of flower.'
+      },
+      {
+        id: 'hindu-kush',
+        name: 'Hindu Kush',
+        breeder: 'Sensi Seeds / Landrace Mountain Selection (16 breeder releases)',
+        lineage: 'Pure Indica Landrace (Hindu Kush Mountain Range)',
+        type: 'Indica-Dominant Hybrid',
+        flower: '48 days (7 wks)',
+        thc: '15–22% THC',
+        yield: '400–450 g/m²',
+        stretch: 'Low (1.1x–1.3x) · Short, stocky, fast-finishing landrace',
+        terps: ['Caryophyllene', 'Limonene', 'Myrcene'],
+        ec: '1.7–2.1 mS/cm · pH 5.8–6.1',
+        aroma: 'Sweet sandalwood, earthy hashish, pine incense',
+        notes: 'Ultra-fast 48-day pure Indica landrace with high stress resilience and thick protective trichome coats. Ideal for tight 2×2×4 tents or rapid-turnaround cycles.'
+      },
+      {
+        id: 'lemon-skunk',
+        name: 'Lemon Skunk',
+        breeder: 'DNA Genetics / Green House Seed Co. (12 breeder releases)',
+        lineage: 'Las Vegas Lemon Skunk (Two Skunk #1 Phenotypes)',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '60 days (8.5 wks)',
+        thc: '22% THC',
+        yield: '500–600 g/m²',
+        stretch: 'Moderate–High (1.8x–2.2x) · Light-green, citrus-drenched colas',
+        terps: ['Limonene', 'Caryophyllene', 'Myrcene'],
+        ec: '1.8–2.2 mS/cm · pH 5.7–6.0',
+        aroma: 'Zesty fresh-squeezed lemon candy, sharp skunk funk',
+        notes: 'Fast 60-day skunk hybrid with vibrant lime-green flowers and high limonene content. Responds well to topping and lollipopping; strong carbon filter recommended.'
+      },
+      {
+        id: 'cherry-pie',
+        name: 'Cherry Pie',
+        breeder: 'Pie Guy / Cookie Fam (8 breeder releases)',
+        lineage: 'Granddaddy Purple × F1 Durban Poison',
+        type: 'Indica-Dominant Hybrid',
+        flower: '60 days (8.5 wks)',
+        thc: '24–28% THC',
+        yield: '450–550 g/m²',
+        stretch: 'Moderate (1.5x–1.8x) · Dense buds with purple-tinted sugar leaves',
+        terps: ['Myrcene', 'Caryophyllene', 'Pinene'],
+        ec: '1.9–2.3 mS/cm · pH 5.8–6.1',
+        aroma: 'Sweet-tart baked cherry pastry, earthy hash, subtle Durban spice',
+        notes: 'Parent of GSC and Wedding Cake; delivers dense, sweet-and-sour cherry buds in 60 days. Watch inner canopy humidity in weeks 6–8 as tight GDP-style colas finish.'
       },
       {
         id: 'mac-1',
@@ -3339,6 +3726,8 @@
         lineage: 'Alien Cookies F2 × Miracle 15 (Colombian × Starfighter)',
         type: 'Balanced Hybrid',
         flower: '63–70 days (9–10 wks)',
+        thc: '24–28% THC',
+        yield: '400–500 g/m²',
         stretch: 'Low–Moderate (1.4x–1.7x) · Thick woody stems',
         terps: ['Limonene', 'Pinene', 'Caryophyllene'],
         ec: '1.9–2.3 mS/cm · pH 5.8–6.0',
@@ -3352,24 +3741,13 @@
         lineage: 'Chemdog D × Girl Scout Cookies (Forum Cut)',
         type: 'Indica-Dominant Hybrid',
         flower: '68–75 days (9.5–11 wks)',
+        thc: '26–30% THC',
+        yield: '550–650 g/m²',
         stretch: 'Very High (2.2x–2.8x) · Tall lanky internodes',
         terps: ['Caryophyllene', 'Limonene', 'Myrcene'],
         ec: '2.2–2.6 mS/cm · pH 5.8–6.1',
         aroma: 'Roasted garlic, onion, raw diesel fuel, coffee earth',
         notes: 'Long-flowering powerhouse that stacks massive weight in weeks 7–10. Needs early trellising and aggressive lower lollipopping. Handles higher EC feeds well once established, provided runoff EC delta stays below +0.50 mS/cm.'
-      },
-      {
-        id: 'super-lemon-haze',
-        name: 'Super Lemon Haze',
-        breeder: 'Green House Seed Co.',
-        lineage: 'Lemon Skunk × Super Silver Haze',
-        type: 'Sativa-Dominant Hybrid',
-        flower: '63–70 days (9–10 wks)',
-        stretch: 'High (2.0x–2.5x) · Elongated sativa colas',
-        terps: ['Terpinolene', 'Caryophyllene', 'Myrcene'],
-        ec: '1.7–2.1 mS/cm · pH 5.7–5.9',
-        aroma: 'Candied lemon peel, tart citrus, sweet Haze spice',
-        notes: 'Classic terpinolene-dominant sativa hybrid. Prefers slightly lighter Nitrogen after week 3 of flower to avoid leafy foxtailing and responds strongly to high PPFD (950–1,050 µmol/m²/s) with supplemental CO₂.'
       },
       {
         id: 'wedding-cake',
@@ -3378,6 +3756,8 @@
         lineage: 'Triangle Kush × Animal Mints',
         type: 'Indica-Dominant Hybrid',
         flower: '56–63 days (8–9 wks)',
+        thc: '25–28% THC',
+        yield: '500–600 g/m²',
         stretch: 'Moderate (1.5x–1.8x) · Broad-leaf dense structure',
         terps: ['Limonene', 'Caryophyllene', 'Myrcene'],
         ec: '2.0–2.4 mS/cm · pH 5.8–6.1',
@@ -3391,6 +3771,8 @@
         lineage: 'Blueberry × Super Silver Haze',
         type: 'Sativa-Dominant Hybrid',
         flower: '63–70 days (9–10 wks)',
+        thc: '21–24% THC',
+        yield: '550–650 g/m²',
         stretch: 'High (2.0x–2.4x) · Large open cola structure',
         terps: ['Myrcene', 'Pinene', 'Caryophyllene'],
         ec: '1.8–2.2 mS/cm · pH 5.7–6.0',
@@ -3404,6 +3786,8 @@
         lineage: 'Sunset Sherbet × Thin Mint Girl Scout Cookies',
         type: 'Indica-Dominant Hybrid',
         flower: '58–65 days (8.5–9.5 wks)',
+        thc: '25–28% THC',
+        yield: '450–550 g/m²',
         stretch: 'Moderate (1.6x–1.9x) · Deep purple anthocyanin finish',
         terps: ['Caryophyllene', 'Limonene', 'Linalool'],
         ec: '1.9–2.3 mS/cm · pH 5.8–6.0',
@@ -3458,6 +3842,8 @@
         lineage: $('st-lineage').value.trim() || 'Unspecified Lineage',
         type: $('st-type').value,
         flower: $('st-flower').value.trim() || '56–63 days',
+        thc: ($('st-thc')?.value || '').trim() || '20–25% THC',
+        yield: '',
         stretch: $('st-stretch').value.trim() || 'Moderate (1.5x–2x)',
         terps: terps.length ? terps : ['Caryophyllene'],
         ec: $('st-ec').value.trim() || '1.8–2.2 mS/cm · pH 5.8–6.0',
@@ -3566,8 +3952,9 @@
             <div class="strain-card-body">
               <div class="strain-specs">
                 <div><span>Flowering Window</span><strong>${esc(s.flower)}</strong></div>
+                <div><span>Potency / Yield</span><strong>${esc([s.thc, s.yield].filter(Boolean).join(' · ') || '20–25% THC')}</strong></div>
                 <div><span>Target Feed &amp; pH</span><strong>${esc(s.ec)}</strong></div>
-                <div style="grid-column:1/-1;"><span>Canopy Stretch &amp; Structure</span><strong>${esc(s.stretch)}</strong></div>
+                <div><span>Stretch &amp; Frame</span><strong>${esc(s.stretch)}</strong></div>
               </div>
               <div>
                 <div class="sub" style="font-size:11px;font-weight:700;margin-bottom:3px;">Dominant Terpenes</div>
@@ -3592,6 +3979,164 @@
           </article>
         `;
       }).join('');
+    }
+
+    async function researchStrainWithAI() {
+      const query = ($('ai-strain-query')?.value || '').trim();
+      if (!query) {
+        display('ai-strain-status', '⚠️ Type a cultivar name first (e.g. Permanent Marker, Jealousy, or RS11).');
+        $('ai-strain-query')?.focus();
+        return;
+      }
+      const apiKey = ($('gemini-api-key')?.value || '').trim();
+      if (!apiKey) {
+        display('ai-strain-status', '⚠️ Paste your free Google AI Studio Gemini API key in Crop Diagnostics → Step 4 first.');
+        return;
+      }
+      if (!navigator.onLine) {
+        display('ai-strain-status', '⚠️ Device is offline. Reconnect to internet to research strains.');
+        return;
+      }
+
+      const btn = $('btn-ai-research-strain');
+      btn.disabled = true;
+      display('ai-strain-status', `⏳ Researching "${query}" genetics, flowering window, terpenes, and hydro EC/pH profile...`);
+
+      const prompt = [
+        'You are an expert cannabis geneticist and commercial hydroponic agronomist.',
+        `Research and generate an accurate cultivation & genetics profile for: "${query}".`,
+        'Return ONLY valid raw JSON (no markdown fences, no commentary) matching this exact schema:',
+        '{',
+        '  "name": "Official Strain Name",',
+        '  "breeder": "Original Breeder or Heritage Cut",',
+        '  "lineage": "Parent A × Parent B",',
+        '  "type": "Sativa-Dominant Hybrid | Indica-Dominant Hybrid | Balanced Hybrid",',
+        '  "flower": "e.g. 58–65 days (8.5–9.5 wks)",',
+        '  "thc": "e.g. 24–28% THC",',
+        '  "yield": "e.g. 500–600 g/m²",',
+        '  "stretch": "e.g. Moderate–High (1.8x–2.2x) · Canopy structure",',
+        '  "terps": ["PrimaryTerpene", "SecondaryTerpene", "ThirdTerpene"],',
+        '  "ec": "e.g. 2.0–2.4 mS/cm · pH 5.8–6.0",',
+        '  "aroma": "Detailed aroma and flavor notes",',
+        '  "notes": "Detailed 2–3 sentence hydroponic/indoor cultivation notes covering feeding sensitivity, canopy training/trellising, VPD/humidity management, and harvest timing."',
+        '}'
+      ].join('\n');
+
+      const fallbackPool = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-4-hydrogen'];
+      let rawText = '', lastErr = null;
+
+      try {
+        for (let i = 0; i < fallbackPool.length; i++) {
+          const m = fallbackPool[i];
+          if (i > 0) {
+            display('ai-strain-status', `⏳ High demand on previous model — retrying with ${m}...`);
+            await new Promise(r => setTimeout(r, 800));
+          }
+          try {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const resp = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.2, maxOutputTokens: 1200, thinkingConfig: { thinkingLevel: 'low' } }
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+              const err = new Error(data?.error?.message || `API HTTP ${resp.status}`);
+              err.status = resp.status;
+              throw err;
+            }
+            rawText = data?.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
+            if (rawText) break;
+          } catch (err) {
+            lastErr = err;
+            const isTransient = err.status === 503 || err.status === 429 || /high demand|overloaded|temporarily unavailable/i.test(err.message);
+            if (!isTransient || i === fallbackPool.length - 1) throw err;
+          }
+        }
+
+        const cleaned = rawText.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw Error('Could not parse structured strain profile from AI response.');
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (!parsed.name || !parsed.lineage) throw Error('Incomplete strain profile returned.');
+
+        const entry = {
+          id: 'custom-' + String(parsed.name).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          name: String(parsed.name).trim(),
+          breeder: String(parsed.breeder || 'Community / Breeder Release').trim(),
+          lineage: String(parsed.lineage).trim(),
+          type: String(parsed.type || 'Balanced Hybrid').trim(),
+          flower: String(parsed.flower || '56–63 days').trim(),
+          thc: String(parsed.thc || '20–25% THC').trim(),
+          yield: String(parsed.yield || '').trim(),
+          stretch: String(parsed.stretch || 'Moderate (1.5x–2x)').trim(),
+          terps: Array.isArray(parsed.terps) && parsed.terps.length ? parsed.terps.map(t => String(t).trim()) : ['Caryophyllene', 'Limonene'],
+          ec: String(parsed.ec || '1.8–2.2 mS/cm · pH 5.8–6.0').trim(),
+          aroma: String(parsed.aroma || '').trim(),
+          notes: String(parsed.notes || '').trim()
+        };
+
+        const existing = loadCustomStrains().filter(s => s.name.toLowerCase() !== entry.name.toLowerCase());
+        existing.unshift(entry);
+        saveCustomStrains(existing);
+
+        $('ai-strain-query').value = '';
+        $('strain-search').value = entry.name;
+        $('strain-filter-type').value = 'all';
+        $('strain-filter-terp').value = 'all';
+        renderStrainEncyclopedia();
+        display('ai-strain-status', `✅ Added "${entry.name}" (${entry.lineage}) to your Strain Encyclopedia!`);
+        setStatus(`Added "${entry.name}" via AI Strain Researcher.`);
+      } catch (err) {
+        display('ai-strain-status', '❌ AI Strain Lookup failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function importStrainsJSON(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 5e6) throw Error('File too large (max 5 MB)');
+        const arr = JSON.parse(await f.text());
+        if (!Array.isArray(arr)) throw Error('Expected a JSON array of strain objects');
+        const builtinNames = new Set(BUILTIN_STRAINS.map(s => s.name.toLowerCase()));
+        const existing = loadCustomStrains();
+        const map = new Map(existing.map(s => [s.name.toLowerCase(), s]));
+        let added = 0;
+        for (const item of arr) {
+          if (!item || typeof item.name !== 'string' || !item.name.trim()) continue;
+          const key = item.name.trim().toLowerCase();
+          if (builtinNames.has(key) && !item.isCustom) continue;
+          map.set(key, {
+            id: 'custom-' + key.replace(/[^a-z0-9]+/g, '-'),
+            name: item.name.trim(),
+            breeder: String(item.breeder || 'Imported').trim(),
+            lineage: String(item.lineage || 'Unspecified').trim(),
+            type: String(item.type || 'Balanced Hybrid').trim(),
+            flower: String(item.flower || '56–63 days').trim(),
+            thc: String(item.thc || '').trim(),
+            yield: String(item.yield || '').trim(),
+            stretch: String(item.stretch || 'Moderate').trim(),
+            terps: Array.isArray(item.terps) ? item.terps.map(String) : ['Caryophyllene'],
+            ec: String(item.ec || '1.8–2.2 mS/cm · pH 5.8–6.0').trim(),
+            aroma: String(item.aroma || '').trim(),
+            notes: String(item.notes || '').trim()
+          });
+          added++;
+        }
+        saveCustomStrains([...map.values()]);
+        renderStrainEncyclopedia();
+        setStatus(`Imported ${added} custom cultivar(s) into Strain Encyclopedia.`);
+      } catch (err) {
+        setStatus('Strain import rejected: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
     }
 
     // =========================================================================
