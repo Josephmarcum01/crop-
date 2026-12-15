@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Measurement Studio 8.6 — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Measurement Studio 8.7 — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1004,7 +1004,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 08.6</strong>
+      <strong>HYDRO STUDIO / 08.7</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -1348,10 +1348,10 @@
                 onchange="saveApiKeyLocal(this.value)"
                 style="flex:1;min-width:210px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px;" />
               <select id="gemini-model-select" style="min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;font-weight:600;">
-                <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Free Tier · Fast Multimodal Default)</option>
-                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Free Tier · High Quota)</option>
-                <option value="gemini-2.0-flash">Gemini 2.0 Flash (Free Tier · Backup)</option>
-                <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep Agronomy Reasoning)</option>
+                <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Fastest · High Throughput Default)</option>
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Workhorse Multimodal)</option>
+                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (General-Purpose Gen 4)</option>
+                <option value="gemini-4-neon">Gemini 4 Neon (Deep Agronomy Reasoning)</option>
               </select>
             </div>
 
@@ -1551,7 +1551,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v8.6 / local record</div>
+      <div class="sub">v8.7 / local record</div>
     </div>
 
     <div class="meta">
@@ -3176,7 +3176,7 @@
       const temp = $('diag-temp').value;
       const selectedSyms = [...diagSyms].join(', ') || 'none selected';
       const ruleBasedTop = activeDiagResult ? activeDiagResult.name : 'None';
-      const primaryModel = $('gemini-model-select').value || 'gemini-2.5-flash';
+      const primaryModel = $('gemini-model-select').value || 'gemini-3.5-flash-lite';
 
       const mediaIntro = diagMediaKind === 'video'
         ? 'Analyze the attached canopy/plant video walkthrough (noting spatial progression from lower older fan leaves to upper new shoots, leaf posture/turgor, airflow movement, and any visible pests/mildew/bud rot) together with the grower\'s live telemetry:'
@@ -3257,7 +3257,7 @@
         };
 
         // Build automatic fallback chain of free-tier models if the chosen model hits a 503 high-demand spike
-        const fallbackPool = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+        const fallbackPool = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
         const modelsToTry = [primaryModel, ...fallbackPool.filter(m => m !== primaryModel)];
 
         let data = null, candidate = null, rawText = '', usedModel = primaryModel, lastErr = null;
@@ -4504,7 +4504,7 @@
         '}'
       ].join('\n');
 
-      const fallbackPool = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      const fallbackPool = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
       let rawText = '';
 
       try {
@@ -4514,16 +4514,26 @@
             display('ai-strain-status', `⏳ Switching to ${m}...`);
           }
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 18000);
+          const timer = setTimeout(() => controller.abort(), 15000);
           try {
             const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const genConfig = {
+              temperature: 0.2,
+              maxOutputTokens: 1000,
+              responseMimeType: 'application/json'
+            };
+            if (m === 'gemini-3.5-flash-lite') {
+              genConfig.thinkingConfig = { thinkingBudget: 0 };
+            } else {
+              genConfig.thinkingConfig = { thinkingLevel: 'low' };
+            }
             const resp = await fetch(endpoint, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               signal: controller.signal,
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.2, maxOutputTokens: 1200 }
+                generationConfig: genConfig
               })
             });
             clearTimeout(timer);
