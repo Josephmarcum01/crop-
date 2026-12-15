@@ -1,7 +1,7 @@
-HYDRO STUDIO ELITE v7.4 — AI PHOTO & VIDEO WALKTHROUGH DIAGNOSIS + PWA
-=======================================================================
-New in v7.4:
-- Step 4 in Crop Diagnostics now supports both Photos (JPEG/PNG/WebP) AND Video Walkthroughs (MP4/WebM/MOV up to 100 MB) captured directly from your Android camera or gallery (`capture="environment"`).
-- Clips <=15 MB are sent inline for instant analysis; larger clips (15–100 MB) automatically upload via Gemini's resumable Files API and poll until frame processing is ACTIVE.
-- Includes inline HTML5 video playback preview so you can scrub through your canopy walkthrough while reviewing the AI diagnosis.
-- Fixed JS string escaping and bumped Service Worker cache to hydro-studio-elite-7-4.
+HYDRO STUDIO ELITE v7.5 — HIGH-RES PHOTO & LARGE VIDEO UPLOAD EDITION
+=====================================================================
+New in v7.5:
+- Removed the 4 MB photo ceiling in the Photo & Equipment Journal: full-resolution Android camera photos (up to 50 MB) are now accepted and automatically optimized to 1600px JPEG for fast IndexedDB storage.
+- Added native video attachment & inline playback in the Photo & Equipment Journal (MP4, WebM, MOV up to 250 MB).
+- Increased Step 4 AI Vision video walkthrough limit to 500 MB (using Gemini's resumable Files API for clips >15 MB).
+- Bumped Service Worker cache to hydro-studio-elite-7-5.
