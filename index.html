@@ -626,6 +626,119 @@
     }
 
     /* =========================================================================
+       STRAIN ENCYCLOPEDIA WORKSPACE
+       ========================================================================= */
+    .strain-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .strain-toolbar input, .strain-toolbar select {
+      min-height: 38px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .strain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .strain-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 10px rgba(24, 61, 51, 0.04);
+    }
+    .strain-card.active-slot {
+      border: 2px solid #24594a;
+    }
+    .strain-card-head {
+      background: var(--wash);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .strain-card-head h3 {
+      margin: 0 0 3px 0;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .strain-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: #d4eddf;
+      color: #173b31;
+      white-space: nowrap;
+    }
+    .strain-badge.sativa { background: #fef3c7; color: #92400e; }
+    .strain-badge.indica { background: #e0e7ff; color: #3730a3; }
+    .strain-badge.hybrid { background: #d4eddf; color: #173b31; }
+    .strain-card-body {
+      padding: 12px 14px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .strain-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f7faf8;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 11.5px;
+    }
+    .strain-specs div span {
+      display: block;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .strain-specs div strong {
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .terp-pill {
+      display: inline-block;
+      background: var(--calc);
+      color: var(--calc-ink);
+      border: 1px solid #c3d9cd;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+    .strain-card-foot {
+      padding: 9px 14px;
+      background: #fafcfb;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* =========================================================================
        MOBILE / ANDROID RESPONSIVE BREAKPOINTS
        ========================================================================= */
     @media screen and (max-width: 820px) {
@@ -717,7 +830,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 08.0</strong>
+      <strong>HYDRO STUDIO / 08.1</strong>
       <small>ELITE EDITION &middot; 14-week journal &amp; agronomic diagnostic engine</small>
     </div>
     <div class="tools">
@@ -753,6 +866,7 @@
     <button type="button" id="tab-diagnostic" aria-pressed="false">
       Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden"></span>
     </button>
+    <button type="button" id="tab-strains" aria-pressed="false">🧬 Strain encyclopedia</button>
     <button type="button" id="tab-history" aria-pressed="false">14-week history</button>
     <button type="button" id="tab-review" aria-pressed="false">Observation review</button>
     <button type="button" id="tab-journal" aria-pressed="false">Photo &amp; equipment journal</button>
@@ -1118,6 +1232,72 @@
     </div>
   </section>
 
+  <!-- WORKSPACE 7: STRAIN ENCYCLOPEDIA & CULTIVAR AGRONOMY LIBRARY -->
+  <section id="strains" class="elite-panel no-print" hidden>
+    <div class="dashhead">
+      <div>
+        <div class="eyebrow">WORKSPACE / GENETICS &amp; CULTIVATION PROFILES</div>
+        <h1>Strain encyclopedia &amp; cultivar agronomy library</h1>
+        <p class="sub">Lineage, flowering windows, stretch behavior, terpene dominance, and target hydro EC/VPD profiles &middot; assign directly to Daily Log slots</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="toggleCustomStrainForm()">+ Add Custom Cultivar</button>
+        <button type="button" onclick="exportStrainsJSON()">Export Library JSON</button>
+        <button type="button" class="primary" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <!-- ADD / EDIT CUSTOM STRAIN FORM -->
+    <form id="custom-strain-form" class="tile" hidden style="margin-bottom:16px;background:#f7faf8;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;">Add / Update Custom Cultivar Profile</h2>
+        <button type="button" onclick="toggleCustomStrainForm(false)" style="min-height:30px;padding:3px 9px;">✕ Close</button>
+      </div>
+      <div class="journal-fields">
+        <label>Cultivar Name<input id="st-name" required maxlength="80" placeholder="e.g. Permanent Marker" /></label>
+        <label>Breeder / Origin<input id="st-breeder" maxlength="80" placeholder="e.g. Seed Junky / Doja" /></label>
+        <label>Lineage / Cross<input id="st-lineage" required maxlength="140" placeholder="e.g. (Biscotti x Jealousy) x Sherb Bx" /></label>
+        <label>Classification
+          <select id="st-type">
+            <option value="Balanced Hybrid">Balanced Hybrid</option>
+            <option value="Indica-Dominant Hybrid">Indica-Dominant Hybrid</option>
+            <option value="Sativa-Dominant Hybrid">Sativa-Dominant Hybrid</option>
+          </select>
+        </label>
+        <label>Flowering Window<input id="st-flower" required maxlength="40" placeholder="e.g. 56–63 days (8–9 wks)" /></label>
+        <label>Stretch &amp; Structure<input id="st-stretch" maxlength="80" placeholder="e.g. Moderate (1.5x–2x), dense colas" /></label>
+        <label>Dominant Terpenes (comma-separated)<input id="st-terps" maxlength="120" placeholder="e.g. Caryophyllene, Limonene, Myrcene" /></label>
+        <label>Target Peak EC &amp; pH<input id="st-ec" maxlength="60" placeholder="e.g. 2.0–2.4 mS/cm · pH 5.8–6.0" /></label>
+        <label class="wide">Aroma, Effects &amp; Hydro Cultivation Notes<textarea id="st-notes" rows="3" maxlength="2000" placeholder="Feeding sensitivity, defoliation timing, humidity tolerance, or harvest cues..."></textarea></label>
+      </div>
+      <button type="submit" class="primary">Save Cultivar to Encyclopedia</button>
+    </form>
+
+    <!-- FILTER & SEARCH TOOLBAR -->
+    <div class="strain-toolbar">
+      <input type="search" id="strain-search" placeholder="Search strain name, parent lineage, terpene, aroma, or breeder..." oninput="renderStrainEncyclopedia()" style="flex:1;min-width:230px;" />
+      <select id="strain-filter-type" onchange="renderStrainEncyclopedia()">
+        <option value="all">All Classifications</option>
+        <option value="active">Currently Active in Today's Log</option>
+        <option value="Sativa">Sativa-Dominant</option>
+        <option value="Indica">Indica-Dominant</option>
+        <option value="Hybrid">Balanced Hybrid</option>
+      </select>
+      <select id="strain-filter-terp" onchange="renderStrainEncyclopedia()">
+        <option value="all">All Dominant Terpenes</option>
+        <option value="Caryophyllene">β-Caryophyllene (Pepper / Gas)</option>
+        <option value="Limonene">Limonene (Citrus / Lift)</option>
+        <option value="Myrcene">Myrcene (Earth / Musk)</option>
+        <option value="Terpinolene">Terpinolene (Haze / Pine)</option>
+        <option value="Linalool">Linalool (Floral / Lavender)</option>
+        <option value="Humulene">Humulene (Hops / Herbal)</option>
+      </select>
+    </div>
+
+    <div id="strain-count-bar" class="sub" style="margin-bottom:8px;"></div>
+    <div id="strain-grid" class="strain-grid"></div>
+  </section>
+
   <!-- PRINT WEEKLY SUMMARY CONTAINER -->
   <div id="weekly-print" hidden></div>
 
@@ -1136,7 +1316,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v8.0 / local record</div>
+      <div class="sub">v8.1 / local record</div>
     </div>
 
     <div class="meta">
@@ -1740,8 +1920,8 @@
     // =========================================================================
     // WORKSPACE SWITCHING & DASHBOARD
     // =========================================================================
-    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'history', 'review', 'journal'];
-    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', history: 'overview', review: 'review', journal: 'journal' };
+    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
+    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
 
     function workspace(name) {
       for (const k of ALL_WORKSPACES) {
@@ -1754,12 +1934,14 @@
       else if (name === 'history') openHistoryRange();
       else if (name === 'review') reviewRecord();
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
+      else if (name === 'strains') { renderStrainEncyclopedia(); }
       else if (name === 'journal') { $('j-date').value = db.active; $('j-search').value = ''; renderJournal(); }
     }
 
     $('tab-dashboard').onclick = () => workspace('dashboard');
     $('tab-log').onclick = () => workspace('log');
     $('tab-diagnostic').onclick = () => workspace('diagnostic');
+    $('tab-strains').onclick = () => workspace('strains');
     $('tab-history').onclick = () => workspace('history');
     $('tab-review').onclick = () => workspace('review');
     $('tab-journal').onclick = () => workspace('journal');
@@ -2837,6 +3019,326 @@
       save();
       workspace('log');
       setStatus(`Copied ${tag} diagnosis for ${plantCtx.label} to Section 06 Additional Notes.`);
+    }
+
+    // =========================================================================
+    // STRAIN ENCYCLOPEDIA & CULTIVAR AGRONOMY LIBRARY
+    // =========================================================================
+    const CUSTOM_STRAINS_KEY = 'hydro-studio-custom-strains-v1';
+
+    const BUILTIN_STRAINS = [
+      {
+        id: 'lion-strength',
+        name: 'Lion Strength',
+        breeder: 'Capulator',
+        lineage: 'Super Lemon Haze #5/150 × MAC 11 (MAC 1 twin male)',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '56–63 days (8–9 wks)',
+        stretch: 'Low–Moderate (1.3x–1.6x) · Sturdy conical structure',
+        terps: ['Terpinolene', 'Limonene', 'Caryophyllene'],
+        ec: '1.8–2.2 mS/cm · pH 5.7–6.0',
+        aroma: 'Sharp lemon zest, sweet haze incense, creamy MAC dough',
+        notes: 'Slower vegetative pace with strong apical dominance that needs minimal trellising if left untopped. Pushes dense, resin-coated spears by week 8; can run to day 63 for fuller amber resin maturity. Responds well to moderate-high PPFD (850–1,000 µmol/m²/s) and steady Calcium/Magnesium through mid-flower.'
+      },
+      {
+        id: 'gg4',
+        name: 'GG4 (Original Glue)',
+        breeder: 'GG Strains (Joesy Whales & Lone Watty)',
+        lineage: "Chem's Sis × Sour Dubb × Chocolate Diesel",
+        type: 'Balanced Hybrid',
+        flower: '58–65 days (8.5–9.5 wks)',
+        stretch: 'High (2.0x–2.5x) · Vigorous lateral branching',
+        terps: ['Caryophyllene', 'Myrcene', 'Limonene'],
+        ec: '2.0–2.4 mS/cm · pH 5.8–6.1',
+        aroma: 'Pungent diesel fuel, sour earth, pine, dark chocolate',
+        notes: 'Explosive stretch during the first 21 days after 12/12 flip—top early and install double-layer SCROG support before heavy trichome-laden colas lean. Heavy feeder in weeks 3–6; watch lower canopy airflow in late flower to prevent microclimate humidity spikes.'
+      },
+      {
+        id: 'gmo-x-rootbeer',
+        name: 'GMO × Rootbeer',
+        breeder: 'Mean Gene / Skunktek Selection',
+        lineage: 'GMO (Chemdog D × Girl Scout Cookies) × Rootbeer',
+        type: 'Indica-Dominant Hybrid',
+        flower: '63–70 days (9–10 wks)',
+        stretch: 'Moderate–High (1.8x–2.2x) · Foxtailing spear colas',
+        terps: ['Caryophyllene', 'Myrcene', 'Humulene'],
+        ec: '2.1–2.5 mS/cm · pH 5.8–6.0',
+        aroma: 'Savory garlic-fuel funk layered with sweet sassafras, vanilla, and anise',
+        notes: 'Combines GMO’s heavy fuel/savory backbone with sweet spiced rootbeer cream notes. Appreciates strong Calcium, Magnesium, and Potassium support through weeks 4–7 and benefits from lower late-flower temperatures (74–77°F) and 45–50% RH to preserve volatile sweet-spice esters.'
+      },
+      {
+        id: 'dirty-taxi',
+        name: 'Dirty Taxi',
+        breeder: 'Top Dawg Seeds',
+        lineage: 'Chem i95 × GMO Cookies',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '58–65 days (8.5–9.5 wks)',
+        stretch: 'Moderate–High (1.8x–2.2x) · Dense stacked calyxes',
+        terps: ['Limonene', 'Caryophyllene', 'Myrcene'],
+        ec: '2.0–2.4 mS/cm · pH 5.7–6.0',
+        aroma: 'Loud diesel exhaust, garlic-Chem funk, cracked black pepper, subtle citrus',
+        notes: 'Fast cerebral uplift paired with a grounded body finish. Produces compact, sticky, resin-heavy flowers late in bloom—prioritize aggressive under-canopy defoliation at day 21 and strong oscillating airflow to keep internal bud VPD on target.'
+      },
+      {
+        id: 'mac-1',
+        name: 'MAC 1 (Miracle Alien Cookies)',
+        breeder: 'Capulator',
+        lineage: 'Alien Cookies F2 × Miracle 15 (Colombian × Starfighter)',
+        type: 'Balanced Hybrid',
+        flower: '63–70 days (9–10 wks)',
+        stretch: 'Low–Moderate (1.4x–1.7x) · Thick woody stems',
+        terps: ['Limonene', 'Pinene', 'Caryophyllene'],
+        ec: '1.9–2.3 mS/cm · pH 5.8–6.0',
+        aroma: 'Sweet orange cream, floral gas, earthy dough',
+        notes: 'Slow-vegging cultivar requiring extra veg time to fill a canopy. Exceptionally high trichome density and rock-hard golf-ball buds; sensitive to over-saturation in rockwool—allow clean 25–35% dry-backs between generative irrigation shots.'
+      },
+      {
+        id: 'gmo-cookies',
+        name: 'GMO Cookies (Garlic Cookies)',
+        breeder: 'Mamiko Seeds / Skunkmasterflex',
+        lineage: 'Chemdog D × Girl Scout Cookies (Forum Cut)',
+        type: 'Indica-Dominant Hybrid',
+        flower: '68–75 days (9.5–11 wks)',
+        stretch: 'Very High (2.2x–2.8x) · Tall lanky internodes',
+        terps: ['Caryophyllene', 'Limonene', 'Myrcene'],
+        ec: '2.2–2.6 mS/cm · pH 5.8–6.1',
+        aroma: 'Roasted garlic, onion, raw diesel fuel, coffee earth',
+        notes: 'Long-flowering powerhouse that stacks massive weight in weeks 7–10. Needs early trellising and aggressive lower lollipopping. Handles higher EC feeds well once established, provided runoff EC delta stays below +0.50 mS/cm.'
+      },
+      {
+        id: 'super-lemon-haze',
+        name: 'Super Lemon Haze',
+        breeder: 'Green House Seed Co.',
+        lineage: 'Lemon Skunk × Super Silver Haze',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '63–70 days (9–10 wks)',
+        stretch: 'High (2.0x–2.5x) · Elongated sativa colas',
+        terps: ['Terpinolene', 'Caryophyllene', 'Myrcene'],
+        ec: '1.7–2.1 mS/cm · pH 5.7–5.9',
+        aroma: 'Candied lemon peel, tart citrus, sweet Haze spice',
+        notes: 'Classic terpinolene-dominant sativa hybrid. Prefers slightly lighter Nitrogen after week 3 of flower to avoid leafy foxtailing and responds strongly to high PPFD (950–1,050 µmol/m²/s) with supplemental CO₂.'
+      },
+      {
+        id: 'wedding-cake',
+        name: 'Wedding Cake (Triangle Mints #23)',
+        breeder: 'Seed Junky Genetics',
+        lineage: 'Triangle Kush × Animal Mints',
+        type: 'Indica-Dominant Hybrid',
+        flower: '56–63 days (8–9 wks)',
+        stretch: 'Moderate (1.5x–1.8x) · Broad-leaf dense structure',
+        terps: ['Limonene', 'Caryophyllene', 'Myrcene'],
+        ec: '2.0–2.4 mS/cm · pH 5.8–6.1',
+        aroma: 'Sweet vanilla frosting, earthy pepper, tangy Kush gas',
+        notes: 'High-yielding commercial staple with heavy Calcium and Magnesium demand during early-to-mid bloom. Maintain VPD around 1.2–1.4 kPa in mid-flower to drive calcium transpiration into upper bract tissue.'
+      },
+      {
+        id: 'blue-dream',
+        name: 'Blue Dream',
+        breeder: 'DJ Short / Santa Cruz Cut',
+        lineage: 'Blueberry × Super Silver Haze',
+        type: 'Sativa-Dominant Hybrid',
+        flower: '63–70 days (9–10 wks)',
+        stretch: 'High (2.0x–2.4x) · Large open cola structure',
+        terps: ['Myrcene', 'Pinene', 'Caryophyllene'],
+        ec: '1.8–2.2 mS/cm · pH 5.7–6.0',
+        aroma: 'Sweet wild blueberry, herbal pine, floral haze',
+        notes: 'Vigorous root system and high transpiration rate in hydro/rockwool. Monitor reservoir volume and top-off daily during peak stretch; resistant to most abiotic stress but susceptible to powdery mildew if night RH spikes above 65%.'
+      },
+      {
+        id: 'gelato-41',
+        name: 'Gelato #41 (Bacio Gelato)',
+        breeder: 'Cookie Fam / Sherbinskis',
+        lineage: 'Sunset Sherbet × Thin Mint Girl Scout Cookies',
+        type: 'Indica-Dominant Hybrid',
+        flower: '58–65 days (8.5–9.5 wks)',
+        stretch: 'Moderate (1.6x–1.9x) · Deep purple anthocyanin finish',
+        terps: ['Caryophyllene', 'Limonene', 'Linalool'],
+        ec: '1.9–2.3 mS/cm · pH 5.8–6.0',
+        aroma: 'Sweet creamy gelato, lavender berry, sharp fuel',
+        notes: 'Expresses deep violet-black pigmentation when night canopy temperatures drop 8–10°F below daytime highs in weeks 7–9. Avoid excess late-flower Nitrogen to maximize color and terpene expression.'
+      }
+    ];
+
+    function loadCustomStrains() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_STRAINS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomStrains(arr) {
+      try {
+        localStorage.setItem(CUSTOM_STRAINS_KEY, JSON.stringify(arr));
+      } catch (e) {
+        setStatus('Could not save custom cultivar to localStorage.');
+      }
+    }
+
+    function getAllStrains() {
+      const custom = loadCustomStrains();
+      const map = new Map();
+      BUILTIN_STRAINS.forEach(s => map.set(s.name.toLowerCase(), { ...s, isCustom: false }));
+      custom.forEach(s => map.set(s.name.toLowerCase(), { ...s, isCustom: true }));
+      return [...map.values()];
+    }
+
+    function toggleCustomStrainForm(forceState) {
+      const form = $('custom-strain-form');
+      if (!form) return;
+      const next = typeof forceState === 'boolean' ? forceState : form.hidden;
+      form.hidden = !next;
+      if (next) $('st-name').focus();
+    }
+
+    $('custom-strain-form').onsubmit = e => {
+      e.preventDefault();
+      const name = $('st-name').value.trim();
+      if (!name) return;
+      const terps = $('st-terps').value.split(',').map(t => t.trim()).filter(Boolean);
+      const entry = {
+        id: 'custom-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name,
+        breeder: $('st-breeder').value.trim() || 'Custom / House Cut',
+        lineage: $('st-lineage').value.trim() || 'Unspecified Lineage',
+        type: $('st-type').value,
+        flower: $('st-flower').value.trim() || '56–63 days',
+        stretch: $('st-stretch').value.trim() || 'Moderate (1.5x–2x)',
+        terps: terps.length ? terps : ['Caryophyllene'],
+        ec: $('st-ec').value.trim() || '1.8–2.2 mS/cm · pH 5.8–6.0',
+        aroma: '',
+        notes: $('st-notes').value.trim() || 'Custom cultivar profile.'
+      };
+      const existing = loadCustomStrains().filter(s => s.name.toLowerCase() !== name.toLowerCase());
+      existing.unshift(entry);
+      saveCustomStrains(existing);
+      e.target.reset();
+      toggleCustomStrainForm(false);
+      renderStrainEncyclopedia();
+      setStatus(`Saved "${name}" to Strain Encyclopedia.`);
+    };
+
+    function deleteCustomStrain(name) {
+      if (!confirm(`Remove custom cultivar "${name}" from your Strain Encyclopedia?`)) return;
+      const updated = loadCustomStrains().filter(s => s.name.toLowerCase() !== name.toLowerCase());
+      saveCustomStrains(updated);
+      renderStrainEncyclopedia();
+      setStatus(`Removed "${name}" from Strain Encyclopedia.`);
+    }
+
+    function assignStrainToSlot(strainName, slotIdx) {
+      if (!rec) return;
+      rec.fields['name-' + slotIdx] = strainName;
+      render();
+      save();
+      renderStrainEncyclopedia();
+      setStatus(`Assigned "${strainName}" to Slot ${slotIdx + 1} on ${db.active}.`);
+    }
+
+    function triageStrainInDiagnostics(strainName) {
+      // Find matching slot if active today, otherwise open diagnostics
+      let matchedSlot = 'all';
+      for (let i = 0; i < 4; i++) {
+        const slotName = (rec?.fields?.['name-' + i] || '').trim().toLowerCase();
+        if (slotName && (slotName === strainName.toLowerCase() || strainName.toLowerCase().includes(slotName) || slotName.includes(strainName.toLowerCase()))) {
+          matchedSlot = 'slot-' + i;
+          break;
+        }
+      }
+      populateDiagPlantDropdown();
+      if (matchedSlot !== 'all') $('diag-plant-select').value = matchedSlot;
+      syncLogToDiagnostic();
+      workspace('diagnostic');
+    }
+
+    function exportStrainsJSON() {
+      download('hydro-studio-strain-encyclopedia-' + today() + '.json', JSON.stringify(getAllStrains(), null, 2), 'application/json');
+    }
+
+    function renderStrainEncyclopedia() {
+      const grid = $('strain-grid');
+      if (!grid) return;
+
+      const activeSlotNames = [0, 1, 2, 3].map(i => ({
+        idx: i,
+        name: (rec?.fields?.['name-' + i] || '').trim()
+      }));
+
+      const q = ($('strain-search')?.value || '').trim().toLowerCase();
+      const typeFilter = $('strain-filter-type')?.value || 'all';
+      const terpFilter = $('strain-filter-terp')?.value || 'all';
+
+      const all = getAllStrains();
+      const filtered = all.filter(s => {
+        const matchedSlots = activeSlotNames.filter(sl => sl.name && (sl.name.toLowerCase() === s.name.toLowerCase() || s.name.toLowerCase().startsWith(sl.name.toLowerCase() + ' (')));
+        if (typeFilter === 'active' && matchedSlots.length === 0) return false;
+        if (typeFilter !== 'all' && typeFilter !== 'active' && !s.type.toLowerCase().includes(typeFilter.toLowerCase())) return false;
+        if (terpFilter !== 'all' && !s.terps.some(t => t.toLowerCase().includes(terpFilter.toLowerCase()))) return false;
+        if (q) {
+          const hay = [s.name, s.breeder, s.lineage, s.type, s.flower, s.aroma, s.notes, ...s.terps].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      display('strain-count-bar', `Showing ${filtered.length} of ${all.length} cultivars · Active log slots: ${activeSlotNames.map(x => `Slot ${x.idx + 1}: ${x.name || '—'}`).join(' · ')}`);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="tile" style="grid-column:1/-1;"><p class="sub">No cultivars match your current filters. Clear search or click <strong>+ Add Custom Cultivar</strong> above.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
+        const matchedSlots = activeSlotNames.filter(sl => sl.name && (sl.name.toLowerCase() === s.name.toLowerCase() || s.name.toLowerCase().startsWith(sl.name.toLowerCase() + ' (')));
+        const badgeClass = s.type.toLowerCase().includes('sativa') ? 'sativa' : (s.type.toLowerCase().includes('indica') ? 'indica' : 'hybrid');
+        const activeTag = matchedSlots.length
+          ? `<span class="strain-badge" style="background:#183d33;color:#fff;">Active: ${matchedSlots.map(m => 'Slot ' + (m.idx + 1)).join(', ')}</span>`
+          : '';
+
+        return `
+          <article class="strain-card ${matchedSlots.length ? 'active-slot' : ''}">
+            <div class="strain-card-head">
+              <div>
+                <h3>${esc(s.name)}</h3>
+                <div class="sub" style="font-weight:600;">${esc(s.lineage)}</div>
+                <div class="sub" style="font-size:11px;">Breeder: ${esc(s.breeder)}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                <span class="strain-badge ${badgeClass}">${esc(s.type)}</span>
+                ${activeTag}
+              </div>
+            </div>
+            <div class="strain-card-body">
+              <div class="strain-specs">
+                <div><span>Flowering Window</span><strong>${esc(s.flower)}</strong></div>
+                <div><span>Target Feed &amp; pH</span><strong>${esc(s.ec)}</strong></div>
+                <div style="grid-column:1/-1;"><span>Canopy Stretch &amp; Structure</span><strong>${esc(s.stretch)}</strong></div>
+              </div>
+              <div>
+                <div class="sub" style="font-size:11px;font-weight:700;margin-bottom:3px;">Dominant Terpenes</div>
+                <div>${s.terps.map(t => `<span class="terp-pill">${esc(t)}</span>`).join('')}</div>
+              </div>
+              ${s.aroma ? `<div><strong style="font-size:11.5px;color:var(--ink);">Aroma &amp; Flavor:</strong> <span class="sub">${esc(s.aroma)}</span></div>` : ''}
+              <div style="line-height:1.45;color:#243b33;">${esc(s.notes)}</div>
+            </div>
+            <div class="strain-card-foot">
+              <div style="display:flex;align-items:center;gap:5px;">
+                <select aria-label="Assign ${esc(s.name)} to slot" onchange="if(this.value !== ''){ assignStrainToSlot('${esc(s.name)}', Number(this.value)); this.value=''; }" style="min-height:30px;padding:3px 6px;border:1px solid #9eb5a8;border-radius:6px;font-size:11.5px;font-weight:600;background:#fff;">
+                  <option value="">Assign to Slot...</option>
+                  <option value="0">Slot 1 (${esc(activeSlotNames[0].name || 'Empty')})</option>
+                  <option value="1">Slot 2 (${esc(activeSlotNames[1].name || 'Empty')})</option>
+                  <option value="2">Slot 3 (${esc(activeSlotNames[2].name || 'Empty')})</option>
+                  <option value="3">Slot 4 (${esc(activeSlotNames[3].name || 'Empty')})</option>
+                </select>
+                <button type="button" onclick="triageStrainInDiagnostics('${esc(s.name)}')" style="min-height:30px;padding:3px 8px;font-size:11.5px;">🩺 Triage</button>
+              </div>
+              ${s.isCustom ? `<button type="button" onclick="deleteCustomStrain('${esc(s.name)}')" style="min-height:30px;padding:3px 8px;font-size:11px;color:var(--err-ink);">Delete</button>` : '<span class="sub mono" style="font-size:10.5px;">Built-in</span>'}
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     loadSavedApiKey();
