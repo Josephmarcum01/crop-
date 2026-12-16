@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio 107" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 107 — ELITE EDITION · Continuous Grow Cycle Command Center & Agronomic Diagnostic Engine</title>
+  <title>Hydroponic | Hydro Studio 107 — PLATINUM EDITION · Continuous Grow Cycle Command Center & Agronomic Diagnostic Engine</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -2094,6 +2094,57 @@
     .alert-row-crit { border-left: 4px solid #ef4444 !important; background: rgba(239, 68, 68, 0.10) !important; }
     .alert-row-warn { border-left: 4px solid #f59e0b !important; background: rgba(245, 158, 11, 0.10) !important; }
     .alert-row-ok   { border-left: 4px solid #10b981 !important; }
+
+    /* =========================================================================
+       TRAINING & CANOPY TASKS TRACKER (COLLAPSIBLE HOW-TO GUIDES)
+       ========================================================================= */
+    .trn-task-card {
+      background: #12232d;
+      border: 1px solid #254352;
+      border-left: 4px solid #10b981;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .trn-task-card.is-done {
+      opacity: 0.72;
+      border-left-color: #6ee7b7;
+    }
+    .trn-task-card.is-due {
+      border-left-color: #f59e0b;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    .trn-guide-box {
+      background: #0b161d;
+      border: 1px solid #223b48;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbe2d8;
+    }
+    .trn-guide-box ol, .trn-guide-box ul {
+      margin: 5px 0 0 18px;
+      padding: 0;
+    }
+    .trn-guide-box li { margin-bottom: 4px; }
+    .trn-pill-filter {
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #11212a;
+      border: 1px solid #264352;
+      color: #cbe0d8;
+    }
+    .trn-pill-filter[aria-pressed="true"] {
+      background: linear-gradient(135deg, #0d7a5b, #109e76);
+      color: #fff;
+      border-color: #34d399;
+    }
   </style>
 </head>
 <body>
@@ -2104,7 +2155,7 @@
       <button type="button" id="btn-toggle-sidebar" onclick="toggleCommandSidebar()" aria-label="Toggle navigation sidebar" title="Toggle Left Navigation Sidebar" style="min-height:36px;padding:4px 10px;font-size:16px;">☰</button>
       <div>
         <strong>Hydro Studio 107</strong>
-        <small>ELITE EDITION &middot; Continuous Grow Cycle Command Center &amp; Agronomic Diagnostic Engine</small>
+        <small>PLATINUM EDITION &middot; Continuous Grow Cycle Command Center &amp; Agronomic Diagnostic Engine</small>
       </div>
     </div>
     <div class="tools">
@@ -2178,6 +2229,7 @@
         <button type="button" class="sb-item" id="sb-log" aria-pressed="false" onclick="workspace('log');setDailyEntryMode('full');">📋 Daily Measurement Log</button>
         <button type="button" class="sb-item" id="sb-ec" aria-pressed="false" onclick="workspace('log');toggleEcConverterPanel(true);$('ec-converter-panel')?.scrollIntoView({behavior:'smooth'});">⚡ 4-Digit EC Converter</button>
         <button type="button" class="sb-item" id="sb-diagnostic" aria-pressed="false" onclick="launchDiagnosticFromLog()">🩺 Crop Diagnostics</button>
+        <button type="button" class="sb-item" id="sb-training" aria-pressed="false" onclick="workspace('training')">✂️ Training &amp; Canopy Tasks</button>
         <button type="button" class="sb-item" id="sb-strains" aria-pressed="false" onclick="workspace('strains')">🧬 Strain Encyclopedia</button>
         <button type="button" class="sb-item" id="sb-replenish" aria-pressed="false" onclick="workspace('replenish')">🛒 Next Run &amp; Clones</button>
       </div>
@@ -2232,6 +2284,7 @@
         <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
           🩺 Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Agronomic alert active"></span>
         </button>
+        <button type="button" role="tab" id="tab-training" aria-selected="false" aria-pressed="false">✂️ Training &amp; Canopy</button>
         <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
         <button type="button" role="tab" id="tab-replenish" aria-selected="false" aria-pressed="false">🛒 Next Run &amp; Clones</button>
         <button type="button" role="tab" id="tab-simulation" aria-selected="false" aria-pressed="false">🎛️ Simulation Studio</button>
@@ -2299,6 +2352,11 @@
           <button type="button" class="hub-tile" onclick="workspace('log');setDailyEntryMode('full');">
             <span class="hub-tile-left"><span class="hub-tile-icon">📋</span><span>Daily Measurement Log</span></span>
             <span class="hub-tile-badge" id="hub-badge-days">0d</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('training')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">✂️</span><span>Training &amp; Canopy Tasks</span></span>
+            <span class="hub-tile-badge" id="hub-badge-trn">SOP</span>
           </button>
 
           <button type="button" class="hub-tile" onclick="workspace('strains')">
@@ -3795,6 +3853,110 @@
     <div id="twin-node-inspector" class="ent-card border-cyan" style="margin-top:12px;">
       <strong>🔍 Node Inspector:</strong> <span class="sub">Click any equipment or plant node in the schematic above to inspect live telemetry, safety interlocks, and maintenance status.</span>
     </div>
+  </section>
+
+
+  <!-- WORKSPACE 17: TRAINING & CANOPY TASKS TRACKER (WITH MINIMIZABLE HOW-TO ASSISTANCE) -->
+  <section id="training" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">CULTIVAR-SPECIFIC CANOPY MANAGEMENT &amp; STEP-BY-STEP ASSISTANCE</div>
+        <h1 style="font-size:24px;">Training &amp; canopy tasks tracker</h1>
+        <p class="sub">Topping, LST, SCROG tucking, Day 21 defoliation, riser equalization &amp; late-flower climate cues &middot; toggle explanations anytime</p>
+      </div>
+      <div class="tools">
+        <button type="button" id="btn-trn-toggle-all-guides" onclick="toggleAllTrainingGuides(false)">📕 Minimize All Explanations</button>
+        <button type="button" onclick="toggleAllTrainingGuides(true)">📖 Expand All Explanations</button>
+        <button type="button" onclick="resetTrainingDefaults()">🔄 Reset Cultivar Schedule</button>
+        <button type="button" class="primary" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <!-- KPI & FLIP DATE SYNC STRIP -->
+    <div class="sim-kpi-grid" id="trn-kpi-strip"></div>
+
+    <!-- PHASE & CULTIVAR FILTER PILLS -->
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Training phase filter">
+        <button type="button" class="trn-pill-filter" id="trn-ph-all" aria-pressed="true" onclick="setTrainingPhaseFilter('all')">All Phases</button>
+        <button type="button" class="trn-pill-filter" id="trn-ph-veg" aria-pressed="false" onclick="setTrainingPhaseFilter('veg')">1. Veg &amp; Topping</button>
+        <button type="button" class="trn-pill-filter" id="trn-ph-stretch" aria-pressed="false" onclick="setTrainingPhaseFilter('stretch')">2. Early Flower (Days 1–21)</button>
+        <button type="button" class="trn-pill-filter" id="trn-ph-bulk" aria-pressed="false" onclick="setTrainingPhaseFilter('bulk')">3. Mid-Flower Bulk (Days 22–42)</button>
+        <button type="button" class="trn-pill-filter" id="trn-ph-late" aria-pressed="false" onclick="setTrainingPhaseFilter('late')">4. Late Flower &amp; Terpenes (Days 43–65)</button>
+      </div>
+      <select id="trn-cultivar-filter" onchange="renderTrainingWorkspace()" style="min-height:36px;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;">
+        <option value="all">All 4 Tent Cultivars</option>
+        <option value="GMO x Rootbeer">Back-L: GMO x Rootbeer</option>
+        <option value="Lion Strength">Back-R: Lion Strength</option>
+        <option value="Dirty Taxi">Front-L: Dirty Taxi</option>
+        <option value="GG4">Front-R: GG4 (Original Glue)</option>
+      </select>
+    </div>
+
+    <!-- COLLAPSIBLE MASTER TECHNIQUE REFERENCE CARD -->
+    <div class="diag-box" style="border:1.5px solid #24594a;margin-bottom:14px;">
+      <div class="bar" style="background:linear-gradient(90deg, #0f352b, #1d5c4b);">
+        <span>📘 Quick Technique Assistance Library (Topping · LST · SCROG · Day 21 Defoliation · Supercropping)</span>
+        <button type="button" id="btn-trn-tech-lib" onclick="toggleTrainingTechLibrary()" style="font-size:11px;padding:2px 9px;min-height:26px;">− Minimize Reference</button>
+      </div>
+      <div class="diag-pad" id="trn-tech-library-body">
+        <div class="ent-grid-3">
+          <div class="trn-guide-box">
+            <strong>✂️ Topping (Apical Pinch)</strong>
+            <div class="sub" style="margin-top:3px;">Removes the dominant apical meristem just above node 4 or 5 using sterilized micro-tip shears, redirecting auxins to lower lateral shoots so the plant builds 6–8 even colas instead of one tall spear. <strong>Never top Lion Strength</strong> unless vegged &gt;5 weeks.</div>
+          </div>
+          <div class="trn-guide-box">
+            <strong>🪢 LST &amp; Layer 1 SCROG Tucking</strong>
+            <div class="sub" style="margin-top:3px;">Set Layer 1 net 6–8" above canopy before flip. During Days 1–18, gently bend tall shoots under adjacent net squares every 2–3 days rather than weaving them through, keeping <strong>GG4</strong> and <strong>Dirty Taxi</strong> level with <strong>Lion Strength</strong>.</div>
+          </div>
+          <div class="trn-guide-box">
+            <strong>🍃 Day 21 Lollipop &amp; Defoliation</strong>
+            <div class="sub" style="margin-top:3px;">At Day 21 post-flip (end of stretch), strip the bottom 35–40% of shaded lower leaves and weak larf sites, plus inward-facing fan leaves blocking bud sites. Aggressive on <strong>Dirty Taxi</strong> &amp; <strong>GG4</strong>; light/selective on <strong>Lion Strength</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD CUSTOM TRAINING TASK -->
+    <div class="diag-box" style="margin-bottom:14px;">
+      <div class="bar">
+        <span>➕ Add Custom Canopy or Training Task</span>
+      </div>
+      <div class="diag-pad">
+        <form onsubmit="handleAddTrainingTask(event)" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:8px;align-items:end;">
+          <label style="font-size:11.5px;font-weight:700;">Task Title *
+            <input type="text" id="trn-new-title" required maxlength="120" placeholder="e.g. Tuck GG4 outer branches under Layer 2" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 8px;border-radius:6px;" />
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Target Cultivar / Zone
+            <select id="trn-new-cultivar" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 6px;border-radius:6px;font-weight:700;">
+              <option value="All Tent">All Tent (4 Plants)</option>
+              <option value="GMO x Rootbeer">Back-L: GMO x Rootbeer</option>
+              <option value="Lion Strength">Back-R: Lion Strength</option>
+              <option value="Dirty Taxi">Front-L: Dirty Taxi</option>
+              <option value="GG4">Front-R: GG4 (Original Glue)</option>
+            </select>
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Phase &amp; Timing
+            <select id="trn-new-phase" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 6px;border-radius:6px;font-weight:700;">
+              <option value="veg">Veg &amp; Pre-Flip</option>
+              <option value="stretch">Early Flower (Days 1–21)</option>
+              <option value="bulk">Mid-Flower Bulk (Days 22–42)</option>
+              <option value="late">Late Flower (Days 43–65)</option>
+            </select>
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Target Flower Day (Optional)
+            <input type="number" id="trn-new-day" min="0" max="80" placeholder="e.g. 21" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+          </label>
+          <label style="font-size:11.5px;font-weight:700;grid-column:1 / -1;">Step-by-Step How-To Assistance / Explanation
+            <input type="text" id="trn-new-guide" maxlength="500" placeholder="Optional instructions on how to perform this task..." style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 8px;border-radius:6px;" />
+          </label>
+          <button type="submit" class="primary" style="min-height:36px;">+ Add Training Task</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TRAINING TASKS LIST -->
+    <div id="trn-tasks-container" style="display:flex;flex-direction:column;gap:10px;"></div>
   </section>
 
   <!-- PRINT WEEKLY SUMMARY CONTAINER -->
@@ -5770,8 +5932,8 @@
     // =========================================================================
     // WORKSPACE SWITCHING, SIDEBAR & RECORDS DROPDOWN (v10.7)
     // =========================================================================
-    const ALL_WORKSPACES = ['home', 'dashboard', 'log', 'diagnostic', 'strains', 'replenish', 'simulation', 'instruments', 'hydrolink', 'control', 'alerts', 'hydrolab', 'ops', 'twin', 'history', 'review', 'journal'];
-    const PANEL_IDS = { home: 'home-hub', dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', replenish: 'replenish', simulation: 'simulation', instruments: 'instruments', hydrolink: 'hydrolink', control: 'control', alerts: 'alerts', hydrolab: 'hydrolab', ops: 'ops', twin: 'twin', history: 'overview', review: 'review', journal: 'journal' };
+    const ALL_WORKSPACES = ['home', 'dashboard', 'log', 'diagnostic', 'training', 'strains', 'replenish', 'simulation', 'instruments', 'hydrolink', 'control', 'alerts', 'hydrolab', 'ops', 'twin', 'history', 'review', 'journal'];
+    const PANEL_IDS = { home: 'home-hub', dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', training: 'training', strains: 'strains', replenish: 'replenish', simulation: 'simulation', instruments: 'instruments', hydrolink: 'hydrolink', control: 'control', alerts: 'alerts', hydrolab: 'hydrolab', ops: 'ops', twin: 'twin', history: 'overview', review: 'review', journal: 'journal' };
     const DROPDOWN_WORKSPACES = ['history', 'review', 'journal'];
 
     function toggleCommandSidebar() {
@@ -5840,6 +6002,7 @@
       else if (name === 'history') openHistoryRange();
       else if (name === 'review') reviewRecord();
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
+      else if (name === 'training') { renderTrainingWorkspace(); }
       else if (name === 'strains') { renderStrainEncyclopedia(); }
       else if (name === 'replenish') { renderReplenishWorkspace(); }
       else if (name === 'simulation') { renderSimulationWorkspace(); }
@@ -5857,6 +6020,7 @@
     $('tab-dashboard').onclick = () => workspace('dashboard');
     $('tab-log').onclick = () => workspace('log');
     $('tab-diagnostic').onclick = () => workspace('diagnostic');
+    if ($('tab-training')) $('tab-training').onclick = () => workspace('training');
     $('tab-strains').onclick = () => workspace('strains');
     $('tab-replenish').onclick = () => workspace('replenish');
     if ($('tab-simulation')) $('tab-simulation').onclick = () => workspace('simulation');
@@ -11711,7 +11875,8 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       { id: 'alerts', title: 'Alerts & Events Center', panelId: 'alerts', phase: 'Phase 4', storage: 'localStorage (hydro-studio-alerts-v1)', optionalHardware: false },
       { id: 'hydrolab', title: 'HydroLab & Scientific Reference Center', panelId: 'hydrolab', phase: 'Phase 5', storage: 'Stateless Scientific Engine', optionalHardware: false },
       { id: 'ops', title: 'Operations Center (SOPs & Inventory)', panelId: 'ops', phase: 'Phase 6', storage: 'localStorage (hydro-studio-ops-v1)', optionalHardware: false },
-      { id: 'twin', title: 'Interactive Facility Digital Twin', panelId: 'twin', phase: 'Phase 7B', storage: 'Live Telemetry Synthesis', optionalHardware: false }
+      { id: 'twin', title: 'Interactive Facility Digital Twin', panelId: 'twin', phase: 'Phase 7B', storage: 'Live Telemetry Synthesis', optionalHardware: false },
+      { id: 'training', title: 'Training & Canopy Tasks Tracker', panelId: 'training', phase: 'Cultivation Ops', storage: 'localStorage (hydro-studio-training-tasks-v1)', optionalHardware: false }
     ].forEach(m => HydroStudioPlugins.register(m));
 
     // --- PHASE 3: INSTRUMENTATION STUDIO ---
@@ -12275,6 +12440,329 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
           </g>
         </svg>
       `;
+    }
+
+
+    // =========================================================================
+    // TRAINING & CANOPY TASKS TRACKER CONTROLLER (MINIMIZABLE EXPLANATIONS)
+    // =========================================================================
+    const TRN_KEY = 'hydro-studio-training-tasks-v1';
+    let trnPhaseFilter = 'all';
+
+    function getDefaultTrainingTasks() {
+      return [
+        {
+          id: 'trn-1',
+          phase: 'veg',
+          dayTarget: 0,
+          timing: 'Veg Wk 2–3 (Nodes 4–5)',
+          cultivar: 'GG4',
+          zone: 'Front-R',
+          title: 'Top GG4 (Original Glue) Early Above Node 4–5 + Optional 2nd Top',
+          done: false,
+          minimized: false,
+          why: 'GG4 has explosive 2.0x–2.5x stretch after 12/12 flip and will outgrow the tent if left with a single apical stem.',
+          steps: [
+            'Sterilize micro-tip pruning shears with 70% isopropyl alcohol.',
+            'Snip the central main shoot tip cleanly 1/4 inch above the 4th or 5th node pair.',
+            'If GG4 is still >4 inches taller than Lion Strength 7–10 days before flip, top its two tallest outer shoots a second time.'
+          ]
+        },
+        {
+          id: 'trn-2',
+          phase: 'veg',
+          dayTarget: 0,
+          timing: 'Veg Wk 2–3 (Nodes 4–5)',
+          cultivar: 'Dirty Taxi',
+          zone: 'Front-L',
+          title: 'Top Dirty Taxi Above Node 4–5 & Tie Out Lateral Branches (LST)',
+          done: false,
+          minimized: false,
+          why: 'Dirty Taxi stretches 1.8x–2.2x and produces dense, sticky colas that benefit from an open 6–8 top structure.',
+          steps: [
+            'Top the main stem above node 4 or 5 once healthy side shoots appear.',
+            'Use soft plant ties to gently pull the top 4–6 lateral branches outward toward the block corners so the center opens up to light.'
+          ]
+        },
+        {
+          id: 'trn-3',
+          phase: 'veg',
+          dayTarget: 0,
+          timing: 'Veg Wk 3 (Node 5)',
+          cultivar: 'GMO x Rootbeer',
+          zone: 'Back-L',
+          title: 'Top GMO x Rootbeer Once & Spread Canopy Width',
+          done: false,
+          minimized: false,
+          why: 'Carries GMO’s heavy 1.8x–2.2x stretch and dense branching; topping once creates 6–8 uniform tops without overcrowding Back-R.',
+          steps: [
+            'Top above the 5th node and gently bend upper side branches outward with soft ties.',
+            'Keep branches inside the Back-L quadrant so they do not shade slower-growing Lion Strength in Back-R.'
+          ]
+        },
+        {
+          id: 'trn-4',
+          phase: 'veg',
+          dayTarget: 0,
+          timing: 'Veg Wk 2–4 (Hold Apical)',
+          cultivar: 'Lion Strength',
+          zone: 'Back-R',
+          title: 'Leave Lion Strength Untopped (Preserve Apical Spear Dominance)',
+          done: false,
+          minimized: false,
+          why: 'Lion Strength has a slower vegetative pace, strong apical dominance, and low–moderate 1.3x–1.6x stretch; leaving it untopped lets its main spear keep pace with the tent.',
+          steps: [
+            'Do NOT top the main shoot unless vegging longer than 5 weeks.',
+            'Only tuck or remove large inward fan leaves blocking lower side nodes; minimal trellising is needed.'
+          ]
+        },
+        {
+          id: 'trn-5',
+          phase: 'stretch',
+          dayTarget: 1,
+          timing: 'Flower Days 1–18 (Post-Flip)',
+          cultivar: 'GG4',
+          zone: 'Front-R',
+          title: 'Install Layer 1 SCROG Net & Tuck GG4 / Dirty Taxi Every 2–3 Days',
+          done: false,
+          minimized: false,
+          why: 'Channeling the first 18 days of vertical stretch horizontally under Layer 1 keeps high-stretch cultivars level with Lion Strength.',
+          steps: [
+            'Mount Layer 1 trellis net 6–8 inches above the pre-flip canopy.',
+            'Every 2–3 days through Day 18, gently bend rising GG4 and Dirty Taxi tops under adjacent open net squares (do not weave tightly so stems can be adjusted).',
+            'Allow Lion Strength’s main apical cola in Back-R to grow straight up through the net untucked.'
+          ]
+        },
+        {
+          id: 'trn-6',
+          phase: 'stretch',
+          dayTarget: 21,
+          timing: 'Flower Day 21 (End of Stretch)',
+          cultivar: 'Dirty Taxi',
+          zone: 'Front-L',
+          title: 'Aggressive Day 21 Under-Canopy Defoliation (Dirty Taxi, GG4 & GMO x Rootbeer)',
+          done: false,
+          minimized: false,
+          why: 'Dirty Taxi produces compact, sticky flowers late in bloom; stripping the lower 35–40% at Day 21 prevents trapped humidity and keeps internal bud VPD on target.',
+          steps: [
+            'Strip all fan leaves and weak lower sucker bud sites in the bottom 35–40% of Dirty Taxi, GG4, and GMO x Rootbeer.',
+            'Remove large inward-pointing fan leaves in the upper/mid canopy that shade developing flower sites.',
+            'Ensure oscillating fans create gentle leaf movement underneath the canopy.'
+          ]
+        },
+        {
+          id: 'trn-7',
+          phase: 'stretch',
+          dayTarget: 21,
+          timing: 'Flower Day 21–24',
+          cultivar: 'Lion Strength',
+          zone: 'Back-R',
+          title: 'Light Selective Leaf Thinning on Lion Strength + Install Layer 2 Trellis',
+          done: false,
+          minimized: false,
+          why: 'Lion Strength relies on its solar fan leaves to fuel dense week-8 spears—avoid aggressive stripping on this cultivar.',
+          steps: [
+            'Pluck only 3–5 large fan leaves directly covering emerging bud sites or pressing against tent walls.',
+            'Install Layer 2 SCROG net 10–12 inches above Layer 1 to support heavy GG4 and GMO x Rootbeer colas before they lean.'
+          ]
+        },
+        {
+          id: 'trn-8',
+          phase: 'bulk',
+          dayTarget: 25,
+          timing: 'Flower Day 24–28 (Post-Stretch)',
+          cultivar: 'Lion Strength',
+          zone: 'Back-R',
+          title: 'Elevate Lion Strength on 6–10" Riser for Canopy PPFD Equalization',
+          done: false,
+          minimized: false,
+          why: 'Once stretch finishes around Day 24, elevating Lion Strength levels its canopy top with GG4 and Dirty Taxi so it hits its target 850–1,000 µmol/m²/s PPFD.',
+          steps: [
+            'Place a sturdy plastic riser or crate under Lion Strength’s tray/block so its top cola sits at the same height as the front row.',
+            'Verify canopy PPFD with your light meter and feed strong Ca, Mg, and K through Weeks 4–7 (especially for GMO x Rootbeer & Lion Strength).'
+          ]
+        },
+        {
+          id: 'trn-9',
+          phase: 'late',
+          dayTarget: 45,
+          timing: 'Flower Days 43–65 (Weeks 7–9.5)',
+          cultivar: 'GMO x Rootbeer',
+          zone: 'Back-L',
+          title: 'Late-Flower Airflow Pluck & Climate Step-Down (74–77°F / 45–50% RH)',
+          done: false,
+          minimized: false,
+          why: 'Lower late-flower temps preserve GMO x Rootbeer’s volatile sweet-spice rootbeer esters while 45–50% RH protects dense GG4 & Dirty Taxi colas from microclimate moisture spikes.',
+          steps: [
+            'Lightly pluck any overlapping or yellowing lower fan leaves on GG4 and Dirty Taxi to keep air flowing freely.',
+            'Step tent temperature down to 74–77°F and hold RH at 45–50%.',
+            'Inspect calyxes at 60x–200x: harvest Lion Strength & GMO x Rootbeer around Days 56–63, and Dirty Taxi & GG4 around Days 58–65.'
+          ]
+        }
+      ];
+    }
+
+    function loadTrainingTasks() {
+      try {
+        const raw = localStorage.getItem(TRN_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return getDefaultTrainingTasks();
+    }
+
+    function saveTrainingTasks(list) {
+      try { localStorage.setItem(TRN_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function setTrainingPhaseFilter(ph) {
+      trnPhaseFilter = ph;
+      ['all', 'veg', 'stretch', 'bulk', 'late'].forEach(k => {
+        const btn = $('trn-ph-' + k);
+        if (btn) btn.setAttribute('aria-pressed', String(k === ph));
+      });
+      renderTrainingWorkspace();
+    }
+
+    function toggleTrainingTaskDone(id) {
+      const list = loadTrainingTasks();
+      const item = list.find(t => t.id === id);
+      if (item) {
+        item.done = !item.done;
+        if (item.done) item.minimized = true; // Auto-minimize explanation when checked off!
+        saveTrainingTasks(list);
+        renderTrainingWorkspace();
+      }
+    }
+
+    function toggleTrainingGuide(id) {
+      const list = loadTrainingTasks();
+      const item = list.find(t => t.id === id);
+      if (item) {
+        item.minimized = !item.minimized;
+        saveTrainingTasks(list);
+        renderTrainingWorkspace();
+      }
+    }
+
+    function toggleAllTrainingGuides(expandFlag) {
+      const list = loadTrainingTasks().map(t => ({ ...t, minimized: !expandFlag }));
+      saveTrainingTasks(list);
+      renderTrainingWorkspace();
+      setStatus(expandFlag ? 'Expanded all training explanations.' : 'Minimized all training explanations.');
+    }
+
+    function toggleTrainingTechLibrary() {
+      const body = $('trn-tech-library-body');
+      const btn = $('btn-trn-tech-lib');
+      if (!body) return;
+      body.hidden = !body.hidden;
+      if (btn) btn.textContent = body.hidden ? '+ Expand Reference' : '− Minimize Reference';
+    }
+
+    function deleteTrainingTask(id) {
+      const list = loadTrainingTasks().filter(t => t.id !== id);
+      saveTrainingTasks(list);
+      renderTrainingWorkspace();
+    }
+
+    function resetTrainingDefaults() {
+      if (!confirm('Reset the Training & Canopy Tasks schedule back to the default 4-cultivar plan?')) return;
+      const list = getDefaultTrainingTasks();
+      saveTrainingTasks(list);
+      renderTrainingWorkspace();
+      setStatus('Training & Canopy schedule reset to cultivar defaults.');
+    }
+
+    function handleAddTrainingTask(e) {
+      e.preventDefault();
+      const list = loadTrainingTasks();
+      const ph = $('trn-new-phase').value;
+      const dayVal = parseInt($('trn-new-day').value || '0', 10) || 0;
+      const guideTxt = $('trn-new-guide').value.trim();
+      list.push({
+        id: 'trn-' + Date.now(),
+        phase: ph,
+        dayTarget: dayVal,
+        timing: dayVal > 0 ? `Flower Day ${dayVal}` : (ph === 'veg' ? 'Veg Stage' : 'Custom Window'),
+        cultivar: $('trn-new-cultivar').value,
+        zone: 'Custom',
+        title: $('trn-new-title').value.trim(),
+        done: false,
+        minimized: false,
+        why: guideTxt || 'Custom canopy management task.',
+        steps: guideTxt ? [guideTxt] : ['Execute task during lights-on inspection and log observation in Section 06.']
+      });
+      saveTrainingTasks(list);
+      e.target.reset();
+      renderTrainingWorkspace();
+      setStatus('Added custom training task.');
+    }
+
+    function renderTrainingWorkspace() {
+      const list = loadTrainingTasks();
+      const cultFilter = $('trn-cultivar-filter')?.value || 'all';
+      const tl = computePlantHarvestTimeline(null, db.active);
+      const curFlowerDay = tl && tl.flowerDay >= 1 ? tl.flowerDay : null;
+
+      const doneCount = list.filter(t => t.done).length;
+      const minCount = list.filter(t => t.minimized).length;
+      display('hub-badge-trn', `${doneCount}/${list.length}`);
+
+      const kpi = $('trn-kpi-strip');
+      if (kpi) {
+        kpi.innerHTML = `
+          <div class="sim-kpi-card"><small>Training Tasks Completed</small><strong>${doneCount} / ${list.length}</strong><span class="prov-badge prov-measured">Canopy SOP</span></div>
+          <div class="sim-kpi-card"><small>Active Flower Timeline</small><strong>${curFlowerDay ? 'Day ' + curFlowerDay + ' (Wk ' + tl.flowerWeek + ')' : 'Veg / Pre-Flip'}</strong><span class="prov-badge prov-calc">${curFlowerDay ? 'Synced to Flip Date' : 'Set Flip on Dashboard'}</span></div>
+          <div class="sim-kpi-card"><small>Explanations Minimized</small><strong>${minCount} / ${list.length}</strong><span class="prov-badge prov-sensor">Clean Focus View</span></div>
+        `;
+      }
+
+      const filtered = list.filter(t => {
+        if (trnPhaseFilter !== 'all' && t.phase !== trnPhaseFilter) return false;
+        if (cultFilter !== 'all' && t.cultivar !== cultFilter && t.cultivar !== 'All Tent') return false;
+        return true;
+      });
+
+      const container = $('trn-tasks-container');
+      if (!container) return;
+
+      if (!filtered.length) {
+        container.innerHTML = '<p class="sub">No training tasks match the selected phase/cultivar filter.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const isDueNow = !t.done && curFlowerDay !== null && t.dayTarget > 0 && Math.abs(curFlowerDay - t.dayTarget) <= 3;
+        const cardCls = `trn-task-card ${t.done ? 'is-done' : ''} ${isDueNow ? 'is-due' : ''}`;
+        return `
+          <div class="${cardCls}">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <label style="display:flex;align-items:center;gap:9px;cursor:pointer;flex:1;min-width:230px;">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTrainingTaskDone('${esc(t.id)}')" style="width:18px;height:18px;accent-color:#10b981;" />
+                <span style="font-weight:800;font-size:13.5px;color:var(--ink);${t.done ? 'text-decoration:line-through;opacity:0.75;' : ''}">${esc(t.title)}</span>
+              </label>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                ${isDueNow ? '<span class="prov-badge prov-missing">⏰ Active Window</span>' : ''}
+                <span class="prov-badge prov-sensor">${esc(t.cultivar)} (${esc(t.zone)})</span>
+                <span class="prov-badge prov-calc">${esc(t.timing)}</span>
+                <button type="button" onclick="toggleTrainingGuide('${esc(t.id)}')" aria-expanded="${String(!t.minimized)}" style="min-height:26px;padding:2px 9px;font-size:11px;">
+                  ${t.minimized ? '📖 Show How-To' : '− Minimize Guide'}
+                </button>
+                <button type="button" onclick="deleteTrainingTask('${esc(t.id)}')" title="Remove task" style="min-height:26px;padding:2px 7px;font-size:11px;">×</button>
+              </div>
+            </div>
+            ${t.minimized ? '' : `
+              <div class="trn-guide-box">
+                <div><strong style="color:#6ee7b7;">Why &amp; Cultivar Particular:</strong> ${esc(t.why)}</div>
+                <div style="margin-top:5px;"><strong style="color:#7dd3fc;">How-To Step-by-Step Assistance:</strong></div>
+                <ol>
+                  ${(t.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}
+                </ol>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
     }
 
     loadSavedApiKey();
