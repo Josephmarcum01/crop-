@@ -1,5 +1,5 @@
-HYDRO STUDIO ELITE v10.1 — DUAL METRIC (mL) + STANDARD US (tsp / tbsp / fl oz) MEASUREMENTS
-==========================================================================================
-- Added standard US liquid equivalents (tsp, tbsp, and fl oz) next to every mL dose for FloraMicro, FloraGro, FloraBloom, GH pH Down, and GH pH Up.
-- Added US fl oz totals to Recorded Input and Recorded Return in the Daily Log summary strip.
-- Service Worker cache: hydro-studio-elite-10-1-us-units.
+HYDRO STUDIO ELITE v10.2 — REMOVABLE BUILT-IN STRAINS & ONE-TAP AUTOFLOWER FILTER
+==================================================================================
+- Enabled the red Remove button on all built-in and custom cultivars in the Strain Encyclopedia.
+- Added a one-tap Remove All Autos button in the Strain Encyclopedia toolbar to hide all Autoflower strains at once, plus a Restore Hidden button if you ever want them back.
+- Service Worker cache: hydro-studio-elite-10-2-remove-strains.

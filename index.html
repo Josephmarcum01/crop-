@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 10.1 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 10.2 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1254,7 +1254,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 10.1</strong>
+      <strong>HYDRO STUDIO / 10.2</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1924,6 +1924,8 @@
       </div>
       <div class="tools">
         <button type="button" onclick="toggleCustomStrainForm()">+ Manual Entry</button>
+        <button type="button" onclick="removeAllAutoflowerStrains()" title="Remove all Autoflower cultivars from your library">🚫 Remove All Autos</button>
+        <button type="button" id="btn-restore-hidden-strains" hidden onclick="restoreHiddenBuiltinStrains()" title="Restore previously removed built-in cultivars">♻️ Restore Hidden (0)</button>
         <button type="button" onclick="$('strain-import-file').click()">Import JSON</button>
         <input type="file" id="strain-import-file" accept=".json,application/json" hidden onchange="importStrainsJSON(event)" />
         <button type="button" onclick="exportStrainsJSON()">Export Library JSON</button>
@@ -2024,7 +2026,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v10.1 / continuous grow record</div>
+      <div class="sub">v10.2 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -5162,6 +5164,24 @@
     // STRAIN ENCYCLOPEDIA & CULTIVAR AGRONOMY LIBRARY
     // =========================================================================
     const CUSTOM_STRAINS_KEY = 'hydro-studio-custom-strains-v1';
+    const HIDDEN_STRAINS_KEY = 'hydro-studio-hidden-strains-v1';
+
+    function loadHiddenStrains() {
+      try {
+        const raw = localStorage.getItem(HIDDEN_STRAINS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(s => String(s).toLowerCase()) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHiddenStrains(arr) {
+      try {
+        const uniq = [...new Set(arr.map(s => String(s).toLowerCase()))];
+        localStorage.setItem(HIDDEN_STRAINS_KEY, JSON.stringify(uniq));
+      } catch (e) {}
+    }
 
     const BUILTIN_STRAINS = [
       {
@@ -6057,8 +6077,13 @@
 
     function getAllStrains() {
       const custom = loadCustomStrains();
+      const hiddenSet = new Set(loadHiddenStrains());
       const map = new Map();
-      BUILTIN_STRAINS.forEach(s => map.set(s.name.toLowerCase(), { ...s, isCustom: false }));
+      BUILTIN_STRAINS.forEach(s => {
+        if (!hiddenSet.has(s.name.toLowerCase())) {
+          map.set(s.name.toLowerCase(), { ...s, isCustom: false });
+        }
+      });
       custom.forEach(s => map.set(s.name.toLowerCase(), { ...s, isCustom: true }));
       return [...map.values()];
     }
@@ -6094,23 +6119,61 @@
       const existing = loadCustomStrains().filter(s => s.name.toLowerCase() !== name.toLowerCase());
       existing.unshift(entry);
       saveCustomStrains(existing);
+      saveHiddenStrains(loadHiddenStrains().filter(h => h !== name.toLowerCase()));
       e.target.reset();
       toggleCustomStrainForm(false);
       renderStrainEncyclopedia();
       setStatus(`Saved "${name}" to Strain Encyclopedia.`);
     };
 
-    function deleteCustomStrain(name) {
-      const isBuiltin = BUILTIN_STRAINS.some(s => s.name.toLowerCase() === String(name || '').trim().toLowerCase());
+    function deleteStrainEntry(name) {
+      const cleanLower = String(name || '').trim().toLowerCase();
+      if (!cleanLower) return;
+      if (!confirm(`Remove "${name}" from your Strain Encyclopedia?`)) return;
+
+      const updatedCustom = loadCustomStrains().filter(s => s.name.toLowerCase() !== cleanLower);
+      saveCustomStrains(updatedCustom);
+
+      const isBuiltin = BUILTIN_STRAINS.some(s => s.name.toLowerCase() === cleanLower);
       if (isBuiltin) {
-        setStatus(`"${name}" is a built-in cultivar and cannot be deleted.`);
-        return;
+        const hidden = loadHiddenStrains();
+        hidden.push(cleanLower);
+        saveHiddenStrains(hidden);
       }
-      if (!confirm(`Remove custom cultivar "${name}" from your Strain Encyclopedia?`)) return;
-      const updated = loadCustomStrains().filter(s => s.name.toLowerCase() !== name.toLowerCase());
-      saveCustomStrains(updated);
+
       renderStrainEncyclopedia();
       setStatus(`Removed "${name}" from Strain Encyclopedia.`);
+    }
+
+    function removeAllAutoflowerStrains() {
+      const all = getAllStrains();
+      const autos = all.filter(s => /auto|ruderalis/i.test(`${s.name} ${s.flower} ${s.lineage}`));
+      if (!autos.length) {
+        setStatus('No Autoflower cultivars are currently in your library.');
+        return;
+      }
+      if (!confirm(`Remove all ${autos.length} Autoflower cultivar(s) (${autos.map(a => a.name).join(', ')}) from your Strain Encyclopedia?`)) return;
+
+      const autoNames = new Set(autos.map(a => a.name.toLowerCase()));
+      saveCustomStrains(loadCustomStrains().filter(s => !autoNames.has(s.name.toLowerCase())));
+
+      const hidden = loadHiddenStrains();
+      BUILTIN_STRAINS.forEach(s => {
+        if (autoNames.has(s.name.toLowerCase())) hidden.push(s.name.toLowerCase());
+      });
+      saveHiddenStrains(hidden);
+
+      renderStrainEncyclopedia();
+      setStatus(`Removed ${autos.length} Autoflower cultivar(s) from Strain Encyclopedia.`);
+    }
+
+    function restoreHiddenBuiltinStrains() {
+      const hidden = loadHiddenStrains();
+      if (!hidden.length) return;
+      if (!confirm(`Restore ${hidden.length} previously removed built-in cultivar(s) back into the Strain Encyclopedia?`)) return;
+      saveHiddenStrains([]);
+      renderStrainEncyclopedia();
+      setStatus(`Restored ${hidden.length} built-in cultivar(s).`);
     }
 
     function assignStrainToSlot(strainName, slotIdx) {
@@ -6175,7 +6238,13 @@
         return true;
       });
 
-      display('strain-count-bar', `Showing ${filtered.length} of ${all.length} cultivars · Active log slots: ${activeSlotNames.map(x => `Slot ${x.idx + 1}: ${x.name || '—'}`).join(' · ')}`);
+      const hiddenCount = loadHiddenStrains().length;
+      const restoreBtn = $('btn-restore-hidden-strains');
+      if (restoreBtn) {
+        restoreBtn.hidden = hiddenCount === 0;
+        restoreBtn.textContent = `♻️ Restore Hidden (${hiddenCount})`;
+      }
+      display('strain-count-bar', `Showing ${filtered.length} of ${all.length} cultivars${hiddenCount ? ` (${hiddenCount} built-in hidden)` : ''} · Active log slots: ${activeSlotNames.map(x => `Slot ${x.idx + 1}: ${x.name || '—'}`).join(' · ')}`);
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="tile" style="grid-column:1/-1;"><p class="sub">No cultivars match your current filters. Clear search or click <strong>+ Add Custom Cultivar</strong> above.</p></div>`;
@@ -6227,9 +6296,7 @@
                 </select>
                 <button type="button" onclick="triageStrainInDiagnostics('${esc(s.name)}')" style="min-height:30px;padding:3px 8px;font-size:11.5px;">🩺 Triage</button>
               </div>
-              ${s.isCustom
-                ? `<button type="button" onclick="deleteCustomStrain('${esc(s.name)}')" style="min-height:30px;padding:3px 9px;font-size:11.5px;background:var(--err-bg);color:var(--err-ink);border-color:#e6a895;" title="Remove custom cultivar">🗑️ Remove</button>`
-                : `<span class="sub mono" style="font-size:10.5px;" title="Built-in encyclopedia cultivar cannot be deleted">🔒 Built-in</span>`}
+              <button type="button" onclick="deleteStrainEntry('${esc(s.name)}')" style="min-height:30px;padding:3px 9px;font-size:11.5px;background:var(--err-bg);color:var(--err-ink);border-color:#e6a895;" title="Remove cultivar from encyclopedia">🗑️ Remove</button>
             </div>
           </article>
         `;
