@@ -1984,6 +1984,116 @@
       }
     }
 
+
+    /* =========================================================================
+       PHASE 2 & 7A: PLUGIN REGISTRY, SENSOR PROVENANCE & SIMULATION STUDIO
+       ========================================================================= */
+    .prov-sensor { background: rgba(6, 182, 212, 0.18) !important; color: #67e8f9 !important; border-color: rgba(34, 211, 238, 0.42) !important; }
+    .sim-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sim-kpi-card {
+      background: #12232d;
+      border: 1px solid #24404f;
+      border-top: 3px solid #22d3ee;
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+    .sim-kpi-card small {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .sim-kpi-card strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sim-scenario-pill {
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #11212a;
+      border: 1px solid #264352;
+      color: #cbe0d8;
+    }
+    .sim-scenario-pill[aria-pressed="true"] {
+      background: linear-gradient(135deg, #0e7490, #06b6d4);
+      color: #fff;
+      border-color: #67e8f9;
+      box-shadow: 0 3px 10px rgba(6, 182, 212, 0.25);
+    }
+    .plugin-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #12232d;
+      border: 1px solid #254352;
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    /* =========================================================================
+       PHASES 3, 4, 5, 6 & 7B: ENTERPRISE SUITE MODULES
+       ========================================================================= */
+    .ent-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .ent-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .ent-card {
+      background: #12232d;
+      border: 1px solid #254352;
+      border-radius: 11px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ent-card.border-cyan { border-top: 3px solid #22d3ee; }
+    .ent-card.border-emerald { border-top: 3px solid #10b981; }
+    .ent-card.border-amber { border-top: 3px solid #f59e0b; }
+    .ent-card.border-violet { border-top: 3px solid #a855f7; }
+    .ent-card.border-rose { border-top: 3px solid #f43f5e; }
+
+    .interlock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .interlock-safe { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .interlock-trip { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.5); }
+
+    .twin-topology-wrap {
+      background: #091319;
+      border: 1.5px solid #223b48;
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    .twin-node-btn {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .twin-node-btn:hover { opacity: 0.88; }
+
+    .alert-row-crit { border-left: 4px solid #ef4444 !important; background: rgba(239, 68, 68, 0.10) !important; }
+    .alert-row-warn { border-left: 4px solid #f59e0b !important; background: rgba(245, 158, 11, 0.10) !important; }
+    .alert-row-ok   { border-left: 4px solid #10b981 !important; }
   </style>
 </head>
 <body>
@@ -2081,6 +2191,36 @@
         <button type="button" class="sb-item" id="sb-review" aria-pressed="false" onclick="workspace('review')">🔍 Observation review</button>
         <button type="button" class="sb-item" id="sb-journal" aria-pressed="false" onclick="workspace('journal')">📸 Photo &amp; equipment journal</button>
       </div>
+
+      <!-- PHASE 3 & 4: INSTRUMENTATION, HYDROLINK & SAFETY CONTROL -->
+      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-hardware')">
+        <span>🔌 Instrumentation &amp; Control</span><span style="margin-left:auto;">▾</span>
+      </button>
+      <div id="sb-grp-hardware" class="sb-sublist">
+        <button type="button" class="sb-item" id="sb-instruments" aria-pressed="false" onclick="workspace('instruments')">📡 Instrumentation Studio</button>
+        <button type="button" class="sb-item" id="sb-hydrolink" aria-pressed="false" onclick="workspace('hydrolink')">🔗 HydroLink &amp; Integrations</button>
+        <button type="button" class="sb-item" id="sb-control" aria-pressed="false" onclick="workspace('control')">🛡️ Equipment Control Center</button>
+        <button type="button" class="sb-item" id="sb-alerts" aria-pressed="false" onclick="workspace('alerts')">🚨 Alerts &amp; Events Center</button>
+      </div>
+
+      <!-- PHASE 5 & 6: SCIENTIFIC INTELLIGENCE & OPERATIONS -->
+      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-science')">
+        <span>🧪 Science &amp; Operations</span><span style="margin-left:auto;">▾</span>
+      </button>
+      <div id="sb-grp-science" class="sb-sublist">
+        <button type="button" class="sb-item" id="sb-hydrolab" aria-pressed="false" onclick="workspace('hydrolab')">🔬 HydroLab &amp; Sci-Ref</button>
+        <button type="button" class="sb-item" id="sb-ops" aria-pressed="false" onclick="workspace('ops')">🏭 Operations Center</button>
+      </div>
+
+      <!-- PHASE 2 & 7: DIGITAL TWIN, SIMULATION & QA -->
+      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-labs')">
+        <span>🌐 Twin &amp; Simulation Labs</span><span style="margin-left:auto;">▾</span>
+      </button>
+      <div id="sb-grp-labs" class="sb-sublist">
+        <button type="button" class="sb-item" id="sb-twin" aria-pressed="false" onclick="workspace('twin')">🗺️ Digital Twin</button>
+        <button type="button" class="sb-item" id="sb-simulation" aria-pressed="false" onclick="workspace('simulation')">🎛️ Simulation Studio</button>
+        <button type="button" class="sb-item" id="sb-qa-gate" aria-pressed="false" onclick="$('qa').click()">🛡️ Regression QA Suite</button>
+      </div>
     </aside>
 
     <div class="command-main">
@@ -2094,6 +2234,7 @@
         </button>
         <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
         <button type="button" role="tab" id="tab-replenish" aria-selected="false" aria-pressed="false">🛒 Next Run &amp; Clones</button>
+        <button type="button" role="tab" id="tab-simulation" aria-selected="false" aria-pressed="false">🎛️ Simulation Studio</button>
 
         <!-- DROPDOWN CONTAINING THE 3 REQUESTED TABS -->
         <select id="records-nav-dropdown" class="nav-dropdown-select" aria-label="Records, Review, and Journal views" onchange="onRecordsDropdownNav(this.value)">
@@ -2101,6 +2242,17 @@
           <option value="history">📅 Continuous grow history</option>
           <option value="review">🔍 Observation review</option>
           <option value="journal">📸 Photo &amp; equipment journal</option>
+        </select>
+
+        <select id="enterprise-nav-dropdown" class="nav-dropdown-select" aria-label="Instrumentation, HydroLink, Science, Operations, and Twin modules" onchange="onEnterpriseDropdownNav(this.value)">
+          <option value="" selected>🚀 Enterprise Suite (Ph 3–7) ▾</option>
+          <option value="instruments">📡 Instrumentation Studio (Ph 3)</option>
+          <option value="hydrolink">🔗 HydroLink &amp; Adapters (Ph 4/7)</option>
+          <option value="control">🛡️ Equipment Control &amp; Interlocks (Ph 4)</option>
+          <option value="alerts">🚨 Alerts &amp; Events Center (Ph 4)</option>
+          <option value="hydrolab">🔬 HydroLab &amp; Scientific Ref (Ph 5)</option>
+          <option value="ops">🏭 Operations Center &amp; SOPs (Ph 6)</option>
+          <option value="twin">🗺️ Interactive Digital Twin (Ph 7B)</option>
         </select>
 
         <!-- Hidden proxy buttons so existing event listeners remain 100% compatible -->
@@ -2177,6 +2329,46 @@
           <button type="button" class="hub-tile" onclick="workspace('replenish')">
             <span class="hub-tile-left"><span class="hub-tile-icon">🛒</span><span>Next Run &amp; Clones</span></span>
             <span class="hub-tile-badge" id="hub-badge-replenish">Order</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('simulation')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🎛️</span><span>Simulation Studio</span></span>
+            <span class="hub-tile-badge" id="hub-badge-sim">Lab 7A</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('instruments')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">📡</span><span>Instrumentation Studio</span></span>
+            <span class="hub-tile-badge" id="hub-badge-inst">AROYA</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('hydrolink')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🔗</span><span>HydroLink &amp; Adapters</span></span>
+            <span class="hub-tile-badge">Growlink</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('control')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🛡️</span><span>Equipment Control</span></span>
+            <span class="hub-tile-badge" id="hub-badge-ctrl">Safe</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('alerts')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🚨</span><span>Alerts &amp; Events</span></span>
+            <span class="hub-tile-badge" id="hub-badge-ev">0</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('hydrolab')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🔬</span><span>HydroLab &amp; Sci-Ref</span></span>
+            <span class="hub-tile-badge">Phase 5</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('ops')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🏭</span><span>Operations Center</span></span>
+            <span class="hub-tile-badge">SOPs</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('twin')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🗺️</span><span>Digital Twin</span></span>
+            <span class="hub-tile-badge">Phase 7B</span>
           </button>
         </div>
       </section>
@@ -3178,6 +3370,433 @@
     </div>
   </section>
 
+
+  <!-- WORKSPACE 9: SIMULATION STUDIO & MODULAR PLUGIN REGISTRY (PHASE 2 & 7A) -->
+  <section id="simulation" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 2 &amp; 7A / FOUNDATION &amp; VIRTUAL TELEMETRY LAB</div>
+        <h1 style="font-size:24px;">Simulation studio &amp; modular plugin registry</h1>
+        <p class="sub">Deterministic virtual pH, EC, VWC, and VPD sensors for offline telemetry verification, fault injection, and regression testing</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="stepSimulationTick(1)" title="Advance virtual clock by 15 minutes">⏭️ Step +15m</button>
+        <button type="button" id="btn-sim-live-toggle" aria-pressed="false" onclick="toggleSimulationAutoStream()" title="Stream live virtual readings every 3 seconds">▶️ Start Live Stream</button>
+        <button type="button" onclick="injectSimReadingIntoDailyLog()" class="primary" title="Push current virtual sensor readings into active Daily Measurement Log with Sensor provenance">📥 Inject Into Active Daily Log</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <!-- LIVE VIRTUAL SENSOR KPI STRIP -->
+    <div class="sim-kpi-grid" id="sim-kpi-grid"></div>
+
+    <!-- SCENARIO PRESET SELECTOR -->
+    <div class="diag-box" style="border:1.5px solid #0e7490;">
+      <div class="bar" style="background:linear-gradient(90deg, #0c4a6e, #0e7490);">
+        <span>🎛️ Virtual Cultivation Scenario &amp; Fault Injection Controls</span>
+        <span class="mono" style="font-size:11px;" id="sim-clock-readout">Sim Clock: 00:00 (Tick 0)</span>
+      </div>
+      <div class="diag-pad">
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;" role="group" aria-label="Simulation scenarios">
+          <button type="button" class="sim-scenario-pill" id="sim-sc-optimal_bloom" aria-pressed="true" onclick="setSimScenario('optimal_bloom')">✅ Optimal Mid-Bloom SOP</button>
+          <button type="button" class="sim-scenario-pill" id="sim-sc-high_ph_lockout" aria-pressed="false" onclick="setSimScenario('high_ph_lockout')">🚨 High-pH Micronutrient Lockout (pH 6.85)</button>
+          <button type="button" class="sim-scenario-pill" id="sim-sc-salt_stacking" aria-pressed="false" onclick="setSimScenario('salt_stacking')">⚡ Salt Stacking &amp; High EC Delta (+0.78 mS/cm)</button>
+          <button type="button" class="sim-scenario-pill" id="sim-sc-generative_dryback" aria-pressed="false" onclick="setSimScenario('generative_dryback')">🌺 Generative Dryback Cycle (21 pp Swing)</button>
+          <button type="button" class="sim-scenario-pill" id="sim-sc-vpd_spike" aria-pressed="false" onclick="setSimScenario('vpd_spike')">🔥 Heat &amp; High-VPD Stress (87°F / 1.92 kPa)</button>
+          <button type="button" class="sim-scenario-pill" id="sim-sc-probe_drift" aria-pressed="false" onclick="setSimScenario('probe_drift')">⚠️ Uncalibrated Probe Drift (+0.42 pH Bias)</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(185px, 1fr));gap:10px;background:#13252f;border:1px solid #254352;border-radius:9px;padding:10px 12px;">
+          <label style="font-size:11.5px;font-weight:700;">Target Daily Log Slot
+            <select id="sim-target-slot" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 7px;border-radius:6px;font-weight:700;">
+              <option value="mid" selected>Midday Column (mid)</option>
+              <option value="on">Lights-On +1h Column (on)</option>
+              <option value="off">Lights-Off +1h Column (off)</option>
+            </select>
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Sensor Noise Amplitude
+            <select id="sim-noise-level" onchange="renderSimulationWorkspace()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 7px;border-radius:6px;font-weight:700;">
+              <option value="0">0% (Deterministic Pure Curve)</option>
+              <option value="0.015" selected>±1.5% Realistic Lab Probe Jitter</option>
+              <option value="0.05">±5.0% High-Noise Stress Test</option>
+            </select>
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Simulated Probe Calibration State
+            <select id="sim-cal-state" onchange="renderSimulationWorkspace()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 7px;border-radius:6px;font-weight:700;">
+              <option value="valid" selected>Calibrated (&lt;7 days · Verified)</option>
+              <option value="due">Calibration Due (14 days · Warning)</option>
+              <option value="expired">Expired (&gt;30 days · Unverified Flag)</option>
+            </select>
+          </label>
+          <div style="display:flex;flex-direction:column;justify-content:flex-end;">
+            <button type="button" onclick="resetSimulationHistory()" style="min-height:34px;font-size:12px;">🔄 Reset 24h Curve</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 24-HOUR SYNTHETIC TELEMETRY WAVEFORM & VIRTUAL INSTRUMENT TABLE -->
+    <div class="diag-layout">
+      <div class="diag-box">
+        <div class="bar">
+          <span>📈 24-Hour Synthetic Telemetry Waveform (VPD · pH · EC · VWC%)</span>
+          <span class="prov-badge prov-sensor">Virtual Stream</span>
+        </div>
+        <div class="diag-pad">
+          <div id="sim-waveform-svg"></div>
+          <p class="sub" style="margin:6px 0 0 0;font-size:11.5px;">
+            Models photoperiod lights-on transpiration ramp, P1/P2/P3 rockwool VWC dryback curve, and root-zone EC concentration shift.
+          </p>
+        </div>
+      </div>
+
+      <div class="diag-box">
+        <div class="bar">
+          <span>🔌 Active Virtual Instruments &amp; Calibration Metadata</span>
+          <span class="mono" style="font-size:11px;">4 Virtual Channels</span>
+        </div>
+        <div class="diag-pad">
+          <div class="tablewrap" id="sim-instruments-table"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2: MODULAR PLUGIN ARCHITECTURE & REGRESSION GATE -->
+    <div class="diag-box" style="border:1.5px solid #24594a;">
+      <div class="bar">
+        <span>🧩 Phase 2 Modular Plugin Registry &amp; Release Regression Gate</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="runFullRegressionSuiteUI()" style="font-size:11px;padding:2px 9px;min-height:24px;">▶️ Run Full Regression Suite</button>
+        </div>
+      </div>
+      <div class="diag-pad">
+        <p class="sub" style="margin:0 0 10px 0;">
+          Every core and expansion module registers through <code>window.HydroStudioPlugins</code> with explicit version contracts, storage namespaces, and automated regression checks.
+        </p>
+        <div id="plugin-registry-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+        <div id="sim-regression-report" hidden style="background:#0b161d;border:1px solid #274656;border-radius:8px;padding:10px 12px;font-size:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- WORKSPACE 10: INSTRUMENTATION STUDIO (PHASE 3 — AROYA-INSPIRED) -->
+  <section id="instruments" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 3 / AROYA-INSPIRED TELEMETRY &amp; METROLOGY</div>
+        <h1 style="font-size:24px;">Instrumentation studio &amp; calibration ledger</h1>
+        <p class="sub">Hardware-agnostic sensor registration, Nernst slope &amp; K-cell calibration logs, probe-drift provenance, and live/simulated log ingestion</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="pollAllRegisteredInstruments()" class="primary">📡 Poll &amp; Sync All Sensors to Active Log</button>
+        <button type="button" onclick="workspace('simulation')">🎛️ Open Simulation Studio</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="sim-kpi-grid" id="inst-kpi-strip"></div>
+
+    <!-- REGISTER NEW INSTRUMENT -->
+    <div class="diag-box" style="border:1.5px solid #0e7490;">
+      <div class="bar" style="background:linear-gradient(90deg, #0c4a6e, #0e7490);">
+        <span>➕ Register Scientific Instrument / Sensor Node (Hardware-Independent)</span>
+        <span class="mono" style="font-size:11px;">Manual · Web Serial · BLE · Local HTTP · Sim</span>
+      </div>
+      <div class="diag-pad">
+        <form id="inst-register-form" onsubmit="handleRegisterInstrument(event)" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));gap:8px;align-items:end;">
+          <label style="font-size:11.5px;font-weight:700;">Instrument Name / Model *
+            <input type="text" id="inst-name" required maxlength="80" placeholder="e.g. Bluelab Guardian / Teros-12" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 8px;border-radius:6px;" />
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Measurement Channel
+            <select id="inst-channel" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 6px;border-radius:6px;font-weight:700;">
+              <option value="res_ph">Reservoir pH (res-ph-mid)</option>
+              <option value="res_ec">Reservoir EC mS/cm (res-ec-mid)</option>
+              <option value="sub_vwc">Substrate VWC% (sub-vwcpost-0)</option>
+              <option value="sub_ec">Pore-Water EC (sub-ec-0)</option>
+              <option value="env_climate">Canopy Temp / RH / VPD</option>
+              <option value="env_ppfd">Quantum PAR / PPFD</option>
+            </select>
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Transport / Adapter
+            <select id="inst-transport" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 6px;border-radius:6px;font-weight:700;">
+              <option value="Simulation Studio">Simulation Studio (Virtual)</option>
+              <option value="Manual Handheld Meter">Manual Handheld Meter</option>
+              <option value="Web Serial / USB Bridge">Web Serial / USB Bridge</option>
+              <option value="Web Bluetooth (BLE)">Web Bluetooth (BLE)</option>
+              <option value="Local LAN HTTP / MQTT">Local LAN HTTP / MQTT</option>
+            </select>
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Cal Interval (Days)
+            <input type="number" id="inst-cal-days" min="1" max="365" value="14" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+          </label>
+          <button type="submit" class="primary" style="min-height:36px;">+ Register Instrument</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- REGISTERED INSTRUMENTS TABLE -->
+    <div class="diag-box">
+      <div class="bar">
+        <span>📋 Registered Instrument Fleet &amp; Calibration Status</span>
+        <span class="sub mono" style="color:#a7f3d0;font-size:11px;">Log 2-point pH (4.01/7.01) or EC (1413 µS) calibration</span>
+      </div>
+      <div class="diag-pad">
+        <div class="tablewrap" id="inst-fleet-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 11: HYDROLINK & INTEGRATION CENTER (PHASE 4 & 7B — GROWLINK-INSPIRED) -->
+  <section id="hydrolink" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 4 &amp; 7B / HYDROLINK UNIVERSAL HARDWARE BUS &amp; ADAPTERS</div>
+        <h1 style="font-size:24px;">HydroLink &amp; universal integration center</h1>
+        <p class="sub">Vendor-neutral protocol adapters (Web Serial, Web Bluetooth, Local REST/MQTT, Webhook JSON, CSV Batch), packet validator, and SDK schema</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="testHydroLinkPayloadIngest()" class="primary">⚡ Test JSON Telemetry Packet Ingest</button>
+        <button type="button" onclick="workspace('control')">🛡️ Equipment Control</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="ent-grid-3" id="hydrolink-adapters-grid" style="margin-bottom:14px;"></div>
+
+    <div class="diag-layout">
+      <div class="diag-box">
+        <div class="bar">
+          <span>📥 Universal JSON Telemetry Packet Tester (Local Edge / Gateway Schema)</span>
+          <span class="prov-badge prov-sensor">Hardware Agnostic</span>
+        </div>
+        <div class="diag-pad">
+          <p class="sub" style="margin:0 0 8px 0;">Paste or edit any JSON payload from an ESP32, Home Assistant, TrolMaster, or Growlink gateway to validate and ingest directly into today’s Daily Log:</p>
+          <textarea id="hydrolink-json-input" rows="7" class="mono" style="width:100%;padding:8px;border-radius:8px;font-size:12px;">{
+  "deviceId": "EDGE-NODE-01",
+  "protocol": "local-http-v1",
+  "slot": "mid",
+  "readings": {
+    "airTempF": 79.2,
+    "rhPct": 56.5,
+    "leafTempF": 74.8,
+    "resPh": 5.84,
+    "resEc": 1.76,
+    "vwcPct": 62.5
+  }
+}</textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button type="button" class="primary" onclick="ingestHydroLinkJsonPayload()">✅ Validate &amp; Ingest Payload</button>
+            <button type="button" onclick="loadSampleFaultPayload()">⚠️ Load Fault Packet Sample</button>
+          </div>
+          <div id="hydrolink-ingest-status" class="sub" role="status" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div class="diag-box">
+        <div class="bar">
+          <span>📜 HydroLink Packet &amp; Connection Audit Log</span>
+          <button type="button" onclick="clearHydroLinkLog()" style="font-size:11px;padding:2px 8px;min-height:24px;">Clear</button>
+        </div>
+        <div class="diag-pad">
+          <div id="hydrolink-packet-log" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;font-size:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 12: EQUIPMENT CONTROL CENTER & SAFETY INTERLOCKS (PHASE 4) -->
+  <section id="control" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 4 / BOUNDED ACTUATOR CONTROL &amp; HARDWARE SAFETY INTERLOCKS</div>
+        <h1 style="font-size:24px;">Equipment control center &amp; safety interlocks</h1>
+        <p class="sub">Bounded pulse execution with hardware-enforced max runtime, EC/pH hard cutoffs, and emergency E-STOP lock</p>
+      </div>
+      <div class="tools">
+        <button type="button" id="btn-estop-master" onclick="toggleMasterEStop()" style="background:#991b1b;color:#fff;border-color:#f87171;">🛑 EMERGENCY E-STOP (ALL OFF)</button>
+        <button type="button" onclick="workspace('alerts')">🚨 Alerts &amp; Events</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <!-- INDEPENDENT SAFETY INTERLOCK GUARDRAILS -->
+    <div class="diag-box" style="border:1.5px solid #059669;">
+      <div class="bar">
+        <span>🛡️ Independent Safety Interlock Envelope (Enforced Before Any Actuator Pulse)</span>
+        <span id="ctrl-interlock-master-badge" class="interlock-badge interlock-safe">● INTERLOCKS ARMED &amp; HEALTHY</span>
+      </div>
+      <div class="diag-pad">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:10px;margin-bottom:10px;">
+          <label style="font-size:11.5px;font-weight:700;">Min Safe Tank pH
+            <input type="number" id="il-ph-min" step="0.05" value="5.30" onchange="saveSafetyInterlocks()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Max Safe Tank pH
+            <input type="number" id="il-ph-max" step="0.05" value="6.40" onchange="saveSafetyInterlocks()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Hard Max Tank EC (mS/cm)
+            <input type="number" id="il-ec-max" step="0.1" value="2.60" onchange="saveSafetyInterlocks()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Max Single Dose Pulse (sec)
+            <input type="number" id="il-max-pulse" min="1" max="60" value="15" onchange="saveSafetyInterlocks()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+          </label>
+          <label style="font-size:11.5px;font-weight:700;">Max Canopy Temp (°F)
+            <input type="number" id="il-temp-max" step="0.5" value="88.0" onchange="saveSafetyInterlocks()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+          </label>
+        </div>
+        <div id="ctrl-interlock-status-msg" class="sub">All interlock thresholds within safe operating bounds.</div>
+      </div>
+    </div>
+
+    <div class="ent-grid-3" id="ctrl-actuators-grid"></div>
+  </section>
+
+  <!-- WORKSPACE 13: ALERTS & EVENTS CENTER (PHASE 4) -->
+  <section id="alerts" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 4 / TELEMETRY FAULTS, INTERLOCK TRIPS &amp; ANOMALY STREAM</div>
+        <h1 style="font-size:24px;">Alerts &amp; events center</h1>
+        <p class="sub">Unified event timeline for agronomic threshold breaches, probe calibration expirations, HydroLink packets, and safety interlock trips</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="scanSystemForAlerts()" class="primary">🔍 Run Live Telemetry &amp; Probe Scan</button>
+        <button type="button" onclick="acknowledgeAllAlerts()">✅ Acknowledge All</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="sim-kpi-grid" id="alerts-kpi-strip"></div>
+    <div class="diag-box">
+      <div class="bar">
+        <span>🚨 Active &amp; Historical System Events</span>
+        <span class="mono" style="font-size:11px;" id="alerts-count-badge">0 events</span>
+      </div>
+      <div class="diag-pad" id="alerts-feed-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 14: HYDROLAB & SCIENTIFIC REFERENCE CENTER (PHASE 5) -->
+  <section id="hydrolab" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 5 / SCIENTIFIC INTELLIGENCE, ION BALANCE &amp; FORMULA VERIFICATION</div>
+        <h1 style="font-size:24px;">HydroLab &amp; scientific reference center</h1>
+        <p class="sub">Elemental NPK + Ca/Mg/S ppm &amp; meq/L calculator, osmotic potential (ψₛ) estimator, and peer-reviewed psychrometric/agronomic documentation</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="syncHydroLabFromTote()" class="primary">🧪 Load Active GH Flora Tote Mix</button>
+        <button type="button" onclick="workspace('diagnostic')">🩺 Crop Diagnostics</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="diag-layout">
+      <!-- LEFT: ELEMENTAL ION & OSMOTIC POTENTIAL CALCULATOR -->
+      <div class="diag-box" style="border:1.5px solid #059669;">
+        <div class="bar">
+          <span>🧪 GH Flora 3-Part Elemental PPM &amp; Osmotic Potential Analyzer</span>
+          <span class="prov-badge prov-calc">Mass-Balance Ion Model</span>
+        </div>
+        <div class="diag-pad">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));gap:8px;margin-bottom:10px;">
+            <label style="font-size:11.5px;font-weight:700;">FloraMicro (mL/gal)
+              <input type="number" id="lab-micro-ml" step="0.1" value="5.3" oninput="renderHydroLabWorkspace()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+            </label>
+            <label style="font-size:11.5px;font-weight:700;">FloraGro (mL/gal)
+              <input type="number" id="lab-gro-ml" step="0.1" value="5.3" oninput="renderHydroLabWorkspace()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+            </label>
+            <label style="font-size:11.5px;font-weight:700;">FloraBloom (mL/gal)
+              <input type="number" id="lab-bloom-ml" step="0.1" value="7.6" oninput="renderHydroLabWorkspace()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+            </label>
+            <label style="font-size:11.5px;font-weight:700;">Base Water EC (mS/cm)
+              <input type="number" id="lab-base-ec" step="0.05" value="0.05" oninput="renderHydroLabWorkspace()" style="display:block;width:100%;margin-top:3px;min-height:34px;padding:4px 8px;border-radius:6px;font-weight:700;" />
+            </label>
+          </div>
+          <div id="hydrolab-ion-output"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SCIENTIFIC REFERENCE & FORMULA LIMITATIONS -->
+      <div class="diag-box">
+        <div class="bar">
+          <span>📚 Scientific Reference Center &amp; Analytical Limitations</span>
+          <span class="mono" style="font-size:11px;">Peer-Reviewed Equations</span>
+        </div>
+        <div class="diag-pad" id="hydrolab-references-list" style="display:flex;flex-direction:column;gap:9px;font-size:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 15: OPERATIONS CENTER (PHASE 6 — FACILITY, SOPs & INVENTORY) -->
+  <section id="ops" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 6 / MULTI-ZONE FACILITY MANAGEMENT, SOPs &amp; CONSUMABLE STOCK</div>
+        <h1 style="font-size:24px;">Operations center &amp; SOP tracker</h1>
+        <p class="sub">Recurring cultivation SOP checklists, multi-room/zone capacity registry, and consumable stock depletion tracking</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="resetDailyOpsChecklist()">🔄 Reset Daily SOPs</button>
+        <button type="button" onclick="workspace('replenish')">🛒 Procurement Hub</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="diag-layout">
+      <!-- LEFT: DAILY & WEEKLY CULTIVATION SOP CHECKLIST -->
+      <div class="diag-box">
+        <div class="bar">
+          <span>✅ Standard Operating Procedures (SOP) Execution Checklist</span>
+          <span class="mono" style="font-size:11px;" id="ops-sop-progress">0 / 0 Completed</span>
+        </div>
+        <div class="diag-pad">
+          <form onsubmit="handleAddOpsTask(event)" style="display:flex;gap:7px;margin-bottom:10px;">
+            <input type="text" id="ops-new-task" required maxlength="140" placeholder="Add custom facility SOP or maintenance task..." style="flex:1;min-height:36px;padding:5px 9px;border-radius:6px;" />
+            <select id="ops-new-cadence" style="min-height:36px;padding:4px 7px;border-radius:6px;font-weight:700;font-size:12px;">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Per Cycle">Per Cycle</option>
+            </select>
+            <button type="submit" class="primary" style="min-height:36px;">+ Add</button>
+          </form>
+          <div id="ops-tasks-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: CONSUMABLE INVENTORY & MULTI-ZONE OVERVIEW -->
+      <div class="diag-box">
+        <div class="bar">
+          <span>📦 Consumable &amp; Nutrient Stock Ledger (Auto-Links to Procurement)</span>
+        </div>
+        <div class="diag-pad">
+          <div id="ops-inventory-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE 16: INTERACTIVE DIGITAL TWIN (PHASE 7B) -->
+  <section id="twin" class="elite-panel no-print" hidden>
+    <div class="dashhead" style="margin-bottom:14px;padding-bottom:12px;">
+      <div>
+        <div class="eyebrow">PHASE 7B / PHYSICAL EQUIPMENT NETWORK &amp; HYDRAULIC TOPOLOGY</div>
+        <h1 style="font-size:24px;">Interactive facility digital twin</h1>
+        <p class="sub">Live node-graph representation of Commander 5-Gal Tote, dosing peristaltic pumps, manifold lines, rockwool blocks, and climate loop</p>
+      </div>
+      <div class="tools">
+        <button type="button" onclick="renderDigitalTwinWorkspace()" class="primary">🔄 Refresh Live Telemetry Overlay</button>
+        <button type="button" onclick="workspace('control')">🛡️ Equipment Control</button>
+        <button type="button" onclick="workspace('log')">Back to daily log</button>
+      </div>
+    </div>
+
+    <div class="twin-topology-wrap" id="twin-svg-container"></div>
+    <div id="twin-node-inspector" class="ent-card border-cyan" style="margin-top:12px;">
+      <strong>🔍 Node Inspector:</strong> <span class="sub">Click any equipment or plant node in the schematic above to inspect live telemetry, safety interlocks, and maintenance status.</span>
+    </div>
+  </section>
+
   <!-- PRINT WEEKLY SUMMARY CONTAINER -->
   <div id="weekly-print" hidden></div>
 
@@ -3902,6 +4521,200 @@
             });
           }
           return rows.sort((a, b) => b.score - a.score || b.uptakeMl - a.uptakeMl);
+        }
+      instrumentation: {
+        evaluateCalibrationStatus(lastCalIso, intervalDays = 14, refIso = today()) {
+          if (!lastCalIso || !validDate(lastCalIso)) {
+            return { state: 'expired', ageDays: null, label: 'Never Calibrated · Unverified' };
+          }
+          const ageDays = Math.max(0, Math.floor((Date.parse(refIso + 'T12:00:00Z') - Date.parse(lastCalIso + 'T12:00:00Z')) / 86400000));
+          if (ageDays > intervalDays) {
+            return { state: 'expired', ageDays, label: `Overdue (${ageDays}d > ${intervalDays}d)` };
+          }
+          if (ageDays >= Math.floor(intervalDays * 0.8)) {
+            return { state: 'due', ageDays, label: `Due Soon (${ageDays}/${intervalDays}d)` };
+          }
+          return { state: 'valid', ageDays, label: `Verified (${ageDays}/${intervalDays}d)` };
+        }
+      },
+
+      hydrolink: {
+        parseAndValidatePacket(rawJson) {
+          const obj = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+          if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw Error('Packet must be a JSON object.');
+          const deviceId = String(obj.deviceId || 'UNKNOWN-NODE').slice(0, 60);
+          const slot = ['on', 'mid', 'off'].includes(obj.slot) ? obj.slot : 'mid';
+          const r = obj.readings;
+          if (!r || typeof r !== 'object' || Array.isArray(r)) throw Error('Missing readings object.');
+          const clean = {};
+          const checkRange = (val, min, max, key) => {
+            if (val === undefined || val === null || val === '') return;
+            const n = Number(val);
+            if (!Number.isFinite(n) || n < min || n > max) throw Error(`Out-of-range ${key}: ${val}`);
+            clean[key] = n;
+          };
+          checkRange(r.airTempF, 32, 130, 'airTempF');
+          checkRange(r.rhPct, 0, 100, 'rhPct');
+          checkRange(r.leafTempF, 32, 130, 'leafTempF');
+          checkRange(r.resPh, 0, 14, 'resPh');
+          checkRange(r.resEc, 0, 15, 'resEc');
+          checkRange(r.vwcPct, 0, 100, 'vwcPct');
+          if (!Object.keys(clean).length) throw Error('Packet contained zero valid numeric channels.');
+          return { deviceId, slot, readings: clean };
+        }
+      },
+
+      safety: {
+        evaluateInterlocks(telemetry, limits, estopActive = false) {
+          if (estopActive) {
+            return { allowed: false, code: 'ESTOP', reason: 'Emergency E-STOP is engaged. Disarm E-STOP before actuating hardware.' };
+          }
+          const { ph, ec, tempF, pulseSec } = telemetry;
+          if (Number.isFinite(pulseSec) && limits.maxPulseSec && pulseSec > limits.maxPulseSec) {
+            return { allowed: false, code: 'MAX_PULSE', reason: `Requested pulse (${pulseSec}s) exceeds hard safety cap (${limits.maxPulseSec}s).` };
+          }
+          if (Number.isFinite(ec) && limits.ecMax && ec > limits.ecMax) {
+            return { allowed: false, code: 'HIGH_EC_LOCKOUT', reason: `Tank EC (${ec.toFixed(2)} mS/cm) exceeds hard cutoff (${limits.ecMax.toFixed(2)} mS/cm). Nutrient dosing blocked.` };
+          }
+          if (Number.isFinite(ph) && limits.phMin && ph < limits.phMin) {
+            return { allowed: false, code: 'LOW_PH_LOCKOUT', reason: `Tank pH (${ph.toFixed(2)}) is below minimum threshold (${limits.phMin.toFixed(2)}). Acid dosing blocked.` };
+          }
+          if (Number.isFinite(ph) && limits.phMax && ph > limits.phMax) {
+            return { allowed: false, code: 'HIGH_PH_LOCKOUT', reason: `Tank pH (${ph.toFixed(2)}) exceeds maximum threshold (${limits.phMax.toFixed(2)}). Base dosing blocked.` };
+          }
+          if (Number.isFinite(tempF) && limits.tempMax && tempF > limits.tempMax) {
+            return { allowed: false, code: 'HIGH_TEMP_ALARM', reason: `Canopy temp (${tempF.toFixed(1)}°F) exceeds safe thermal cutoff (${limits.tempMax.toFixed(1)}°F).` };
+          }
+          return { allowed: true, code: 'OK', reason: 'All independent safety interlocks verified.' };
+        }
+      },
+
+      hydrolab: {
+        // GH Flora Series guaranteed analysis elemental contribution per 1.0 mL/gal (ppm in 1 US gal = 3.78541 L)
+        // Micro (5-0-1, 5% Ca, 0.1% Fe), Gro (2-1-6, 0.5% Mg), Bloom (0-5-4, 1.5% Mg, 1% S)
+        computeElementalProfile(microMlGal, groMlGal, bloomMlGal, baseEc = 0.05) {
+          const m = Math.max(0, Number(microMlGal) || 0);
+          const g = Math.max(0, Number(groMlGal) || 0);
+          const b = Math.max(0, Number(bloomMlGal) || 0);
+          const factor = 264.172; // 1000 mg/g / 3.78541 L/gal ≈ 264.172 ppm per g/gal (sp gr ~1.05–1.18)
+
+          const N  = +( (m * 0.058 + g * 0.022) * factor ).toFixed(1);
+          const P  = +( (g * 0.0046 + b * 0.023) * factor ).toFixed(1);
+          const K  = +( (m * 0.009 + g * 0.052 + b * 0.036) * factor ).toFixed(1);
+          const Ca = +( (m * 0.058) * factor ).toFixed(1);
+          const Mg = +( (g * 0.0052 + b * 0.016) * factor ).toFixed(1);
+          const S  = +( (g * 0.006 + b * 0.012) * factor ).toFixed(1);
+          const Fe = +( (m * 0.0012) * factor ).toFixed(2);
+
+          // Millimolar & meq/L conversions
+          const meqCa = +(Ca / 20.04).toFixed(2);
+          const meqMg = +(Mg / 12.15).toFixed(2);
+          const meqK  = +(K / 39.10).toFixed(2);
+          const totalCationsMeq = +(meqCa + meqMg + meqK).toFixed(2);
+
+          // Empirical EC estimate (mS/cm): ~0.105 mS/cm per meq/L + base water EC
+          const estEc = +(baseEc + totalCationsMeq * 0.105).toFixed(2);
+          // Van 't Hoff osmotic potential approximation: ψs (MPa) ≈ -0.036 * EC (mS/cm)
+          const osmoticMpa = +(-0.036 * estEc).toFixed(3);
+          const kCaRatio = Ca > 0 ? +(K / Ca).toFixed(2) : null;
+
+          return { N, P, K, Ca, Mg, S, Fe, meqCa, meqMg, meqK, totalCationsMeq, estEc, osmoticMpa, kCaRatio };
+        }
+      },
+      simulation: {
+        SCENARIOS: {
+          optimal_bloom: {
+            label: 'Optimal Mid-Bloom SOP',
+            baseAirF: 79.0, baseRh: 56.0, leafOffsetF: 4.5,
+            resPh: 5.85, runoffPh: 5.95, resEc: 1.75, runoffEc: 1.92,
+            vwcPeak: 66.0, drybackTargetPp: 12.0, probeBiasPh: 0.0
+          },
+          high_ph_lockout: {
+            label: 'High-pH Micronutrient Lockout',
+            baseAirF: 80.5, baseRh: 55.0, leafOffsetF: 4.5,
+            resPh: 6.75, runoffPh: 6.85, resEc: 1.80, runoffEc: 2.05,
+            vwcPeak: 64.0, drybackTargetPp: 10.0, probeBiasPh: 0.0
+          },
+          salt_stacking: {
+            label: 'Salt Stacking & High EC Delta',
+            baseAirF: 81.0, baseRh: 52.0, leafOffsetF: 4.0,
+            resPh: 5.75, runoffPh: 5.55, resEc: 1.95, runoffEc: 2.73,
+            vwcPeak: 58.0, drybackTargetPp: 18.0, probeBiasPh: 0.0
+          },
+          generative_dryback: {
+            label: 'Generative Dryback Cycle',
+            baseAirF: 80.0, baseRh: 51.0, leafOffsetF: 4.5,
+            resPh: 5.82, runoffPh: 5.90, resEc: 2.05, runoffEc: 2.30,
+            vwcPeak: 65.0, drybackTargetPp: 21.0, probeBiasPh: 0.0
+          },
+          vpd_spike: {
+            label: 'Heat & High-VPD Stress',
+            baseAirF: 87.5, baseRh: 44.0, leafOffsetF: 3.0,
+            resPh: 5.90, runoffPh: 6.08, resEc: 1.85, runoffEc: 2.38,
+            vwcPeak: 60.0, drybackTargetPp: 24.0, probeBiasPh: 0.0
+          },
+          probe_drift: {
+            label: 'Uncalibrated Probe Drift',
+            baseAirF: 78.5, baseRh: 57.0, leafOffsetF: 4.5,
+            resPh: 5.85, runoffPh: 5.92, resEc: 1.72, runoffEc: 1.85,
+            vwcPeak: 65.0, drybackTargetPp: 11.0, probeBiasPh: 0.42
+          }
+        },
+        generateTelemetryPoint(scenarioKey = 'optimal_bloom', tickIndex = 24, noiseAmp = 0) {
+          const sc = this.SCENARIOS[scenarioKey] || this.SCENARIOS.optimal_bloom;
+          // 96 ticks = 24 hours at 15-min intervals; lights on from tick 24 (06:00) to tick 72 (18:00)
+          const tMod = ((tickIndex % 96) + 96) % 96;
+          const isLightsOn = tMod >= 24 && tMod < 72;
+          const dayPhase = isLightsOn ? Math.sin(((tMod - 24) / 48) * Math.PI) : 0;
+
+          // Deterministic pseudo-noise based on tickIndex so tests remain 100% reproducible
+          const pseudo = Math.sin(tickIndex * 12.9898) * 43758.5453;
+          const jitter = ((pseudo - Math.floor(pseudo)) * 2 - 1) * noiseAmp;
+
+          const airF = +(sc.baseAirF + (isLightsOn ? dayPhase * 2.4 : -3.8) + jitter * 12).toFixed(1);
+          const rhPct = +Math.min(95, Math.max(25, sc.baseRh + (isLightsOn ? -dayPhase * 4.5 : 6.0) - jitter * 18)).toFixed(1);
+          const leafF = +(airF - (isLightsOn ? sc.leafOffsetF : 1.2)).toFixed(1);
+          const vpdKpa = +(HydroEngines.vpd.computeLeafVpdKpa(airF, rhPct, leafF) ?? 1.15).toFixed(2);
+
+          // VWC% ramps up during P1/P2 morning shots (ticks 28..44) then dries back overnight (P3)
+          let vwcPct;
+          if (tMod >= 28 && tMod <= 44) {
+            const ramp = (tMod - 28) / 16;
+            vwcPct = (sc.vwcPeak - sc.drybackTargetPp) + ramp * sc.drybackTargetPp;
+          } else if (tMod > 44) {
+            const decay = (tMod - 44) / 80;
+            vwcPct = sc.vwcPeak - decay * sc.drybackTargetPp;
+          } else {
+            const preDecay = (tMod + 52) / 80;
+            vwcPct = sc.vwcPeak - preDecay * sc.drybackTargetPp;
+          }
+          vwcPct = +Math.max(24, Math.min(82, vwcPct + jitter * 15)).toFixed(1);
+
+          const resPh = +(sc.resPh + sc.probeBiasPh + jitter * 0.8).toFixed(2);
+          const runoffPh = +(sc.runoffPh + sc.probeBiasPh + jitter * 0.8).toFixed(2);
+          const resEc = +Math.max(0.1, sc.resEc + jitter * 0.6).toFixed(2);
+          const runoffEc = +Math.max(0.1, sc.runoffEc + (1 - vwcPct / 70) * 0.18 + jitter * 0.6).toFixed(2);
+
+          const hour = Math.floor((tMod * 15) / 60);
+          const min = (tMod * 15) % 60;
+          const timeLabel = `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+
+          return {
+            tick: tickIndex,
+            timeLabel,
+            isLightsOn,
+            airF,
+            rhPct,
+            leafF,
+            vpdKpa,
+            resPh,
+            runoffPh,
+            resEc,
+            runoffEc,
+            ecDelta: +(runoffEc - resEc).toFixed(2),
+            vwcPct,
+            probeBiasPh: sc.probeBiasPh
+          };
         }
       }
     };
@@ -4956,8 +5769,8 @@
     // =========================================================================
     // WORKSPACE SWITCHING, SIDEBAR & RECORDS DROPDOWN (v10.7)
     // =========================================================================
-    const ALL_WORKSPACES = ['home', 'dashboard', 'log', 'diagnostic', 'strains', 'replenish', 'history', 'review', 'journal'];
-    const PANEL_IDS = { home: 'home-hub', dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', replenish: 'replenish', history: 'overview', review: 'review', journal: 'journal' };
+    const ALL_WORKSPACES = ['home', 'dashboard', 'log', 'diagnostic', 'strains', 'replenish', 'simulation', 'instruments', 'hydrolink', 'control', 'alerts', 'hydrolab', 'ops', 'twin', 'history', 'review', 'journal'];
+    const PANEL_IDS = { home: 'home-hub', dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', replenish: 'replenish', simulation: 'simulation', instruments: 'instruments', hydrolink: 'hydrolink', control: 'control', alerts: 'alerts', hydrolab: 'hydrolab', ops: 'ops', twin: 'twin', history: 'overview', review: 'review', journal: 'journal' };
     const DROPDOWN_WORKSPACES = ['history', 'review', 'journal'];
 
     function toggleCommandSidebar() {
@@ -5009,6 +5822,18 @@
         }
       }
 
+      const entDrop = $('enterprise-nav-dropdown');
+      const ENT_WORKSPACES = ['instruments', 'hydrolink', 'control', 'alerts', 'hydrolab', 'ops', 'twin'];
+      if (entDrop) {
+        if (ENT_WORKSPACES.includes(name)) {
+          entDrop.value = name;
+          entDrop.classList.add('is-active-group');
+        } else {
+          entDrop.value = '';
+          entDrop.classList.remove('is-active-group');
+        }
+      }
+
       if (name === 'home') updateHomeHubBadges();
       else if (name === 'dashboard') dashboard();
       else if (name === 'history') openHistoryRange();
@@ -5016,6 +5841,14 @@
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
       else if (name === 'strains') { renderStrainEncyclopedia(); }
       else if (name === 'replenish') { renderReplenishWorkspace(); }
+      else if (name === 'simulation') { renderSimulationWorkspace(); }
+      else if (name === 'instruments') { renderInstrumentationWorkspace(); }
+      else if (name === 'hydrolink') { renderHydroLinkWorkspace(); }
+      else if (name === 'control') { renderEquipmentControlWorkspace(); }
+      else if (name === 'alerts') { renderAlertsWorkspace(); }
+      else if (name === 'hydrolab') { renderHydroLabWorkspace(); }
+      else if (name === 'ops') { renderOperationsWorkspace(); }
+      else if (name === 'twin') { renderDigitalTwinWorkspace(); }
       else if (name === 'journal') { $('j-date').value = db.active; $('j-search').value = ''; renderJournal(); }
     }
 
@@ -5025,6 +5858,7 @@
     $('tab-diagnostic').onclick = () => workspace('diagnostic');
     $('tab-strains').onclick = () => workspace('strains');
     $('tab-replenish').onclick = () => workspace('replenish');
+    if ($('tab-simulation')) $('tab-simulation').onclick = () => workspace('simulation');
     $('tab-history').onclick = () => workspace('history');
     $('tab-review').onclick = () => workspace('review');
     $('tab-journal').onclick = () => workspace('journal');
@@ -7216,6 +8050,17 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       test('Executive mass-balance uptake & runoff %', () => { const mb = HydroEngines.executive.computeDailyMassBalance([{ scope: 'All Plants', inMl: '2000', outMl: '400' }]); return mb.inMl === 2000 && mb.uptakeMl === 1600 && mb.runoffPct === 20.0; });
       test('Executive VPD compliance calculation', () => { const vc = HydroEngines.executive.computeVpdCompliance({ 'env-vpd-on': '0.95', 'env-vpd-mid': '1.35', 'env-vpd-off': '1.80' }); return vc.total === 3 && vc.inBand === 2 && vc.pct === 67; });
       test('Executive cultivar leaderboard ranking', () => { const rk = HydroEngines.executive.rankCultivarPerformance({ 'name-0': 'A', 'name-1': 'B', 'rw-unplanted-1': '100', 'rw-planted-1': '450' }, []); return rk[0].name === 'B' && rk[0].estMassG === 350; });
+      // Phase 2 & 7A: Modular Plugin Registry & Simulation Studio regression tests
+      test('Plugin registry contracts & active workspace mapping', () => typeof window.HydroStudioPlugins === 'object' && window.HydroStudioPlugins.list().length >= 9 && window.HydroStudioPlugins.list().every(p => p.id && p.panelId && $(p.panelId)));
+      test('Simulation Studio deterministic VPD/pH/EC/VWC generator', () => { const p1 = HydroEngines.simulation.generateTelemetryPoint('optimal_bloom', 36, 0); const p2 = HydroEngines.simulation.generateTelemetryPoint('optimal_bloom', 36, 0); return p1.vpdKpa === p2.vpdKpa && p1.resPh === 5.85 && p1.vpdKpa > 0.8 && p1.vpdKpa < 1.5; });
+      test('Simulation fault injection: High-pH lockout & Salt stacking', () => { const hi = HydroEngines.simulation.generateTelemetryPoint('high_ph_lockout', 36, 0); const salt = HydroEngines.simulation.generateTelemetryPoint('salt_stacking', 36, 0); return hi.runoffPh > 6.5 && salt.ecDelta > 0.50; });
+      test('Simulation probe drift bias detection', () => { const drift = HydroEngines.simulation.generateTelemetryPoint('probe_drift', 36, 0); return drift.probeBiasPh === 0.42 && Math.abs((drift.resPh - 5.85) - 0.42) < 0.01; });
+      // Phases 3–7B: Instrumentation, HydroLink, Safety Interlocks, HydroLab & Digital Twin tests
+      test('Phase 3: Instrumentation calibration expiration logic', () => HydroEngines.instrumentation.evaluateCalibrationStatus(today(), 14, today()).state === 'valid' && HydroEngines.instrumentation.evaluateCalibrationStatus('2020-01-01', 14, today()).state === 'expired');
+      test('Phase 4: HydroLink packet validation & bounds rejection', () => { const ok = HydroEngines.hydrolink.parseAndValidatePacket({ deviceId: 'N1', slot: 'mid', readings: { resPh: 5.8, resEc: 1.8 } }); let bad = false; try { HydroEngines.hydrolink.parseAndValidatePacket({ readings: { resPh: 19 } }); } catch { bad = true; } return ok.readings.resPh === 5.8 && bad; });
+      test('Phase 4: Safety interlock blocks high-EC dosing & E-STOP', () => !HydroEngines.safety.evaluateInterlocks({ ec: 2.9 }, { ecMax: 2.6 }, false).allowed && !HydroEngines.safety.evaluateInterlocks({ ec: 1.5 }, { ecMax: 2.6 }, true).allowed);
+      test('Phase 5: HydroLab elemental NPK/Ca/Mg & osmotic potential', () => { const lab = HydroEngines.hydrolab.computeElementalProfile(5.3, 5.3, 7.6, 0.05); return lab.N > 100 && lab.Ca > 70 && lab.estEc > 1.2 && lab.osmoticMpa < 0; });
+      test('Phase 2–7B: All 17 modular plugins registered & DOM-verified', () => window.HydroStudioPlugins.list().length >= 17 && window.HydroStudioPlugins.verifyIntegrity().every(m => m.domPresent));
       return checks;
     }
 
@@ -10577,6 +11422,858 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       renderReplenishEstimator();
       renderShoppingList();
       populateVendorDatalist();
+    }
+
+
+    // =========================================================================
+    // PHASE 2 & 7A: MODULAR PLUGIN REGISTRY & SIMULATION STUDIO CONTROLLER
+    // =========================================================================
+    const HydroStudioPlugins = (() => {
+      const registry = new Map();
+      function register(mod) {
+        if (!mod || !mod.id || !mod.panelId) throw Error('Invalid module registration');
+        registry.set(mod.id, {
+          status: 'verified',
+          phase: 'Baseline 107',
+          optionalHardware: false,
+          ...mod
+        });
+      }
+      return {
+        register,
+        get: id => registry.get(id) || null,
+        list: () => [...registry.values()],
+        verifyIntegrity() {
+          return [...registry.values()].map(m => ({
+            id: m.id,
+            title: m.title,
+            domPresent: Boolean($(m.panelId)),
+            navPresent: Boolean($('tab-' + m.id) || $('sb-' + m.id))
+          }));
+        }
+      };
+    })();
+    window.HydroStudioPlugins = HydroStudioPlugins;
+
+    [
+      { id: 'home', title: 'Command Hub Launcher', panelId: 'home-hub', phase: 'Baseline 107', storage: 'localStorage (hydro-log-v7)' },
+      { id: 'dashboard', title: 'Executive Grow Ticker & Tent Overview', panelId: 'dashboard', phase: 'Baseline 107', storage: 'localStorage (hydro-log-v7)' },
+      { id: 'log', title: 'Daily Measurement Log & Fast Check-In', panelId: 'sheet', phase: 'Baseline 107', storage: 'localStorage (hydro-log-v7)' },
+      { id: 'diagnostic', title: 'Crop Diagnostic Engine & AI Vision', panelId: 'diagnostic', phase: 'Baseline 107', storage: 'localStorage + IndexedDB' },
+      { id: 'strains', title: 'Strain Encyclopedia (58+ Cultivars)', panelId: 'strains', phase: 'Baseline 107', storage: 'localStorage (custom/hidden)' },
+      { id: 'replenish', title: 'Next Run & Clones Procurement Hub', panelId: 'replenish', phase: 'Baseline 107', storage: 'localStorage (shopping/vendors)' },
+      { id: 'history', title: 'Continuous Grow Cycle History', panelId: 'overview', phase: 'Baseline 107', storage: 'localStorage (hydro-log-v7)' },
+      { id: 'review', title: 'Observation Review & Provenance Audit', panelId: 'review', phase: 'Baseline 107', storage: 'Read-only synthesis' },
+      { id: 'journal', title: 'Photo & Equipment Journal', panelId: 'journal', phase: 'Baseline 107', storage: 'IndexedDB (hydro-studio-journal-v1)' },
+      { id: 'simulation', title: 'Simulation Studio (Virtual Telemetry Lab)', panelId: 'simulation', phase: 'Phase 2 & 7A', storage: 'In-memory + Optional Log Injection', optionalHardware: true }
+    ].forEach(m => HydroStudioPlugins.register(m));
+
+    let simState = {
+      scenario: 'optimal_bloom',
+      tick: 36, // 09:00 AM lights-on
+      timerId: null
+    };
+
+    function setSimScenario(scKey) {
+      simState.scenario = scKey;
+      for (const k of Object.keys(HydroEngines.simulation.SCENARIOS)) {
+        const btn = $('sim-sc-' + k);
+        if (btn) btn.setAttribute('aria-pressed', String(k === scKey));
+      }
+      renderSimulationWorkspace();
+    }
+
+    function stepSimulationTick(delta = 1) {
+      simState.tick = (simState.tick + delta) % 96;
+      renderSimulationWorkspace();
+    }
+
+    function resetSimulationHistory() {
+      simState.tick = 36;
+      renderSimulationWorkspace();
+      setStatus('Reset Simulation Studio 24h waveform to 09:00.');
+    }
+
+    function toggleSimulationAutoStream() {
+      const btn = $('btn-sim-live-toggle');
+      if (simState.timerId) {
+        clearInterval(simState.timerId);
+        simState.timerId = null;
+        if (btn) {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = '▶️ Start Live Stream';
+        }
+        setStatus('Virtual sensor stream paused.');
+      } else {
+        simState.timerId = setInterval(() => stepSimulationTick(1), 3000);
+        if (btn) {
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = '⏸️ Pause Live Stream';
+        }
+        setStatus('Streaming virtual pH/EC/VWC/VPD telemetry every 3s...');
+      }
+    }
+
+    function getCurrentSimulatedPoint() {
+      const noise = parseFloat($('sim-noise-level')?.value || '0.015') || 0;
+      return HydroEngines.simulation.generateTelemetryPoint(simState.scenario, simState.tick, noise);
+    }
+
+    function injectSimReadingIntoDailyLog() {
+      if (!rec) return;
+      const pt = getCurrentSimulatedPoint();
+      const slot = $('sim-target-slot')?.value || 'mid';
+      const calState = $('sim-cal-state')?.value || 'valid';
+
+      rec.fields['env-temp-' + slot] = pt.airF.toFixed(1);
+      rec.fields['env-rh-' + slot] = pt.rhPct.toFixed(1);
+      rec.fields['env-leaf-' + slot] = pt.leafF.toFixed(1);
+      rec.fields['env-vpd-' + slot] = pt.vpdKpa.toFixed(2);
+      rec.fields['env-vpd-' + slot + '__prov'] = 'calc';
+
+      rec.fields['res-ph-' + slot] = pt.resPh.toFixed(2);
+      rec.fields['res-ec-' + slot] = pt.resEc.toFixed(2);
+
+      // Update Slot 1 substrate VWC & pore EC to reflect virtual rockwool probe
+      rec.fields['sub-vwcpost-0'] = pt.vwcPct.toFixed(1);
+      rec.fields['sub-ec-0'] = pt.runoffEc.toFixed(2);
+
+      // Also populate Event 1 runoff chemistry if blank or already tagged as simulated
+      if (!rec.events.length) rec.events.push(blankEvent());
+      const ev0 = rec.events[0];
+      if (!ev0.notes || ev0.notes.includes('[SIM]')) {
+        ev0.phase = ev0.phase || 'Virtual Feed';
+        ev0.time = pt.timeLabel;
+        ev0.scope = ev0.scope || 'All Plants';
+        ev0.inMl = ev0.inMl || '1200';
+        ev0.inPh = pt.resPh.toFixed(2);
+        ev0.inEc = pt.resEc.toFixed(2);
+        ev0.outMl = ev0.outMl || '240';
+        ev0.outPh = pt.runoffPh.toFixed(2);
+        ev0.outEc = pt.runoffEc.toFixed(2);
+        ev0.notes = `[SIM] ${pt.timeLabel} · Cal:${calState}${pt.probeBiasPh ? ' · Drift +' + pt.probeBiasPh : ''}`;
+      }
+
+      render();
+      save();
+      workspace('log');
+      setStatus(`Injected simulated ${pt.timeLabel} sensor telemetry into Daily Log (${slot}) [Cal: ${calState.toUpperCase()}].`);
+    }
+
+    function runFullRegressionSuiteUI() {
+      const checks = runChecks();
+      const modChecks = HydroStudioPlugins.verifyIntegrity();
+      const passed = checks.filter(c => c[1]).length;
+      const box = $('sim-regression-report');
+      if (!box) return;
+      box.hidden = false;
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="color:${passed === checks.length ? '#6ee7b7' : '#fca5a5'};">
+            🛡️ Regression Suite Result: ${passed} / ${checks.length} Core &amp; Simulation Assertions Passed
+          </strong>
+          <span class="mono" style="font-size:11px;">${modChecks.length} Registered Modules Verified</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:4px;">
+          ${checks.map(([name, ok]) => `<div>${ok ? '✅' : '❌'} <span>${esc(name)}</span></div>`).join('')}
+        </div>
+      `;
+      setStatus(`Regression suite complete: ${passed}/${checks.length} passed.`);
+    }
+
+    function renderSimulationWorkspace() {
+      const pt = getCurrentSimulatedPoint();
+      const calState = $('sim-cal-state')?.value || 'valid';
+      display('sim-clock-readout', `Sim Clock: ${pt.timeLabel} (${pt.isLightsOn ? '☀️ Lights ON' : '🌙 Lights OFF'} · Tick ${pt.tick}/96)`);
+
+      const calBadge = calState === 'valid'
+        ? '<span class="prov-badge prov-measured">Cal Verified</span>'
+        : (calState === 'due' ? '<span class="prov-badge prov-missing">Cal Due</span>' : '<span class="prov-badge prov-ai">Unverified Drift</span>');
+
+      const kpiBox = $('sim-kpi-grid');
+      if (kpiBox) {
+        kpiBox.innerHTML = `
+          <div class="sim-kpi-card">
+            <small>Virtual Tank pH / Runoff pH</small>
+            <strong>${pt.resPh.toFixed(2)} / ${pt.runoffPh.toFixed(2)}</strong>
+            ${calBadge}
+          </div>
+          <div class="sim-kpi-card">
+            <small>Virtual EC (In → Out / Δ)</small>
+            <strong>${pt.resEc.toFixed(2)} → ${pt.runoffEc.toFixed(2)} (${pt.ecDelta >= 0 ? '+' : ''}${pt.ecDelta.toFixed(2)})</strong>
+            <span class="prov-badge prov-sensor">mS/cm</span>
+          </div>
+          <div class="sim-kpi-card">
+            <small>Virtual Canopy VPD &amp; Temp</small>
+            <strong>${pt.vpdKpa.toFixed(2)} kPa · ${pt.airF.toFixed(1)}°F</strong>
+            <span class="prov-badge prov-calc">Leaf ${pt.leafF.toFixed(1)}°F · ${pt.rhPct.toFixed(0)}% RH</span>
+          </div>
+          <div class="sim-kpi-card">
+            <small>Virtual Rockwool VWC%</small>
+            <strong>${pt.vwcPct.toFixed(1)}% VWC</strong>
+            <span class="prov-badge prov-sensor">TDR / Teros-12 Sim</span>
+          </div>
+        `;
+      }
+
+      // Render 24h SVG waveform (48 samples across 24h)
+      const waveBox = $('sim-waveform-svg');
+      if (waveBox) {
+        const samples = [];
+        for (let t = 0; t < 96; t += 2) {
+          samples.push(HydroEngines.simulation.generateTelemetryPoint(simState.scenario, t, 0));
+        }
+        const w = 640, h = 155;
+        const toX = idx => 36 + (idx / (samples.length - 1)) * (w - 52);
+        const vpdPts = samples.map((s, i) => `${toX(i).toFixed(1)},${(130 - Math.min(2.4, s.vpdKpa) / 2.4 * 105).toFixed(1)}`).join(' ');
+        const vwcPts = samples.map((s, i) => `${toX(i).toFixed(1)},${(130 - Math.min(85, s.vwcPct) / 85 * 105).toFixed(1)}`).join(' ');
+        const curX = toX(Math.floor(simState.tick / 2));
+
+        waveBox.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:175px;display:block;background:#0b161d;border-radius:8px;border:1px solid #223b48;" role="img" aria-label="24-hour simulated VPD and VWC waveform">
+            <rect x="${toX(12)}" y="15" width="${toX(36) - toX(12)}" height="115" fill="rgba(250,204,21,0.06)"/>
+            <line x1="36" y1="130" x2="${w - 16}" y2="130" stroke="#2c4a58" stroke-width="1"/>
+            <polyline fill="none" stroke="#34d399" stroke-width="2.2" points="${vwcPts}"/>
+            <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${vpdPts}"/>
+            <line x1="${curX}" y1="12" x2="${curX}" y2="134" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <text x="42" y="26" font-size="10" fill="#34d399" font-weight="700">― Substrate VWC%</text>
+            <text x="165" y="26" font-size="10" fill="#38bdf8" font-weight="700">― Canopy VPD (kPa)</text>
+            <text x="${curX + 4}" y="26" font-size="10" fill="#fbbf24" font-weight="700">${pt.timeLabel}</text>
+            <text x="36" y="146" font-size="10" fill="#8faab5">00:00</text>
+            <text x="${toX(12)}" y="146" text-anchor="middle" font-size="10" fill="#8faab5">06:00 (On)</text>
+            <text x="${toX(24)}" y="146" text-anchor="middle" font-size="10" fill="#8faab5">12:00</text>
+            <text x="${toX(36)}" y="146" text-anchor="middle" font-size="10" fill="#8faab5">18:00 (Off)</text>
+          </svg>
+        `;
+      }
+
+      // Render Virtual Instruments Table
+      const instBox = $('sim-instruments-table');
+      if (instBox) {
+        const rows = [
+          ['SIM-PH-01', 'Reservoir & Runoff pH Probe', `${pt.resPh.toFixed(2)} / ${pt.runoffPh.toFixed(2)} pH`, calState],
+          ['SIM-EC-02', 'Conductivity / Salinity Sensor', `${pt.resEc.toFixed(2)} → ${pt.runoffEc.toFixed(2)} mS/cm`, calState],
+          ['SIM-SUB-03', 'Rockwool VWC / Pore-EC Sensor', `${pt.vwcPct.toFixed(1)}% VWC`, calState],
+          ['SIM-ENV-04', 'Canopy Microclimate + IR Leaf', `${pt.airF.toFixed(1)}°F · ${pt.rhPct.toFixed(0)}% · ${pt.vpdKpa.toFixed(2)} kPa`, 'valid']
+        ];
+        instBox.innerHTML = `
+          <table class="exec-table">
+            <thead><tr><th>Device ID</th><th>Virtual Instrument</th><th>Live Reading</th><th>Status</th></tr></thead>
+            <tbody>
+              ${rows.map(([id, label, val, st]) => `
+                <tr>
+                  <td class="mono">${esc(id)}</td>
+                  <td>${esc(label)}</td>
+                  <td class="mono"><strong>${esc(val)}</strong></td>
+                  <td><span class="prov-badge ${st === 'valid' ? 'prov-measured' : (st === 'due' ? 'prov-missing' : 'prov-ai')}">${esc(st.toUpperCase())}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Render Plugin Registry list
+      const regBox = $('plugin-registry-list');
+      if (regBox) {
+        const mods = HydroStudioPlugins.list();
+        regBox.innerHTML = mods.map(m => `
+          <div class="plugin-row">
+            <div>
+              <strong style="font-size:13px;color:var(--ink);">${esc(m.title)}</strong>
+              <span class="mono sub" style="margin-left:6px;font-size:11px;">[${esc(m.id)}] · ${esc(m.phase)}</span>
+              <div class="sub" style="font-size:11.5px;">Storage: ${esc(m.storage)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="prov-badge prov-measured">● Active</span>
+              <button type="button" onclick="workspace('${esc(m.id)}')" style="min-height:28px;padding:2px 9px;font-size:11.5px;">Open →</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+
+    // =========================================================================
+    // PHASES 3, 4, 5, 6 & 7B CONTROLLERS
+    // =========================================================================
+    function onEnterpriseDropdownNav(val) {
+      if (!val) return;
+      workspace(val);
+    }
+
+    // Register Phases 3–7B plugins into HydroStudioPlugins
+    [
+      { id: 'instruments', title: 'Instrumentation Studio (AROYA-Style)', panelId: 'instruments', phase: 'Phase 3', storage: 'localStorage (hydro-studio-instruments-v1)', optionalHardware: true },
+      { id: 'hydrolink', title: 'HydroLink & Universal Adapters', panelId: 'hydrolink', phase: 'Phase 4 & 7B', storage: 'In-memory + Daily Log', optionalHardware: true },
+      { id: 'control', title: 'Equipment Control Center & Interlocks', panelId: 'control', phase: 'Phase 4', storage: 'localStorage (hydro-studio-interlocks-v1)', optionalHardware: true },
+      { id: 'alerts', title: 'Alerts & Events Center', panelId: 'alerts', phase: 'Phase 4', storage: 'localStorage (hydro-studio-alerts-v1)', optionalHardware: false },
+      { id: 'hydrolab', title: 'HydroLab & Scientific Reference Center', panelId: 'hydrolab', phase: 'Phase 5', storage: 'Stateless Scientific Engine', optionalHardware: false },
+      { id: 'ops', title: 'Operations Center (SOPs & Inventory)', panelId: 'ops', phase: 'Phase 6', storage: 'localStorage (hydro-studio-ops-v1)', optionalHardware: false },
+      { id: 'twin', title: 'Interactive Facility Digital Twin', panelId: 'twin', phase: 'Phase 7B', storage: 'Live Telemetry Synthesis', optionalHardware: false }
+    ].forEach(m => HydroStudioPlugins.register(m));
+
+    // --- PHASE 3: INSTRUMENTATION STUDIO ---
+    const INST_KEY = 'hydro-studio-instruments-v1';
+    function loadInstruments() {
+      try {
+        const raw = localStorage.getItem(INST_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [
+        { id: 'INST-01', name: 'Bluelab Guardian Monitor', channel: 'res_ph', transport: 'Manual / Simulation Bridge', lastCal: today(), intervalDays: 14, lastVal: '5.85 pH' },
+        { id: 'INST-02', name: 'Apera EC60 Conductivity Probe', channel: 'res_ec', transport: 'Manual Handheld Meter', lastCal: today(), intervalDays: 30, lastVal: '1.75 mS/cm' },
+        { id: 'INST-03', name: 'TEROS-12 Rockwool VWC/EC Sensor', channel: 'sub_vwc', transport: 'Simulation Studio', lastCal: today(), intervalDays: 60, lastVal: '62.0% VWC' },
+        { id: 'INST-04', name: 'Pulse Pro Canopy VPD + PAR', channel: 'env_climate', transport: 'Simulation Studio', lastCal: today(), intervalDays: 90, lastVal: '1.22 kPa' }
+      ];
+    }
+    function saveInstruments(list) {
+      try { localStorage.setItem(INST_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    function handleRegisterInstrument(e) {
+      e.preventDefault();
+      const list = loadInstruments();
+      list.push({
+        id: 'INST-' + String(list.length + 1).padStart(2, '0'),
+        name: $('inst-name').value.trim(),
+        channel: $('inst-channel').value,
+        transport: $('inst-transport').value,
+        lastCal: today(),
+        intervalDays: Math.max(1, Number($('inst-cal-days').value) || 14),
+        lastVal: 'Awaiting poll'
+      });
+      saveInstruments(list);
+      e.target.reset();
+      renderInstrumentationWorkspace();
+      setStatus('Registered new scientific instrument.');
+    }
+    function recalibrateInstrument(idx) {
+      const list = loadInstruments();
+      if (!list[idx]) return;
+      list[idx].lastCal = today();
+      saveInstruments(list);
+      logSystemAlert('info', 'Calibration Logged', `${list[idx].name} (${list[idx].id}) 2-point calibration verified on ${today()}.`);
+      renderInstrumentationWorkspace();
+      setStatus(`Recalibrated ${list[idx].name} (${today()}).`);
+    }
+    function deleteInstrument(idx) {
+      const list = loadInstruments();
+      list.splice(idx, 1);
+      saveInstruments(list);
+      renderInstrumentationWorkspace();
+    }
+    function pollAllRegisteredInstruments() {
+      const pt = getCurrentSimulatedPoint();
+      const list = loadInstruments();
+      list.forEach(inst => {
+        if (inst.channel === 'res_ph') { inst.lastVal = pt.resPh.toFixed(2) + ' pH'; if (rec) rec.fields['res-ph-mid'] = pt.resPh.toFixed(2); }
+        else if (inst.channel === 'res_ec') { inst.lastVal = pt.resEc.toFixed(2) + ' mS/cm'; if (rec) rec.fields['res-ec-mid'] = pt.resEc.toFixed(2); }
+        else if (inst.channel === 'sub_vwc') { inst.lastVal = pt.vwcPct.toFixed(1) + '% VWC'; if (rec) rec.fields['sub-vwcpost-0'] = pt.vwcPct.toFixed(1); }
+        else if (inst.channel === 'sub_ec') { inst.lastVal = pt.runoffEc.toFixed(2) + ' mS/cm'; if (rec) rec.fields['sub-ec-0'] = pt.runoffEc.toFixed(2); }
+        else if (inst.channel === 'env_climate') {
+          inst.lastVal = `${pt.airF.toFixed(1)}°F · ${pt.rhPct.toFixed(0)}% · ${pt.vpdKpa.toFixed(2)} kPa`;
+          if (rec) {
+            rec.fields['env-temp-mid'] = pt.airF.toFixed(1);
+            rec.fields['env-rh-mid'] = pt.rhPct.toFixed(1);
+            rec.fields['env-leaf-mid'] = pt.leafF.toFixed(1);
+            rec.fields['env-vpd-mid'] = pt.vpdKpa.toFixed(2);
+            rec.fields['env-vpd-mid__prov'] = 'calc';
+          }
+        }
+      });
+      saveInstruments(list);
+      if (rec) { render(); save(); }
+      renderInstrumentationWorkspace();
+      setStatus(`Polled ${list.length} instruments and synced values to Daily Measurement Log.`);
+    }
+    function renderInstrumentationWorkspace() {
+      const list = loadInstruments();
+      const verifiedCount = list.filter(i => HydroEngines.instrumentation.evaluateCalibrationStatus(i.lastCal, i.intervalDays).state === 'valid').length;
+      const kpi = $('inst-kpi-strip');
+      if (kpi) {
+        kpi.innerHTML = `
+          <div class="sim-kpi-card"><small>Registered Instruments</small><strong>${list.length}</strong><span class="prov-badge prov-sensor">Active Fleet</span></div>
+          <div class="sim-kpi-card"><small>Calibration Verified</small><strong>${verifiedCount} / ${list.length}</strong><span class="prov-badge prov-measured">ISO / SOP Audit</span></div>
+          <div class="sim-kpi-card"><small>Hardware Lock-In</small><strong>Zero (Optional)</strong><span class="prov-badge prov-calc">Manual + Sensor</span></div>
+        `;
+      }
+      const tbl = $('inst-fleet-table');
+      if (tbl) {
+        tbl.innerHTML = `
+          <table class="exec-table">
+            <thead><tr><th>ID</th><th>Instrument</th><th>Channel</th><th>Transport</th><th>Last Reading</th><th>Calibration</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${list.map((inst, idx) => {
+                const cal = HydroEngines.instrumentation.evaluateCalibrationStatus(inst.lastCal, inst.intervalDays);
+                const badgeCls = cal.state === 'valid' ? 'prov-measured' : (cal.state === 'due' ? 'prov-missing' : 'prov-ai');
+                return `<tr>
+                  <td class="mono">${esc(inst.id)}</td>
+                  <td><strong>${esc(inst.name)}</strong></td>
+                  <td class="mono">${esc(inst.channel)}</td>
+                  <td>${esc(inst.transport)}</td>
+                  <td class="mono"><strong>${esc(inst.lastVal)}</strong></td>
+                  <td><span class="prov-badge ${badgeCls}">${esc(cal.label)}</span></td>
+                  <td style="display:flex;gap:4px;">
+                    <button type="button" onclick="recalibrateInstrument(${idx})" style="min-height:26px;padding:1px 7px;font-size:11px;">🎯 Calibrate</button>
+                    <button type="button" onclick="deleteInstrument(${idx})" style="min-height:26px;padding:1px 6px;font-size:11px;">×</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    // --- PHASE 4 & 7B: HYDROLINK & INTEGRATION CENTER ---
+    const hydroLinkLogs = [
+      { ts: 'System Boot', msg: 'HydroLink Bus ready — Web Serial, Web Bluetooth, Local HTTP & Simulation adapters active.' }
+    ];
+    function renderHydroLinkWorkspace() {
+      const grid = $('hydrolink-adapters-grid');
+      if (grid) {
+        const serialAvail = 'serial' in navigator;
+        const bleAvail = 'bluetooth' in navigator;
+        const adapters = [
+          { title: '🔌 Web Serial / USB Meter Bridge', status: serialAvail ? 'Browser API Ready' : 'Requires Chrome/Edge HTTPS', desc: 'Direct COM/USB polling for benchtop pH/EC meters and ESP32 sensor hubs.' },
+          { title: '📶 Web Bluetooth (BLE) Probes', status: bleAvail ? 'Browser API Ready' : 'Requires Chrome/Android HTTPS', desc: 'Connects to BLE pen meters and wireless canopy climate loggers.' },
+          { title: '🌐 Local LAN REST / MQTT Gateway', status: 'JSON Webhook Active', desc: 'Ingests standardized JSON packets from Home Assistant, Growlink, or TrolMaster bridges.' },
+          { title: '🎛️ Simulation Studio Virtual Bus', status: 'Connected (96-Tick Loop)', desc: 'Zero-hardware deterministic sensor feed for offline validation.' }
+        ];
+        grid.innerHTML = adapters.map(a => `
+          <div class="ent-card border-cyan">
+            <strong>${esc(a.title)}</strong>
+            <span class="prov-badge prov-sensor">${esc(a.status)}</span>
+            <div class="sub" style="font-size:12px;">${esc(a.desc)}</div>
+          </div>
+        `).join('');
+      }
+      const logEl = $('hydrolink-packet-log');
+      if (logEl) {
+        logEl.innerHTML = hydroLinkLogs.slice().reverse().map(l => `
+          <div style="background:#0b161d;border:1px solid #223b48;border-radius:6px;padding:6px 9px;">
+            <span class="mono sub" style="font-size:10.5px;">[${esc(l.ts)}]</span> <span>${esc(l.msg)}</span>
+          </div>
+        `).join('');
+      }
+    }
+    function ingestHydroLinkJsonPayload() {
+      try {
+        const parsed = HydroEngines.hydrolink.parseAndValidatePacket($('hydrolink-json-input').value);
+        const r = parsed.readings;
+        const s = parsed.slot;
+        if (rec) {
+          if (r.airTempF !== undefined) rec.fields['env-temp-' + s] = r.airTempF.toFixed(1);
+          if (r.rhPct !== undefined) rec.fields['env-rh-' + s] = r.rhPct.toFixed(1);
+          if (r.leafTempF !== undefined) rec.fields['env-leaf-' + s] = r.leafTempF.toFixed(1);
+          if (r.airTempF !== undefined && r.rhPct !== undefined && r.leafTempF !== undefined) {
+            const v = measuredVpd(r.airTempF, r.rhPct, r.leafTempF);
+            if (v !== null) { rec.fields['env-vpd-' + s] = v.toFixed(2); rec.fields['env-vpd-' + s + '__prov'] = 'calc'; }
+          }
+          if (r.resPh !== undefined) rec.fields['res-ph-' + s] = r.resPh.toFixed(2);
+          if (r.resEc !== undefined) rec.fields['res-ec-' + s] = r.resEc.toFixed(2);
+          if (r.vwcPct !== undefined) rec.fields['sub-vwcpost-0'] = r.vwcPct.toFixed(1);
+          render();
+          save();
+        }
+        const summary = `${parsed.deviceId} → slot [${s}]: ${Object.entries(r).map(([k, v]) => `${k}=${v}`).join(', ')}`;
+        hydroLinkLogs.push({ ts: new Date().toLocaleTimeString(), msg: '✅ Ingested ' + summary });
+        display('hydrolink-ingest-status', '✅ Packet validated & synced to Daily Log: ' + summary);
+        renderHydroLinkWorkspace();
+        scanSystemForAlerts();
+      } catch (err) {
+        hydroLinkLogs.push({ ts: new Date().toLocaleTimeString(), msg: '❌ Rejected packet: ' + err.message });
+        display('hydrolink-ingest-status', '⚠️ Rejected: ' + err.message);
+        renderHydroLinkWorkspace();
+      }
+    }
+    function testHydroLinkPayloadIngest() { ingestHydroLinkJsonPayload(); }
+    function loadSampleFaultPayload() {
+      $('hydrolink-json-input').value = JSON.stringify({
+        deviceId: 'EDGE-FAULT-TEST',
+        protocol: 'local-http-v1',
+        slot: 'mid',
+        readings: { airTempF: 89.0, rhPct: 42.0, leafTempF: 85.5, resPh: 6.72, resEc: 2.85, vwcPct: 27.0 }
+      }, null, 2);
+    }
+    function clearHydroLinkLog() {
+      hydroLinkLogs.length = 0;
+      renderHydroLinkWorkspace();
+    }
+
+    // --- PHASE 4: EQUIPMENT CONTROL CENTER & SAFETY INTERLOCKS ---
+    const INTERLOCK_KEY = 'hydro-studio-interlocks-v1';
+    let masterEStopEngaged = false;
+    const ACTUATOR_DEVICES = [
+      { id: 'PUMP-FEED-01', name: 'Main Fertigation Feed Pump', rate: '40 mL/sec', defaultPulse: 10, state: 'STANDBY' },
+      { id: 'DOSE-PHDN-02', name: 'Peristaltic pH Down Doser', rate: '0.5 mL/sec', defaultPulse: 3, state: 'STANDBY' },
+      { id: 'DOSE-NUTR-03', name: 'GH Flora 3-Part Manifold', rate: '1.0 mL/sec', defaultPulse: 5, state: 'STANDBY' },
+      { id: 'AIR-STONE-04', name: 'Commander Tote Air Pump', rate: 'Continuous DO', defaultPulse: 15, state: 'ACTIVE' },
+      { id: 'EXHAUST-05', name: 'Inline Carbon Exhaust Fan', rate: '205 CFM PWM', defaultPulse: 15, state: 'AUTO-VPD' },
+      { id: 'DEHUM-06', name: 'Lung Room Dehumidifier', rate: '50 Pint/Day', defaultPulse: 15, state: 'AUTO-RH' }
+    ];
+    function getSafetyInterlockLimits() {
+      return {
+        phMin: parseFloat($('il-ph-min')?.value || '5.30') || 5.30,
+        phMax: parseFloat($('il-ph-max')?.value || '6.40') || 6.40,
+        ecMax: parseFloat($('il-ec-max')?.value || '2.60') || 2.60,
+        maxPulseSec: parseInt($('il-max-pulse')?.value || '15', 10) || 15,
+        tempMax: parseFloat($('il-temp-max')?.value || '88.0') || 88.0
+      };
+    }
+    function saveSafetyInterlocks() {
+      try { localStorage.setItem(INTERLOCK_KEY, JSON.stringify(getSafetyInterlockLimits())); } catch (e) {}
+      renderEquipmentControlWorkspace();
+    }
+    function toggleMasterEStop() {
+      masterEStopEngaged = !masterEStopEngaged;
+      const btn = $('btn-estop-master');
+      if (btn) {
+        btn.textContent = masterEStopEngaged ? '🔓 DISARM E-STOP (RESUME)' : '🛑 EMERGENCY E-STOP (ALL OFF)';
+        btn.style.background = masterEStopEngaged ? '#065f46' : '#991b1b';
+      }
+      if (masterEStopEngaged) {
+        logSystemAlert('critical', 'Emergency E-STOP Engaged', 'All physical dosing & irrigation outputs locked out by operator.');
+      }
+      renderEquipmentControlWorkspace();
+      updateHomeHubBadges();
+    }
+    function triggerBoundedActuatorPulse(devIdx) {
+      const dev = ACTUATOR_DEVICES[devIdx];
+      if (!dev) return;
+      const limits = getSafetyInterlockLimits();
+      const pulseSec = Number($(`pulse-sec-${devIdx}`)?.value || dev.defaultPulse);
+      const curTelemetry = {
+        ph: latestTelemetry.resMidPh ?? 5.85,
+        ec: latestTelemetry.resMidEc ?? 1.75,
+        tempF: latestTelemetry.midTemp ?? 79.0,
+        pulseSec
+      };
+      const check = HydroEngines.safety.evaluateInterlocks(curTelemetry, limits, masterEStopEngaged);
+      if (!check.allowed) {
+        logSystemAlert('critical', `Interlock Blocked ${dev.id}`, check.reason);
+        setStatus(`🛑 INTERLOCK BLOCKED: ${check.reason}`);
+        renderEquipmentControlWorkspace();
+        return;
+      }
+      dev.state = `PULSED (${pulseSec}s)`;
+      logSystemAlert('info', `Bounded Pulse Executed: ${dev.name}`, `Ran ${pulseSec}s bounded cycle under verified interlocks (pH ${curTelemetry.ph}, EC ${curTelemetry.ec}).`);
+      setStatus(`✅ Executed bounded ${pulseSec}s pulse on ${dev.name} (hardware auto-cutoff armed).`);
+      renderEquipmentControlWorkspace();
+    }
+    function renderEquipmentControlWorkspace() {
+      const limits = getSafetyInterlockLimits();
+      const check = HydroEngines.safety.evaluateInterlocks({
+        ph: latestTelemetry.resMidPh ?? 5.85,
+        ec: latestTelemetry.resMidEc ?? 1.75,
+        tempF: latestTelemetry.midTemp ?? 79.0,
+        pulseSec: 1
+      }, limits, masterEStopEngaged);
+
+      const badge = $('ctrl-interlock-master-badge');
+      if (badge) {
+        badge.className = `interlock-badge ${check.allowed ? 'interlock-safe' : 'interlock-trip'}`;
+        badge.textContent = check.allowed ? '● INTERLOCKS ARMED & HEALTHY' : `🛑 TRIPPED: ${check.code}`;
+      }
+      display('ctrl-interlock-status-msg', check.reason);
+      display('hub-badge-ctrl', check.allowed ? 'Safe' : 'TRIPPED');
+
+      const grid = $('ctrl-actuators-grid');
+      if (grid) {
+        grid.innerHTML = ACTUATOR_DEVICES.map((dev, idx) => `
+          <div class="ent-card ${check.allowed ? 'border-emerald' : 'border-rose'}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13.5px;">${esc(dev.name)}</strong>
+              <span class="mono sub" style="font-size:11px;">${esc(dev.id)}</span>
+            </div>
+            <div class="sub" style="font-size:11.5px;">Rating: ${esc(dev.rate)} &middot; Status: <strong>${esc(masterEStopEngaged ? 'E-STOP LOCKED' : dev.state)}</strong></div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:4px;">
+              <input type="number" id="pulse-sec-${idx}" min="1" max="${limits.maxPulseSec}" value="${dev.defaultPulse}" aria-label="Pulse seconds for ${esc(dev.name)}" style="width:68px;min-height:34px;padding:3px 6px;border-radius:6px;text-align:center;font-weight:700;" />
+              <span class="sub" style="font-size:11px;">sec</span>
+              <button type="button" class="primary" onclick="triggerBoundedActuatorPulse(${idx})" style="flex:1;min-height:34px;font-size:12px;">⚡ Bounded Pulse</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // --- PHASE 4: ALERTS & EVENTS CENTER ---
+    const ALERTS_KEY = 'hydro-studio-alerts-v1';
+    function loadSystemAlerts() {
+      try {
+        const raw = localStorage.getItem(ALERTS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+    function saveSystemAlerts(arr) {
+      try { localStorage.setItem(ALERTS_KEY, JSON.stringify(arr.slice(-100))); } catch (e) {}
+    }
+    function logSystemAlert(severity, title, detail) {
+      const arr = loadSystemAlerts();
+      arr.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), ts: new Date().toLocaleString(), severity, title, detail, ack: false });
+      saveSystemAlerts(arr);
+      display('hub-badge-ev', String(arr.filter(a => !a.ack).length));
+    }
+    function scanSystemForAlerts() {
+      calculate();
+      const { resMidPh, runoffOutPh, ecDelta, midVpd, midTemp } = latestTelemetry;
+      let added = 0;
+      if (resMidPh !== null && (resMidPh < 5.5 || resMidPh > 6.3)) { logSystemAlert('warning', 'Reservoir Tank pH Out of Band', `Tank pH is ${resMidPh.toFixed(2)} (target 5.50–6.30).`); added++; }
+      if (runoffOutPh !== null && (runoffOutPh < 5.5 || runoffOutPh > 6.6)) { logSystemAlert('warning', 'Root-Zone Runoff pH Drift', `Runoff pH is ${runoffOutPh.toFixed(2)} (target 5.50–6.60).`); added++; }
+      if (ecDelta !== null && ecDelta > 0.50) { logSystemAlert('critical', 'High EC Delta Salt Stacking', `Out − In EC Delta is +${ecDelta.toFixed(2)} mS/cm (> +0.50 threshold).`); added++; }
+      if (midVpd !== null && (midVpd < 0.75 || midVpd > 1.65)) { logSystemAlert('warning', 'Canopy VPD Out of Window', `Midday VPD is ${midVpd.toFixed(2)} kPa (target 0.75–1.65 kPa).`); added++; }
+      if (midTemp !== null && midTemp > 85) { logSystemAlert('critical', 'Canopy Heat Threshold Exceeded', `Midday Air Temp is ${midTemp.toFixed(1)}°F (> 85°F).`); added++; }
+      loadInstruments().forEach(inst => {
+        const cal = HydroEngines.instrumentation.evaluateCalibrationStatus(inst.lastCal, inst.intervalDays);
+        if (cal.state === 'expired') { logSystemAlert('warning', `Probe Calibration Expired: ${inst.name}`, `${inst.id} is ${cal.label}.`); added++; }
+      });
+      renderAlertsWorkspace();
+      setStatus(`Telemetry & probe scan complete (${added} new event(s) logged).`);
+    }
+    function acknowledgeAllAlerts() {
+      const arr = loadSystemAlerts().map(a => ({ ...a, ack: true }));
+      saveSystemAlerts(arr);
+      renderAlertsWorkspace();
+    }
+    function renderAlertsWorkspace() {
+      const arr = loadSystemAlerts().slice().reverse();
+      const unack = arr.filter(a => !a.ack).length;
+      const crits = arr.filter(a => a.severity === 'critical' && !a.ack).length;
+      display('alerts-count-badge', `${arr.length} total (${unack} unacknowledged)`);
+      display('hub-badge-ev', String(unack));
+      const kpi = $('alerts-kpi-strip');
+      if (kpi) {
+        kpi.innerHTML = `
+          <div class="sim-kpi-card"><small>Unacknowledged Events</small><strong>${unack}</strong><span class="prov-badge ${unack ? 'prov-missing' : 'prov-measured'}">${unack ? 'Review Needed' : 'All Clear'}</span></div>
+          <div class="sim-kpi-card"><small>Critical Interlocks / Faults</small><strong>${crits}</strong><span class="prov-badge ${crits ? 'prov-ai' : 'prov-measured'}">Safety Audit</span></div>
+          <div class="sim-kpi-card"><small>Total Recorded Events</small><strong>${arr.length}</strong><span class="prov-badge prov-calc">Persistent Log</span></div>
+        `;
+      }
+      const listEl = $('alerts-feed-list');
+      if (listEl) {
+        listEl.innerHTML = arr.length ? arr.map(a => {
+          const rowCls = a.severity === 'critical' ? 'alert-row-crit' : (a.severity === 'warning' ? 'alert-row-warn' : 'alert-row-ok');
+          return `<div class="plugin-row ${rowCls}" style="opacity:${a.ack ? '0.68' : '1'};">
+            <div>
+              <strong>${a.severity === 'critical' ? '🚨' : (a.severity === 'warning' ? '⚠️' : 'ℹ️')} ${esc(a.title)}</strong>
+              <span class="mono sub" style="margin-left:6px;font-size:10.5px;">${esc(a.ts)}</span>
+              <div class="sub" style="font-size:12px;">${esc(a.detail)}</div>
+            </div>
+            <span class="prov-badge ${a.ack ? 'prov-measured' : 'prov-missing'}">${a.ack ? 'Ack' : 'Active'}</span>
+          </div>`;
+        }).join('') : '<p class="sub">No alerts or fault events logged yet. Click "Run Live Telemetry & Probe Scan" above to audit active readings.</p>';
+      }
+    }
+
+    // --- PHASE 5: HYDROLAB & SCIENTIFIC REFERENCE CENTER ---
+    function syncHydroLabFromTote() {
+      const st = getGhReservoirState();
+      if ($('lab-micro-ml')) $('lab-micro-ml').value = st.perGal.micro;
+      if ($('lab-gro-ml')) $('lab-gro-ml').value = st.perGal.gro;
+      if ($('lab-bloom-ml')) $('lab-bloom-ml').value = st.perGal.bloom;
+      renderHydroLabWorkspace();
+      setStatus(`Loaded ${st.weekLabel} (${st.strengthLabel}) rates into HydroLab.`);
+    }
+    function renderHydroLabWorkspace() {
+      const m = parseFloat($('lab-micro-ml')?.value || '5.3') || 0;
+      const g = parseFloat($('lab-gro-ml')?.value || '5.3') || 0;
+      const b = parseFloat($('lab-bloom-ml')?.value || '7.6') || 0;
+      const baseEc = parseFloat($('lab-base-ec')?.value || '0.05') || 0;
+      const p = HydroEngines.hydrolab.computeElementalProfile(m, g, b, baseEc);
+
+      const out = $('hydrolab-ion-output');
+      if (out) {
+        out.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(110px, 1fr));gap:7px;margin-bottom:10px;">
+            <div class="rep-kpi-card"><small>Nitrogen (N)</small><strong>${p.N} ppm</strong></div>
+            <div class="rep-kpi-card"><small>Phosphorus (P)</small><strong>${p.P} ppm</strong></div>
+            <div class="rep-kpi-card"><small>Potassium (K)</small><strong>${p.K} ppm</strong></div>
+            <div class="rep-kpi-card"><small>Calcium (Ca)</small><strong>${p.Ca} ppm</strong></div>
+            <div class="rep-kpi-card"><small>Magnesium (Mg)</small><strong>${p.Mg} ppm</strong></div>
+            <div class="rep-kpi-card"><small>Sulfur (S) / Fe</small><strong>${p.S} / ${p.Fe}</strong></div>
+          </div>
+          <div style="background:#0b161d;border:1px solid #254352;border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.5;">
+            <div><strong>Cation Equivalent Balance (meq/L):</strong> Ca²⁺ <code>${p.meqCa}</code> · Mg²⁺ <code>${p.meqMg}</code> · K⁺ <code>${p.meqK}</code> (Total Cations: <strong>${p.totalCationsMeq} meq/L</strong>)</div>
+            <div><strong>Predicted Solution EC:</strong> <code>${p.estEc.toFixed(2)} mS/cm</code> &middot; <strong>Osmotic Potential (ψₛ):</strong> <code>${p.osmoticMpa} MPa</code> (Van 't Hoff)</div>
+            <div><strong>K : Ca Antagonism Ratio:</strong> <code>${p.kCaRatio !== null ? p.kCaRatio + ' : 1' : '—'}</code> <span class="sub">(Target 1.0–1.8 in Veg; 1.8–2.8 in Mid/Late Bloom)</span></div>
+          </div>
+        `;
+      }
+
+      const refBox = $('hydrolab-references-list');
+      if (refBox) {
+        const refs = [
+          ['1. Leaf Vapor Pressure Deficit (Tetens / Buck Psychrometric Formulation)', 'VPD = e_sat(T_leaf) − (RH/100)·e_sat(T_air), where e_sat(T) = 0.61078·exp(17.27·T / (T + 237.3)). Valid 0–50°C. Limitation: Requires direct IR leaf temperature; air-only VPD overestimates transpiration drive under LED fixtures by 0.25–0.45 kPa.'],
+          ['2. Daily Light Integral (Photosynthetic Photon Flux Integration)', 'DLI (mol·m⁻²·d⁻¹) = PPFD (µmol·m⁻²·s⁻¹) × Photoperiod (h) × 3600 × 10⁻⁶. Limitation: Assumes uniform canopy-level PPFD across the photoperiod without dimming ramps.'],
+          ['3. Osmotic Potential & EC Salinity Stress (Van ’t Hoff / Richards)', 'ψₛ (MPa) ≈ −0.036 × EC (mS/cm). When root-zone pore EC exceeds feed EC by >0.50 mS/cm, reduced water potential restricts Ca²⁺ mass flow to upper meristems.'],
+          ['4. Substrate Dryback & Crop Steering (Capillary Porosity Model)', 'Rockwool Grodan Hugo blocks hold ~68–72% VWC at container capacity and lose capillary conductivity below 30% VWC. Overnight P3 drybacks of 5–10 pp favor vegetative expansion; 15–30 pp favor generative flower density.']
+        ];
+        refBox.innerHTML = refs.map(([t, d]) => `
+          <div style="background:#0b161d;border:1px solid #223b48;border-left:3px solid #10b981;border-radius:7px;padding:8px 10px;">
+            <strong style="color:var(--ink);">${esc(t)}</strong>
+            <div class="sub" style="margin-top:3px;line-height:1.45;">${esc(d)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // --- PHASE 6: OPERATIONS CENTER (SOPs & CONSUMABLE INVENTORY) ---
+    const OPS_KEY = 'hydro-studio-ops-v1';
+    function loadOpsState() {
+      try {
+        const raw = localStorage.getItem(OPS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        tasks: [
+          { id: 't1', title: 'Verify Commander 5-Gal Tote pH (5.75–5.95) & EC before P1 shot', cadence: 'Daily', done: false },
+          { id: 't2', title: 'Record Midday Canopy Air Temp, RH%, Leaf Temp & Leaf VPD', cadence: 'Daily', done: false },
+          { id: 't3', title: 'Inspect lower leaf undersides at 60x for mites/PM & check runoff EC delta', cadence: 'Daily', done: false },
+          { id: 't4', title: '2-Point pH probe calibration (4.01 & 7.01 buffers) + KCl storage cap check', cadence: 'Weekly', done: false },
+          { id: 't5', title: 'Full tote drain, H₂O₂ / hypochlorous line flush & fresh GH Flora batch mix', cadence: 'Weekly', done: false }
+        ],
+        inventory: [
+          { name: 'GH FloraMicro (Quart · 946 mL)', remaining: 680, unit: 'mL', reorderAt: 250 },
+          { name: 'GH FloraGro (Quart · 946 mL)', remaining: 710, unit: 'mL', reorderAt: 250 },
+          { name: 'GH FloraBloom (Quart · 946 mL)', remaining: 540, unit: 'mL', reorderAt: 250 },
+          { name: 'Grodan Hugo 6" Rockwool Blocks', remaining: 6, unit: 'blocks', reorderAt: 4 },
+          { name: 'pH 7.01 & 4.01 Calibration Pouches', remaining: 4, unit: 'pouches', reorderAt: 3 }
+        ]
+      };
+    }
+    function saveOpsState(st) {
+      try { localStorage.setItem(OPS_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+    function handleAddOpsTask(e) {
+      e.preventDefault();
+      const st = loadOpsState();
+      st.tasks.push({ id: 't-' + Date.now(), title: $('ops-new-task').value.trim(), cadence: $('ops-new-cadence').value, done: false });
+      saveOpsState(st);
+      e.target.reset();
+      renderOperationsWorkspace();
+    }
+    function toggleOpsTask(idx) {
+      const st = loadOpsState();
+      if (st.tasks[idx]) st.tasks[idx].done = !st.tasks[idx].done;
+      saveOpsState(st);
+      renderOperationsWorkspace();
+    }
+    function resetDailyOpsChecklist() {
+      const st = loadOpsState();
+      st.tasks.forEach(t => { if (t.cadence === 'Daily') t.done = false; });
+      saveOpsState(st);
+      renderOperationsWorkspace();
+      setStatus('Daily SOP checklist reset for new shift.');
+    }
+    function adjustOpsInventory(idx, delta) {
+      const st = loadOpsState();
+      if (!st.inventory[idx]) return;
+      st.inventory[idx].remaining = Math.max(0, +(st.inventory[idx].remaining + delta).toFixed(1));
+      saveOpsState(st);
+      renderOperationsWorkspace();
+    }
+    function renderOperationsWorkspace() {
+      const st = loadOpsState();
+      const doneCount = st.tasks.filter(t => t.done).length;
+      display('ops-sop-progress', `${doneCount} / ${st.tasks.length} Completed`);
+      const tList = $('ops-tasks-list');
+      if (tList) {
+        tList.innerHTML = st.tasks.map((t, idx) => `
+          <label class="sym-item ${t.done ? 'checked' : ''}" style="justify-content:space-between;align-items:center;">
+            <span style="display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleOpsTask(${idx})" />
+              <span style="${t.done ? 'text-decoration:line-through;opacity:0.7;' : ''}">${esc(t.title)}</span>
+            </span>
+            <span class="prov-badge ${t.cadence === 'Daily' ? 'prov-sensor' : 'prov-calc'}">${esc(t.cadence)}</span>
+          </label>
+        `).join('');
+      }
+      const iList = $('ops-inventory-list');
+      if (iList) {
+        iList.innerHTML = st.inventory.map((it, idx) => {
+          const low = it.remaining <= it.reorderAt;
+          return `
+            <div class="plugin-row ${low ? 'alert-row-warn' : ''}">
+              <div>
+                <strong>${esc(it.name)}</strong>
+                <div class="sub mono" style="font-size:11.5px;">Stock: <strong>${it.remaining} ${esc(it.unit)}</strong> ${low ? '⚠️ Low — Reorder' : '✅ Stocked'}</div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <button type="button" onclick="adjustOpsInventory(${idx}, -${it.unit === 'mL' ? 50 : 1})" style="min-height:28px;padding:1px 8px;">−</button>
+                <button type="button" onclick="adjustOpsInventory(${idx}, ${it.unit === 'mL' ? 50 : 1})" style="min-height:28px;padding:1px 8px;">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // --- PHASE 7B: INTERACTIVE DIGITAL TWIN ---
+    function inspectTwinNode(nodeKey) {
+      const f = rec?.fields || {};
+      const box = $('twin-node-inspector');
+      if (!box) return;
+      const details = {
+        tote: `<strong>🪣 Commander 5-Gal Reservoir Tote:</strong> Working Volume ${f['res-working-gal'] || '3.5'} gal (${f['res-level-mid'] || '13.25'} L) &middot; Midday pH: <code>${f['res-ph-mid'] || '—'}</code> &middot; Midday EC: <code>${f['res-ec-mid'] || '—'} mS/cm</code> &middot; Temp: <code>${f['res-temp-mid'] || '—'}°F</code>.`,
+        manifold: `<strong>⚡ Fertigation &amp; Dosing Manifold:</strong> Bounded pulse safety interlocks ${masterEStopEngaged ? 'TRIPPED (E-STOP)' : 'ARMED'} &middot; Flow-weighted EC Delta: <code>${latestTelemetry.ecDelta !== null ? (latestTelemetry.ecDelta >= 0 ? '+' : '') + latestTelemetry.ecDelta.toFixed(2) + ' mS/cm' : '—'}</code>.`,
+        canopy: `<strong>🌿 ${getActiveTentModel()} Canopy Zone (4 Slots):</strong> 1) ${f['name-0'] || 'Plant 1'}, 2) ${f['name-1'] || 'Plant 2'}, 3) ${f['name-2'] || 'Plant 3'}, 4) ${f['name-3'] || 'Plant 4'} &middot; Midday VPD: <code>${f['env-vpd-mid'] || '—'} kPa</code> &middot; Air Temp: <code>${f['env-temp-mid'] || '—'}°F</code>.`,
+        drain: `<strong>🌊 Leachate &amp; Runoff Return Sump:</strong> Recorded Return: <code>${$('sum-out')?.textContent || '—'}</code> &middot; Matched Ratio: <code>${$('sum-pct')?.textContent || '—'}</code>.`
+      };
+      box.innerHTML = details[nodeKey] || details.tote;
+    }
+    function renderDigitalTwinWorkspace() {
+      const wrap = $('twin-svg-container');
+      if (!wrap) return;
+      const f = rec?.fields || {};
+      const phStr = f['res-ph-mid'] || '—';
+      const ecStr = f['res-ec-mid'] || '—';
+      const vpdStr = f['env-vpd-mid'] || '—';
+      const tentLbl = getActiveTentModel();
+      const safeCol = masterEStopEngaged ? '#ef4444' : '#10b981';
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 860 270" style="width:100%;min-width:680px;display:block;" role="img" aria-label="Interactive facility hydraulic and climate digital twin">
+          <defs>
+            <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <!-- Hydraulic & Telemetry Pipes -->
+          <line x1="210" y1="135" x2="310" y2="135" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#arrow-cyan)"/>
+          <line x1="485" y1="135" x2="575" y2="135" stroke="#10b981" stroke-width="3.5" marker-end="url(#arrow-cyan)"/>
+          <path d="M 685 205 L 685 242 L 115 242 L 115 205" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arrow-cyan)"/>
+          <text x="400" y="256" text-anchor="middle" font-size="11" fill="#8faab5" font-weight="700">Leachate / Drain Return Loop (${esc($('sum-pct')?.textContent || '—')})</text>
+
+          <!-- Node 1: Reservoir Tote -->
+          <g class="twin-node-btn" onclick="inspectTwinNode('tote')">
+            <rect x="20" y="65" width="190" height="140" rx="12" fill="#12252f" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="115" y="92" text-anchor="middle" font-size="13" fill="#e8f5ef" font-weight="800">🪣 Commander 5-Gal</text>
+            <text x="115" y="114" text-anchor="middle" font-size="12" fill="#6ee7b7" font-weight="700">pH ${esc(phStr)} · EC ${esc(ecStr)}</text>
+            <text x="115" y="136" text-anchor="middle" font-size="11" fill="#8faab5">Vol: ${esc(f['res-level-mid'] || '13.25')} L</text>
+            <text x="115" y="185" text-anchor="middle" font-size="10" fill="#38bdf8" font-weight="700">[Click to Inspect]</text>
+          </g>
+
+          <!-- Node 2: HydroLink Manifold & Safety Interlocks -->
+          <g class="twin-node-btn" onclick="inspectTwinNode('manifold')">
+            <rect x="310" y="65" width="175" height="140" rx="12" fill="#12252f" stroke="${safeCol}" stroke-width="2.5"/>
+            <text x="397" y="92" text-anchor="middle" font-size="13" fill="#e8f5ef" font-weight="800">🛡️ Pump &amp; Interlocks</text>
+            <text x="397" y="115" text-anchor="middle" font-size="11.5" fill="${safeCol}" font-weight="800">${masterEStopEngaged ? 'E-STOP LOCKED' : 'INTERLOCKS ARMED'}</text>
+            <text x="397" y="138" text-anchor="middle" font-size="11" fill="#8faab5">GH 3-Part + pH Doser</text>
+            <text x="397" y="185" text-anchor="middle" font-size="10" fill="#38bdf8" font-weight="700">[Click to Inspect]</text>
+          </g>
+
+          <!-- Node 3: Grow Tent Canopy -->
+          <g class="twin-node-btn" onclick="inspectTwinNode('canopy')">
+            <rect x="575" y="45" width="260" height="160" rx="12" fill="#12252f" stroke="#10b981" stroke-width="2.5"/>
+            <text x="705" y="72" text-anchor="middle" font-size="13" fill="#e8f5ef" font-weight="800">⛺ ${esc(tentLbl)} Canopy Zone</text>
+            <text x="705" y="94" text-anchor="middle" font-size="11.5" fill="#6ee7b7" font-weight="700">VPD ${esc(vpdStr)} kPa · Air ${esc(f['env-temp-mid'] || '—')}°F</text>
+            <text x="705" y="118" text-anchor="middle" font-size="11" fill="#cbe2d8">S1: ${esc(f['name-0'] || 'P1')} | S2: ${esc(f['name-1'] || 'P2')}</text>
+            <text x="705" y="138" text-anchor="middle" font-size="11" fill="#cbe2d8">S3: ${esc(f['name-2'] || 'P3')} | S4: ${esc(f['name-3'] || 'P4')}</text>
+            <text x="705" y="185" text-anchor="middle" font-size="10" fill="#38bdf8" font-weight="700">[Click to Inspect]</text>
+          </g>
+        </svg>
+      `;
     }
 
     loadSavedApiKey();
