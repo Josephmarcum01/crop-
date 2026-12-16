@@ -1,5 +1,5 @@
 // =========================================================================
-// js/app.js — Hydro Studio Elite v11.1 Modular Entry Point & Global Bridge
+// js/app.js — Hydro Studio Elite v12.0 Modular Entry Point & Global Bridge
 // =========================================================================
 import * as Store from './state/store.js';
 import * as JournalDB from './state/journal-db.js';
@@ -88,4 +88,5 @@ Diag.initDiagnostics();
 const loaded = Store.load();
 Sheet.render();
 if (loaded) Store.save();
-Hub.workspace('home');
+if (window.innerWidth <= 820 && !localStorage.getItem(Sheet.ENTRY_MODE_KEY)) { Sheet.setDailyEntryMode('fast'); }
+Hub.workspace('dashboard');

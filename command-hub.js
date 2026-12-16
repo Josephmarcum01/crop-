@@ -15,8 +15,8 @@ let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'funct
 
 // WORKSPACE SWITCHING, SIDEBAR & RECORDS DROPDOWN (v10.7)
     // =========================================================================
-    const ALL_WORKSPACES = ['home', 'dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
-    const PANEL_IDS = { home: 'home-hub', dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
+    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
+    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
     const DROPDOWN_WORKSPACES = ['history', 'review', 'journal'];
 
     function toggleCommandSidebar() {
@@ -45,11 +45,12 @@ let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'funct
     }
 
     function workspace(name) {
+      if (name === 'home') name = 'dashboard';
       for (const k of ALL_WORKSPACES) {
         const tabBtn = $('tab-' + k);
         if (tabBtn) { tabBtn.setAttribute('aria-pressed', String(k === name)); tabBtn.setAttribute('aria-selected', String(k === name)); }
-        const sbBtn = $('sb-' + k);
-        if (sbBtn) sbBtn.setAttribute('aria-pressed', String(k === name));
+        const mobBtn = $('mob-' + k);
+        if (mobBtn) mobBtn.setAttribute('aria-pressed', String(k === name));
         const panel = $(PANEL_IDS[k]);
         if (panel) panel.hidden = k !== name;
       }
@@ -66,8 +67,7 @@ let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'funct
         }
       }
 
-      if (name === 'home') updateHomeHubBadges();
-      else if (name === 'dashboard') dashboard();
+      if (name === 'dashboard') dashboard();
       else if (name === 'history') openHistoryRange();
       else if (name === 'review') reviewRecord();
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
