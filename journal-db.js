@@ -1,8 +1,7 @@
 // =========================================================================
 // js/state/journal-db.js — IndexedDB Photo, Video & Equipment Maintenance Store
 // =========================================================================
-import { AppState, $, esc, display, validDate, today } from './store.js';
-import { download } from '../reporting/exporters.js';
+import { AppState, $, esc, display, validDate } from './store.js';
 
 let db = new Proxy({}, { get: (_, p) => AppState.db[p], set: (_, p, v) => { AppState.db[p] = v; return true; } });
 

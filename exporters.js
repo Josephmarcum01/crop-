@@ -3,106 +3,22 @@
 // =========================================================================
 import {
   AppState, $, snapshotFields, noteFields, eventFields,
-  today, blankEvent, blank, esc, num, fmt, display, setStatus,
+  today, blankEvent, blank, esc, num, display, setStatus,
   save, validDate, validateDB, parseBackup
 } from '../state/store.js';
-import { journalEntries, journalOp, validateEntry, renderJournal } from '../state/journal-db.js';
-import { HydroEngines, scaleFor, getFlipDate, FLIP_DATE_KEY, resolveReservoirEcFieldKey } from '../engines/calculations.js';
-import { render, calculate, selectDate } from '../ui/daily-sheet.js';
+import { journalEntries, journalOp, validateEntry } from '../state/journal-db.js';
+import { HydroEngines, scaleFor, getFlipDate, FLIP_DATE_KEY } from '../engines/calculations.js';
+import { resolveReservoirEcFieldKey } from '../engines/calculations.js';
+import { render, calculate } from '../ui/daily-sheet.js';
 import { dashboard, loadDashLayout, saveDashLayout, DASH_LAYOUT_KEY } from '../ui/command-hub.js';
 import {
   loadCustomStrains, saveCustomStrains, loadHiddenStrains, saveHiddenStrains,
   renderStrainEncyclopedia
 } from '../ui/strains-ui.js';
+import { renderJournal } from '../state/journal-db.js';
 
 let db = new Proxy({}, { get: (_, p) => AppState.db[p], set: (_, p, v) => { AppState.db[p] = v; return true; } });
 let rec = new Proxy({}, { get: (_, p) => AppState.rec?.[p], set: (_, p, v) => { if (AppState.rec) AppState.rec[p] = v; return true; } });
-
-// 5. UNIFIED FULL-SYSTEM MASTER ARCHIVE (RECORDS + JOURNAL + STRAINS)
-    // =========================================================================
-    async function exportMasterArchive() {
-      try {
-        setStatus('Packaging Full Master Backup (all dates, journal photos/videos, custom & hidden strains)...');
-        const jRows = await journalEntries();
-        const masterPayload = {
-          kind: 'hydro-studio-master-archive',
-          schemaVersion: 103,
-          exportedAt: new Date().toISOString(),
-          recordsDB: db,
-          journalEntries: jRows,
-          customStrains: loadCustomStrains(),
-          hiddenBuiltinStrains: loadHiddenStrains(),
-          flipDate: getFlipDate(),
-          dashLayout: loadDashLayout()
-        };
-        download('hydro-studio-MASTER-BACKUP-' + today() + '.json', JSON.stringify(masterPayload), 'application/json');
-        setStatus(`Master Backup exported (${Object.keys(db.records).length} dates, ${jRows.length} journal items, ${loadCustomStrains().length} custom strains).`);
-      } catch (err) {
-        setStatus('Master Backup failed: ' + err.message);
-      }
-    }
-
-    async function importMasterArchive(e) {
-      const f = e.target.files[0];
-      if (!f) return;
-      try {
-        if (f.size > 600e6) throw Error('Master backup exceeds 600 MB limit.');
-        const rawParsed = JSON.parse(await f.text());
-        const parsed = HydroEngines.schema.migrateMasterArchive(rawParsed);
-        const validatedRecords = parseBackup(parsed.recordsDB);
-        const rawJournal = Array.isArray(parsed.journalEntries) ? parsed.journalEntries.map(validateEntry) : [];
-        const customArr = Array.isArray(parsed.customStrains) ? parsed.customStrains : [];
-        const hiddenArr = Array.isArray(parsed.hiddenBuiltinStrains) ? parsed.hiddenBuiltinStrains : [];
-
-        if (!confirm(`Restore Master Backup?
-• ${Object.keys(validatedRecords.records).length} Daily Measurement Date(s)
-• ${rawJournal.length} Photo & Equipment Journal Entries
-• ${customArr.length} Custom Strain(s) & ${hiddenArr.length} Hidden Strain preference(s)
-
-Matching dates/IDs will be updated while keeping non-conflicting local items.`)) {
-          return;
-        }
-
-        if (AppState.storageBlocked) {
-          setStatus('Storage conflict — reload page before restoring.');
-          return;
-        }
-
-        db = {
-          version: 7,
-          active: validatedRecords.active,
-          records: { ...db.records, ...validatedRecords.records }
-        };
-        save();
-
-        if (rawJournal.length) {
-          await journalOp('readwrite', s => { for (const r of rawJournal) s.put(r); });
-        }
-
-        const mergedCustomMap = new Map(loadCustomStrains().map(s => [s.name.toLowerCase(), s]));
-        customArr.forEach(s => { if (s && s.name) mergedCustomMap.set(s.name.toLowerCase(), s); });
-        saveCustomStrains([...mergedCustomMap.values()]);
-
-        saveHiddenStrains([...loadHiddenStrains(), ...hiddenArr]);
-
-        if (parsed.flipDate && validDate(parsed.flipDate)) {
-          localStorage.setItem(FLIP_DATE_KEY, parsed.flipDate);
-        }
-        if (parsed.dashLayout && Array.isArray(parsed.dashLayout.order)) {
-          saveDashLayout(parsed.dashLayout);
-        }
-
-        render();
-        renderStrainEncyclopedia();
-        renderJournal();
-        dashboard();
-        setStatus(`✅ Master Backup restored (${Object.keys(validatedRecords.records).length} dates & ${rawJournal.length} journal entries).`);
-      } catch (err) {
-        setStatus('Master Restore rejected: ' + err.message);
-      } finally {
-        e.target.value = '';
-      }
-    }
 
 function download(name, data, type) { const u = URL.createObjectURL(new Blob([data], { type })); const a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
     const csvCell = v => { let s = String(v ?? ''); if (/^[\s\uFEFF]*[=+\-@]/.test(s) && num(s) === null) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
@@ -132,10 +48,10 @@ function download(name, data, type) { const u = URL.createObjectURL(new Blob([da
         const x = parseBackup(JSON.parse(await f.text()));
         const conflicts = Object.keys(x.records).filter(d => Object.hasOwn(db.records, d));
         if (confirm('Import ' + Object.keys(x.records).length + ' date(s). ' + conflicts.length + ' existing date(s) will be replaced; other dates will be retained. Continue?')) {
-          if (AppState.storageBlocked) { setStatus('Storage blocked — export work and reload before importing.'); return; }
+          if (storageBlocked) { setStatus('Storage blocked — export work and reload before importing.'); return; }
           const old = db;
-          AppState.db = { version: 7, active: x.active, records: { ...db.records, ...x.records } };
-          if (!save()) { AppState.db = old; return; }
+          db = { version: 7, active: x.active, records: { ...db.records, ...x.records } };
+          if (!save()) { db = old; return; }
           render();
         }
       } catch (err) {
@@ -232,8 +148,8 @@ function download(name, data, type) { const u = URL.createObjectURL(new Blob([da
       download('measurement-history-' + today() + '.csv', '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
     };
 
-    window.addEventListener('storage', e => { if (e.key === KEY && e.newValue !== AppState.lastRaw) { AppState.storageBlocked = true; setStatus('Another tab changed records — export a backup and reload.'); } });
-    window.addEventListener('beforeunload', e => { if (!AppState.storageOK || AppState.storageBlocked) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('storage', e => { if (e.key === KEY && e.newValue !== lastRaw) { storageBlocked = true; setStatus('Another tab changed records — export a backup and reload.'); } });
+    window.addEventListener('beforeunload', e => { if (!storageOK || storageBlocked) { e.preventDefault(); e.returnValue = ''; } });
 
 // NON-DESTRUCTIVE INTEGRITY & QA SUITE
     // =========================================================================
@@ -285,7 +201,7 @@ function download(name, data, type) { const u = URL.createObjectURL(new Blob([da
       const used = rec.events.filter(e => Object.values(e).some(v => String(v).trim())).length;
       const checks = [
         ['Date validity', validDate(db.active)],
-        ['Storage writable', AppState.storageOK && !AppState.storageBlocked],
+        ['Storage writable', storageOK && !storageBlocked],
         ['PPM multiplier', scaleFor(rec.fields) !== null],
         ['Record schema', (() => { try { validateDB(db); return true; } catch { return false; } })()],
         ['Measurement range / consistency', !messages.length]
@@ -329,7 +245,6 @@ function download(name, data, type) { const u = URL.createObjectURL(new Blob([da
     // =========================================================================
 
 export {
-  download, csvCell, stepDate, filteredDates, overview, openHistoryRange,
-  drawTrend, weeklyReport, exportMasterArchive, importMasterArchive,
+  download, csvCell, exportMasterArchive, importMasterArchive,
   runChecks, runHeaderToolAction
 };

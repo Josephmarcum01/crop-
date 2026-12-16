@@ -11,18 +11,10 @@ import {
   evaluateCropSteering, renderVpdReferenceChart, syncGhSelectors,
   getFlipDate, computePlantHarvestTimeline
 } from '../engines/calculations.js';
-import { populateDiagPlantDropdown, renderDashTentRoster, getSelectedPlantContext, onDiagPlantChange } from '../engines/diagnostics.js';
-import { workspace, applyDashLayout, updateHomeHubBadges, dashboard } from './command-hub.js';
-import { overview } from '../reporting/exporters.js';
-import { findMatchingStrain } from './strains-ui.js';
+import { populateDiagPlantDropdown, renderDashTentRoster } from '../engines/diagnostics.js';
 
 let db = new Proxy({}, { get: (_, p) => AppState.db[p], set: (_, p, v) => { AppState.db[p] = v; return true; } });
 let rec = new Proxy({}, { get: (_, p) => AppState.rec?.[p], set: (_, p, v) => { if (AppState.rec) AppState.rec[p] = v; return true; } });
-let latestTelemetry = new Proxy({}, { get: (_, p) => AppState.latestTelemetry[p], set: (_, p, v) => { AppState.latestTelemetry[p] = v; return true; } });
-let errors = new Proxy([], {
-  get: (_, p) => typeof Array.prototype[p] === 'function' ? Array.prototype[p].bind(AppState.errors) : AppState.errors[p],
-  set: (_, p, v) => { AppState.errors[p] = v; return true; }
-});
 
 // FAST DAILY-ENTRY MODE (<60s CHECK-IN) & ACCESSIBILITY HELPERS
     // =========================================================================
@@ -322,6 +314,8 @@ function evaluateDriftAlerts() {
       c.innerHTML = `<div class="sub">Recorded volumes · dark input / light runoff · missing values omitted · max ${fmt(max, 0)} mL</div><svg viewBox="0 0 980 90" role="img" aria-label="Recorded water volumes by event: ${esc(srSummary)}">${parts}</svg><div class="sr-only">${esc(srSummary)}</div>`;
     }
 
+    function scaleFor(f) { const n = num(f.scale === 'custom' ? f.customScale : (f.scale || '500')); return n !== null && n > 0 && n <= 2000 ? n : null; }
+
     function selectDate(d) {
       if (!validDate(d)) { $('date').value = db.active; return; }
       db.active = d;
@@ -350,8 +344,6 @@ function evaluateDriftAlerts() {
     $('clear').onclick = () => { if (confirm('Clear this date’s measurements? Export a backup first if needed.')) { db.records[db.active] = blank(); render(); save(); } };
     $('add').onclick = () => { if (rec.events.length >= 1000) { setStatus('Event limit reached'); return; } rec.events.push(blankEvent()); renderEvents(); calculate(); save(); };
     $('irr').onclick = e => { const b = e.target.closest('[data-remove]'); if (!b) return; const i = Number(b.dataset.remove); if (Object.values(rec.events[i]).some(Boolean) && !confirm('Delete this recorded event?')) return; rec.events.splice(i, 1); renderEvents(); calculate(); save(); };
-
-const populated = r => !!r && (Object.entries(r.fields).some(([k, v]) => v.trim() && !/^(name-|week$|area$|scale$|customScale$)/.test(k)) || r.events.some(e => Object.values(e).some(v => v.trim())));
 
 // GROW TENT FOOTPRINT & SPATIAL PLACEMENT ENGINE (2x2x4 & 4x4x8)
     // =========================================================================
@@ -609,12 +601,15 @@ const populated = r => !!r && (Object.entries(r.fields).some(([k, v]) => v.trim(
     }
 
 export {
+  AppState, $, slots, env, res, rw, sub, snapshotFields, noteFields, eventFields,
+  today, blankEvent, blank, esc, num, fmt, display, setStatus,
+  save, validDate, validateDB, load, field, matrix, parseBackup,
   ENTRY_MODE_KEY, setDailyEntryMode, populateFastEntryFields,
   syncFromFastField, syncFastEvent0, autoCalcFastVpd, completeFastCheckIn,
   renderEvents, render, checked, read, calculate, evaluateDriftAlerts, draw,
-  selectDate, populated,
-  TENT_ZONES, TENT_CONFIGS, getActiveTentModel, setActiveTent,
-  autoFillTentDefault, setTentZoneSlot, openTentPadPicker, closeTentPadPicker,
-  buildTentPickerPopoverHtml, getPlantTentPositionLabel, getTentSpecSummary,
-  buildTentFloorHtml, renderTentFootprints
+  selectDate, stepDate, filteredDates, overview, openHistoryRange, drawTrend,
+  weeklyReport, reviewRecord, populated,
+  TENT_SPECS, TENT_ZONES, getActiveTentModel, getTentSpecSummary,
+  getPlantTentPositionLabel, setActiveTent, setTentZoneSlot,
+  autoFillTentDefault, handleTentPadClick, renderTentFootprints
 };

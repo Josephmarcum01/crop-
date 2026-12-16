@@ -170,6 +170,7 @@ function parseBackup(x) {
       return validateDB({ version: 7, active: x.metaDate, records: { [x.metaDate]: r } });
     }
 
+// Shared reactive state bridge so decoupled ES modules read/mutate the same active record & storage flags
 export const AppState = {
   get db() { return db; },
   set db(v) { db = v; },

@@ -7,13 +7,9 @@ import {
   getGhReservoirState, syncGhSelectors, renderGhDosingCalculator,
   computeExactRemediationDosing, computePlantHarvestTimeline
 } from './calculations.js';
-import { workspace } from '../ui/command-hub.js';
-import { render, TENT_ZONES, getPlantTentPositionLabel, getTentSpecSummary } from '../ui/daily-sheet.js';
-import { findMatchingStrain } from '../ui/strains-ui.js';
 
 let db = new Proxy({}, { get: (_, p) => AppState.db[p], set: (_, p, v) => { AppState.db[p] = v; return true; } });
 let rec = new Proxy({}, { get: (_, p) => AppState.rec?.[p], set: (_, p, v) => { if (AppState.rec) AppState.rec[p] = v; return true; } });
-let latestTelemetry = new Proxy({}, { get: (_, p) => AppState.latestTelemetry[p], set: (_, p, v) => { AppState.latestTelemetry[p] = v; return true; } });
 
 // CROP DIAGNOSTIC ENGINE LOGIC
     // =========================================================================

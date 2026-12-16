@@ -1,22 +1,18 @@
 // =========================================================================
 // js/ui/command-hub.js — Welcome Command Hub, Sidebar, Records Dropdown & Executive Ticker
 // =========================================================================
-import { AppState, $, esc, num, fmt, display, setStatus, save, validDate, blank } from '../state/store.js';
-import { selectDate, populated, calculate, renderTentFootprints, getActiveTentModel } from './daily-sheet.js';
-import { download, csvCell, filteredDates, overview, openHistoryRange, drawTrend, weeklyReport } from '../reporting/exporters.js';
-import { HydroEngines, evaluateCropSteering, reviewRecord } from '../engines/calculations.js';
+import { AppState, $, esc, num, fmt, display, setStatus, save, validDate, blank, populated, selectDate, filteredDates, overview, openHistoryRange, drawTrend, weeklyReport } from './daily-sheet.js';
+import { HydroEngines, evaluateCropSteering } from '../engines/calculations.js';
 import { populateDiagPlantDropdown, runDiagnostic } from '../engines/diagnostics.js';
-import { renderStrainEncyclopedia } from './strains-ui.js';
 import { renderJournal } from '../state/journal-db.js';
 
 let db = new Proxy({}, { get: (_, p) => AppState.db[p], set: (_, p, v) => { AppState.db[p] = v; return true; } });
 let rec = new Proxy({}, { get: (_, p) => AppState.rec?.[p], set: (_, p, v) => { if (AppState.rec) AppState.rec[p] = v; return true; } });
-let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'function' ? Array.prototype[p].bind(AppState.errors) : AppState.errors[p], set: (_, p, v) => { AppState.errors[p] = v; return true; } });
 
 // WORKSPACE SWITCHING, SIDEBAR & RECORDS DROPDOWN (v10.7)
     // =========================================================================
-    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
-    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
+    const ALL_WORKSPACES = ['home', 'dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
+    const PANEL_IDS = { home: 'home-hub', dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
     const DROPDOWN_WORKSPACES = ['history', 'review', 'journal'];
 
     function toggleCommandSidebar() {
@@ -45,12 +41,11 @@ let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'funct
     }
 
     function workspace(name) {
-      if (name === 'home') name = 'dashboard';
       for (const k of ALL_WORKSPACES) {
         const tabBtn = $('tab-' + k);
         if (tabBtn) { tabBtn.setAttribute('aria-pressed', String(k === name)); tabBtn.setAttribute('aria-selected', String(k === name)); }
-        const mobBtn = $('mob-' + k);
-        if (mobBtn) mobBtn.setAttribute('aria-pressed', String(k === name));
+        const sbBtn = $('sb-' + k);
+        if (sbBtn) sbBtn.setAttribute('aria-pressed', String(k === name));
         const panel = $(PANEL_IDS[k]);
         if (panel) panel.hidden = k !== name;
       }
@@ -67,7 +62,8 @@ let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'funct
         }
       }
 
-      if (name === 'dashboard') dashboard();
+      if (name === 'home') updateHomeHubBadges();
+      else if (name === 'dashboard') dashboard();
       else if (name === 'history') openHistoryRange();
       else if (name === 'review') reviewRecord();
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
@@ -89,6 +85,8 @@ let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'funct
     $('dash-open').onclick = () => workspace('log');
     $('dash-audit').onclick = () => $('qa').click();
     $('overviewbody').addEventListener('click', e => { if (e.target.closest('[data-date]')) workspace('log'); });
+
+    const populated = r => !!r && (Object.entries(r.fields).some(([k, v]) => v.trim() && !/^(name-|week$|area$|scale$|customScale$)/.test(k)) || r.events.some(e => Object.values(e).some(v => v.trim())));
 
 
     // =========================================================================
@@ -531,7 +529,7 @@ let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'funct
       const allSorted = Object.keys(db.records).filter(d => populated(db.records[d])).sort();
       const spanText = allSorted.length ? `Continuous span: ${allSorted[0]} → ${allSorted.at(-1)} (${allSorted.length} total recorded day${allSorted.length === 1 ? '' : 's'}) · ` : '';
       display('coverage-label', spanText + n + ' of recent 98 days active.');
-      $('dash-health').innerHTML = `<p>Storage: <strong>${AppState.storageBlocked ? 'Conflict / recovery required' : AppState.storageOK ? 'Available' : 'Unavailable'}</strong></p><p>${esc($('status').textContent)}</p><p>Backup exports are portable; browser storage is not a substitute for a backup.</p>`;
+      $('dash-health').innerHTML = `<p>Storage: <strong>${storageBlocked ? 'Conflict / recovery required' : storageOK ? 'Available' : 'Unavailable'}</strong></p><p>${esc($('status').textContent)}</p><p>Backup exports are portable; browser storage is not a substitute for a backup.</p>`;
       $('dash-recent').innerHTML = Object.keys(db.records).sort().reverse().slice(0, 7).map(d => `<button data-open-date="${d}"><span>${d}</span><span>${esc(db.records[d].fields.area || 'Unspecified area')} · ${populated(db.records[d]) ? 'Recorded' : 'Blank'}</span></button>`).join('');
       renderTentFootprints();
       renderExecutiveTicker();

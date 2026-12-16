@@ -1,10 +1,7 @@
 // =========================================================================
 // js/engines/calculations.js — Pure Agronomic Math, 4-Digit EC, VPD & GH Dosing
 // =========================================================================
-import { AppState, $, esc, num, fmt, display, setStatus, save, slots, validDate, blankEvent } from '../state/store.js';
-import { render, calculate, renderTentFootprints } from '../ui/daily-sheet.js';
-import { workspace } from '../ui/command-hub.js';
-import { runDiagnostic } from './diagnostics.js';
+import { AppState, $, esc, num, fmt, display, setStatus, save, slots } from '../state/store.js';
 
 // MODULAR TESTABLE AGRONOMIC & SCHEMA ENGINES (`window.HydroEngines`)
     // Pure, deterministic functions with zero DOM side effects
@@ -349,9 +346,9 @@ import { runDiagnostic } from './diagnostics.js';
     };
     window.HydroEngines = HydroEngines;
 
+// Reactive proxy bindings to AppState so pure & sheet calculations share active record seamlessly
 let db = new Proxy({}, { get: (_, p) => AppState.db[p], set: (_, p, v) => { AppState.db[p] = v; return true; } });
 let rec = new Proxy({}, { get: (_, p) => AppState.rec?.[p], set: (_, p, v) => { if (AppState.rec) AppState.rec[p] = v; return true; } });
-let errors = new Proxy([], { get: (_, p) => typeof Array.prototype[p] === 'function' ? Array.prototype[p].bind(AppState.errors) : AppState.errors[p], set: (_, p, v) => { AppState.errors[p] = v; return true; } });
 
 function scaleFor(f) {
   const n = num(f.scale === 'custom' ? f.customScale : (f.scale || '500'));
@@ -703,14 +700,14 @@ function measuredVpd(air, rh, leaf) {
     }
 
     $('delete-day').onclick = () => {
-      if (AppState.storageBlocked) { setStatus('Storage conflict — back up and reload first.'); return; }
+      if (storageBlocked) { setStatus('Storage conflict — back up and reload first.'); return; }
       if (!confirm('Permanently delete ' + db.active + '? Export a backup before deleting.')) return;
       const old = db, records = { ...db.records };
       delete records[db.active];
       const active = Object.keys(records).sort().at(-1) || today();
       if (!records[active]) records[active] = blank();
-      AppState.db = { version: 7, active, records };
-      if (save()) { render(); workspace('log'); } else AppState.db = old;
+      db = { version: 7, active, records };
+      if (save()) { render(); workspace('log'); } else db = old;
     };
 
     // =========================================================================
@@ -1030,6 +1027,91 @@ function measuredVpd(air, rh, leaf) {
     }
 
     // =========================================================================
+    // 5. UNIFIED FULL-SYSTEM MASTER ARCHIVE (RECORDS + JOURNAL + STRAINS)
+    // =========================================================================
+    async function exportMasterArchive() {
+      try {
+        setStatus('Packaging Full Master Backup (all dates, journal photos/videos, custom & hidden strains)...');
+        const jRows = await journalEntries();
+        const masterPayload = {
+          kind: 'hydro-studio-master-archive',
+          schemaVersion: 103,
+          exportedAt: new Date().toISOString(),
+          recordsDB: db,
+          journalEntries: jRows,
+          customStrains: loadCustomStrains(),
+          hiddenBuiltinStrains: loadHiddenStrains(),
+          flipDate: getFlipDate(),
+          dashLayout: loadDashLayout()
+        };
+        download('hydro-studio-MASTER-BACKUP-' + today() + '.json', JSON.stringify(masterPayload), 'application/json');
+        setStatus(`Master Backup exported (${Object.keys(db.records).length} dates, ${jRows.length} journal items, ${loadCustomStrains().length} custom strains).`);
+      } catch (err) {
+        setStatus('Master Backup failed: ' + err.message);
+      }
+    }
+
+    async function importMasterArchive(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 600e6) throw Error('Master backup exceeds 600 MB limit.');
+        const rawParsed = JSON.parse(await f.text());
+        const parsed = HydroEngines.schema.migrateMasterArchive(rawParsed);
+        const validatedRecords = parseBackup(parsed.recordsDB);
+        const rawJournal = Array.isArray(parsed.journalEntries) ? parsed.journalEntries.map(validateEntry) : [];
+        const customArr = Array.isArray(parsed.customStrains) ? parsed.customStrains : [];
+        const hiddenArr = Array.isArray(parsed.hiddenBuiltinStrains) ? parsed.hiddenBuiltinStrains : [];
+
+        if (!confirm(`Restore Master Backup?
+• ${Object.keys(validatedRecords.records).length} Daily Measurement Date(s)
+• ${rawJournal.length} Photo & Equipment Journal Entries
+• ${customArr.length} Custom Strain(s) & ${hiddenArr.length} Hidden Strain preference(s)
+
+Matching dates/IDs will be updated while keeping non-conflicting local items.`)) {
+          return;
+        }
+
+        if (storageBlocked) {
+          setStatus('Storage conflict — reload page before restoring.');
+          return;
+        }
+
+        db = {
+          version: 7,
+          active: validatedRecords.active,
+          records: { ...db.records, ...validatedRecords.records }
+        };
+        save();
+
+        if (rawJournal.length) {
+          await journalOp('readwrite', s => { for (const r of rawJournal) s.put(r); });
+        }
+
+        const mergedCustomMap = new Map(loadCustomStrains().map(s => [s.name.toLowerCase(), s]));
+        customArr.forEach(s => { if (s && s.name) mergedCustomMap.set(s.name.toLowerCase(), s); });
+        saveCustomStrains([...mergedCustomMap.values()]);
+
+        saveHiddenStrains([...loadHiddenStrains(), ...hiddenArr]);
+
+        if (parsed.flipDate && validDate(parsed.flipDate)) {
+          localStorage.setItem(FLIP_DATE_KEY, parsed.flipDate);
+        }
+        if (parsed.dashLayout && Array.isArray(parsed.dashLayout.order)) {
+          saveDashLayout(parsed.dashLayout);
+        }
+
+        render();
+        renderStrainEncyclopedia();
+        renderJournal();
+        dashboard();
+        setStatus(`✅ Master Backup restored (${Object.keys(validatedRecords.records).length} dates & ${rawJournal.length} journal entries).`);
+      } catch (err) {
+        setStatus('Master Restore rejected: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    }
 
     const LITERS_PER_GAL = 3.785411784;
     const GH_FLORA_SCHEDULE = {
@@ -1342,7 +1424,7 @@ export {
   resolveReservoirEcFieldKey, executeProtectedEcTransfer, transferEcToDailyLog,
   confirmEcOverwrite, transferEcToNextBlankRow,
   VPD_CHART_TEMPS_C, VPD_CHART_RHS, toggleVpdReferenceChart, calculateDliFromPpfd,
-  applyVpdPresetToReference, renderVpdReferenceChart, measuredVpd, reviewRecord,
+  applyVpdPresetToReference, renderVpdReferenceChart, measuredVpd,
   ML_PER_TSP, ML_PER_TBSP, ML_PER_FLOZ, formatFraction, mlToUsMeasure, fmtDoseDual,
   FLIP_DATE_KEY, getFlipDate, setFlipDate, parseFlowerWindowDays, addDaysToIso,
   computePlantHarvestTimeline, evaluateCropSteering, renderTopOffCalculator,

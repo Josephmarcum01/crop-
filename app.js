@@ -1,5 +1,5 @@
 // =========================================================================
-// js/app.js — Hydro Studio Elite v12.0 Modular Entry Point & Global Bridge
+// js/app.js — Hydro Studio Elite v11.0 Modular Entry Point & Global Bridge
 // =========================================================================
 import * as Store from './state/store.js';
 import * as JournalDB from './state/journal-db.js';
@@ -10,6 +10,7 @@ import * as Sheet from './ui/daily-sheet.js';
 import * as Strains from './ui/strains-ui.js';
 import * as Reporting from './reporting/exporters.js';
 
+// Expose global APIs for HTML inline `onclick` / `onchange` / `oninput` attributes & console QA
 Object.assign(window, {
   HydroEngines: Calc.HydroEngines,
   AppState: Store.AppState,
@@ -33,8 +34,7 @@ Object.assign(window, {
   setActiveTent: Sheet.setActiveTent,
   setTentZoneSlot: Sheet.setTentZoneSlot,
   autoFillTentDefault: Sheet.autoFillTentDefault,
-  openTentPadPicker: Sheet.openTentPadPicker,
-  closeTentPadPicker: Sheet.closeTentPadPicker,
+  handleTentPadClick: Sheet.handleTentPadClick,
   toggleVpdReferenceChart: Calc.toggleVpdReferenceChart,
   calculateDliFromPpfd: Calc.calculateDliFromPpfd,
   applyVpdPresetToReference: Calc.applyVpdPresetToReference,
@@ -78,15 +78,16 @@ Object.assign(window, {
   renderStrainEncyclopedia: Strains.renderStrainEncyclopedia,
   assignStrainToSlot: Strains.assignStrainToSlot,
   triageStrainInDiagnostics: Strains.triageStrainInDiagnostics,
-  deleteStrainEntry: Strains.deleteStrainEntry,
+  hideBuiltinStrain: Strains.hideBuiltinStrain,
+  deleteCustomStrain: Strains.deleteCustomStrain,
   runHeaderToolAction: Reporting.runHeaderToolAction
 });
 
+// Bootstrap Application
 Diag.loadSavedApiKey();
 Hub.initDashDragAndDrop();
 Diag.initDiagnostics();
 const loaded = Store.load();
 Sheet.render();
 if (loaded) Store.save();
-if (window.innerWidth <= 820 && !localStorage.getItem(Sheet.ENTRY_MODE_KEY)) { Sheet.setDailyEntryMode('fast'); }
-Hub.workspace('dashboard');
+Hub.workspace('home');

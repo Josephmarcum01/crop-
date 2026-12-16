@@ -1,11 +1,8 @@
 // =========================================================================
 // js/ui/strains-ui.js — 58-Cultivar Strain Encyclopedia & Live AI Lookup
 // =========================================================================
-import { AppState, $, esc, display, setStatus, save, today } from '../state/store.js';
+import { AppState, $, esc, display, setStatus, save } from '../state/store.js';
 import { render } from './daily-sheet.js';
-import { workspace } from './command-hub.js';
-import { populateDiagPlantDropdown, syncLogToDiagnostic } from '../engines/diagnostics.js';
-import { download } from '../reporting/exporters.js';
 
 let db = new Proxy({}, { get: (_, p) => AppState.db[p], set: (_, p, v) => { AppState.db[p] = v; return true; } });
 let rec = new Proxy({}, { get: (_, p) => AppState.rec?.[p], set: (_, p, v) => { if (AppState.rec) AppState.rec[p] = v; return true; } });
@@ -1409,8 +1406,8 @@ let rec = new Proxy({}, { get: (_, p) => AppState.rec?.[p], set: (_, p, v) => { 
 export {
   CUSTOM_STRAINS_KEY, HIDDEN_STRAINS_KEY, BUILTIN_STRAINS,
   loadHiddenStrains, saveHiddenStrains, loadCustomStrains, saveCustomStrains,
-  getAllStrains, findMatchingStrain, deleteStrainEntry, restoreHiddenBuiltinStrains,
+  getAllStrains, findMatchingStrain, hideBuiltinStrain, restoreHiddenBuiltinStrains,
   removeAllAutoflowerStrains, toggleCustomStrainForm, assignStrainToSlot,
-  triageStrainInDiagnostics, exportStrainsJSON, importStrainsJSON,
+  triageStrainInDiagnostics, deleteCustomStrain, exportStrainsJSON, importStrainsJSON,
   previewStrainRecognition, researchStrainWithAI, renderStrainEncyclopedia
 };
