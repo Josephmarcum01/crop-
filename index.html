@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 9.9 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 10.1 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1254,7 +1254,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 09.9</strong>
+      <strong>HYDRO STUDIO / 10.1</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -2024,7 +2024,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v9.9 / continuous grow record</div>
+      <div class="sub">v10.1 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -2486,8 +2486,8 @@
 
       display('sum-in-chem', inChemDisplay);
       display('sum-out-chem', outChemDisplay);
-      display('sum-in', ni ? fmt(ins, 0) + ' mL' : '—');
-      display('sum-out', no ? fmt(outs, 0) + ' mL' : '—');
+      display('sum-in', ni ? `${fmt(ins, 0)} mL (${(ins / 29.5735).toFixed(1)} fl oz)` : '—');
+      display('sum-out', no ? `${fmt(outs, 0)} mL (${(outs / 29.5735).toFixed(1)} fl oz)` : '—');
       display('sum-pct', pct + (nm ? ` (${nm} rows; ${fmt(mi, 0)} mL paired)` : ''));
       display('sum-ec', delta === null ? '—' : `${delta >= 0 ? '+' : ''}${fmt(delta, 2)} mS/cm`);
       display('sum-vpd', midVpd === null ? '—' : `${fmt(midVpd, 2)} kPa`);
@@ -3589,6 +3589,68 @@
     // GENERAL HYDROPNICS FLORA SERIES 3-PART FEED PROGRAM & DOSING CALCULATOR
     // Official GH FloraMicro / FloraGro / FloraBloom ml/gal (3.78541 L/gal)
     // =========================================================================
+    // =========================================================================
+    // US LIQUID MEASUREMENT CONVERTER (mL -> tsp / tbsp / fl oz)
+    // =========================================================================
+    const ML_PER_TSP = 4.92892159;
+    const ML_PER_TBSP = 14.7867648;
+    const ML_PER_FLOZ = 29.5735296;
+
+    function formatFraction(val) {
+      const whole = Math.floor(val + 1e-6);
+      const rem = val - whole;
+      const fracs = [
+        [0, ''],
+        [0.125, '⅛'],
+        [0.25, '¼'],
+        [0.333, '⅓'],
+        [0.375, '⅜'],
+        [0.5, '½'],
+        [0.625, '⅝'],
+        [0.667, '⅔'],
+        [0.75, '¾'],
+        [0.875, '⅞'],
+        [1, '']
+      ];
+      let best = fracs[0], bestDiff = 99;
+      for (const f of fracs) {
+        const d = Math.abs(rem - f[0]);
+        if (d < bestDiff) { bestDiff = d; best = f; }
+      }
+      if (best[0] === 1) return String(whole + 1);
+      if (whole === 0) return best[1] || '0';
+      return best[1] ? `${whole} ${best[1]}` : String(whole);
+    }
+
+    function mlToUsMeasure(ml) {
+      const v = Number(ml);
+      if (!Number.isFinite(v) || v <= 0) return '0 tsp';
+      const tsp = v / ML_PER_TSP;
+      const tbsp = v / ML_PER_TBSP;
+      const floz = v / ML_PER_FLOZ;
+
+      if (v < 14.8) {
+        // Under 1 tbsp -> show tsp (and drops/eighths for tiny pH doses)
+        const tspStr = tsp < 0.2 ? `${(tsp).toFixed(2)} tsp` : `${formatFraction(tsp)} tsp`;
+        return tspStr;
+      }
+      if (v < 44.3) {
+        // 1 tbsp to 1.5 fl oz -> show tbsp + tsp + fl oz
+        const tbspStr = `${formatFraction(tbsp)} tbsp`;
+        const tspStr = `${formatFraction(tsp)} tsp`;
+        return `${tbspStr} / ${tspStr} (${floz.toFixed(2)} fl oz)`;
+      }
+      // Larger volumes -> show fl oz + tbsp
+      const tbspStr = `${formatFraction(tbsp)} tbsp`;
+      return `${floz.toFixed(2)} fl oz (${tbspStr})`;
+    }
+
+    function fmtDoseDual(ml) {
+      const v = Number(ml);
+      if (!Number.isFinite(v) || v <= 0) return '0 mL (0 tsp)';
+      return `${v.toFixed(1)} mL [${mlToUsMeasure(v)}]`;
+    }
+
     const LITERS_PER_GAL = 3.785411784;
     const GH_FLORA_SCHEDULE = {
       g1: {
@@ -3762,11 +3824,11 @@
               <span class="mono" style="font-size:11px;color:var(--calc-ink);font-weight:700;">Target EC: ${st.ecMin.toFixed(1)}–${st.ecMax.toFixed(1)} mS/cm (${st.ppm500} PPM · ${st.nPpm} ppm N)</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;font-weight:700;">
-              <span style="background:#f3e8ff;color:#581c87;padding:2px 8px;border-radius:6px;">1️⃣ FloraMicro: ${st.microMl} mL <small style="font-weight:400;">(${st.perGal.micro} ml/gal)</small></span>
-              <span style="background:#dcfce7;color:#14532d;padding:2px 8px;border-radius:6px;">2️⃣ FloraGro: ${st.groMl} mL <small style="font-weight:400;">(${st.perGal.gro} ml/gal)</small></span>
-              <span style="background:#fce7f3;color:#831843;padding:2px 8px;border-radius:6px;">3️⃣ FloraBloom: ${st.bloomMl} mL <small style="font-weight:400;">(${st.perGal.bloom} ml/gal)</small></span>
+              <span style="background:#f3e8ff;color:#581c87;padding:3px 8px;border-radius:6px;">1️⃣ FloraMicro: ${fmtDoseDual(st.microMl)} <small style="font-weight:400;">(${st.perGal.micro} ml/gal)</small></span>
+              <span style="background:#dcfce7;color:#14532d;padding:3px 8px;border-radius:6px;">2️⃣ FloraGro: ${fmtDoseDual(st.groMl)} <small style="font-weight:400;">(${st.perGal.gro} ml/gal)</small></span>
+              <span style="background:#fce7f3;color:#831843;padding:3px 8px;border-radius:6px;">3️⃣ FloraBloom: ${fmtDoseDual(st.bloomMl)} <small style="font-weight:400;">(${st.perGal.bloom} ml/gal)</small></span>
             </div>
-            <div class="sub" style="font-size:10.5px;margin-top:4px;">Mix <strong>FloraMicro</strong> into fresh water first, stir well, then add <strong>FloraGro</strong>, then <strong>FloraBloom</strong> before adjusting pH to 5.7–6.0.</div>
+            <div class="sub" style="font-size:10.5px;margin-top:4px;">US Quick Guide: <strong>1 tsp</strong> ≈ 5 mL &middot; <strong>1 tbsp</strong> = 3 tsp (≈ 15 mL) &middot; <strong>1 fl oz</strong> = 2 tbsp (≈ 30 mL). Mix <strong>FloraMicro</strong> first, then <strong>FloraGro</strong>, then <strong>FloraBloom</strong>.</div>
           `;
         }
       }
@@ -3794,10 +3856,10 @@
         phDiff = +(curResPh - targetPh).toFixed(2);
         if (curResPh > 6.05) {
           phMlEstimate = Math.max(0.2, +((phDiff * 0.70) * st.gal).toFixed(1));
-          phAction = `Tank pH is <strong>${curResPh.toFixed(2)}</strong> → Add <strong>${phMlEstimate} mL GH pH Down</strong> to your ${st.gal.toFixed(1)}-gal tote (dose <strong>${+(phMlEstimate * 0.65).toFixed(1)} mL</strong> first, circulate 15 min, re-test to hit 5.8–5.9).`;
+          phAction = `Tank pH is <strong>${curResPh.toFixed(2)}</strong> → Add <strong>${fmtDoseDual(phMlEstimate)} GH pH Down</strong> to your ${st.gal.toFixed(1)}-gal tote (start with <strong>${fmtDoseDual(+(phMlEstimate * 0.65).toFixed(1))}</strong>, circulate 15 min, re-test to hit 5.8–5.9).`;
         } else if (curResPh < 5.60) {
           phMlEstimate = Math.max(0.2, +((Math.abs(phDiff) * 0.75) * st.gal).toFixed(1));
-          phAction = `Tank pH is <strong>${curResPh.toFixed(2)}</strong> → Add <strong>${phMlEstimate} mL GH pH Up</strong> to your ${st.gal.toFixed(1)}-gal tote (dose <strong>${+(phMlEstimate * 0.65).toFixed(1)} mL</strong> first, circulate 15 min, re-test to hit 5.8–5.9).`;
+          phAction = `Tank pH is <strong>${curResPh.toFixed(2)}</strong> → Add <strong>${fmtDoseDual(phMlEstimate)} GH pH Up</strong> to your ${st.gal.toFixed(1)}-gal tote (start with <strong>${fmtDoseDual(+(phMlEstimate * 0.65).toFixed(1))}</strong>, circulate 15 min, re-test to hit 5.8–5.9).`;
         } else {
           phAction = `✅ Tank pH (<strong>${curResPh.toFixed(2)}</strong>) is already in the 5.60–6.05 hydro sweet spot—no acid/base dosing needed.`;
         }
@@ -3839,7 +3901,7 @@
           diagNudgeNote = ' (+15% FloraMicro + 2–3 ml/gal CALiMAGic)';
         }
 
-        ecAction = `Raise Tank EC by <strong>+${ecGap.toFixed(2)} mS/cm</strong> (${curEc.toFixed(2)} → ${st.targetEcMid.toFixed(2)} mS/cm) in your <strong>${st.gal.toFixed(1)} gal</strong> tote: add <strong>${addMicro} mL FloraMicro</strong> → <strong>${addGro} mL FloraGro</strong> → <strong>${addBloom} mL FloraBloom</strong>${diagNudgeNote}.`;
+        ecAction = `Raise Tank EC by <strong>+${ecGap.toFixed(2)} mS/cm</strong> (${curEc.toFixed(2)} → ${st.targetEcMid.toFixed(2)} mS/cm) in your <strong>${st.gal.toFixed(1)} gal</strong> tote: add <strong>${fmtDoseDual(addMicro)} FloraMicro</strong> → <strong>${fmtDoseDual(addGro)} FloraGro</strong> → <strong>${fmtDoseDual(addBloom)} FloraBloom</strong>${diagNudgeNote}.`;
       } else {
         ecAction = `✅ Tank EC (<strong>${curEc.toFixed(2)} mS/cm</strong>) matches ${st.weekLabel} target (${st.ecMin.toFixed(1)}–${st.ecMax.toFixed(1)} mS/cm).`;
       }
@@ -3880,9 +3942,9 @@
             <span class="mono" style="font-size:11px;color:var(--calc-ink);font-weight:700;">Target ${st.ecMin.toFixed(1)}–${st.ecMax.toFixed(1)} mS/cm (${st.ppm500} PPM)</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;font-weight:700;font-size:11.5px;">
-            <span style="background:#f3e8ff;color:#581c87;padding:2px 7px;border-radius:5px;">FloraMicro: ${st.microMl} mL</span>
-            <span style="background:#dcfce7;color:#14532d;padding:2px 7px;border-radius:5px;">FloraGro: ${st.groMl} mL</span>
-            <span style="background:#fce7f3;color:#831843;padding:2px 7px;border-radius:5px;">FloraBloom: ${st.bloomMl} mL</span>
+            <span style="background:#f3e8ff;color:#581c87;padding:2px 7px;border-radius:5px;">FloraMicro: ${fmtDoseDual(st.microMl)}</span>
+            <span style="background:#dcfce7;color:#14532d;padding:2px 7px;border-radius:5px;">FloraGro: ${fmtDoseDual(st.groMl)}</span>
+            <span style="background:#fce7f3;color:#831843;padding:2px 7px;border-radius:5px;">FloraBloom: ${fmtDoseDual(st.bloomMl)}</span>
           </div>
         </div>
         <div style="background:#fff;border:1px solid #9ecbb2;border-left:3.5px solid #165b47;border-radius:7px;padding:8px 10px;line-height:1.45;">
@@ -6482,9 +6544,11 @@
       setStatus('Placed Slots 1–4 into Back-Left, Back-Right, Front-Left, and Front-Right.');
     }
 
+    let activeTentPicker = null; // { zoneKey, containerId }
+
     function setTentZoneSlot(zoneKey, slotVal) {
       if (!rec) return;
-      // If another corner already holds this same slot index, swap or clear it so a plant isn't duplicated in two places
+      // Only swap if another corner holds this same slot index; never steal silently during cycling
       if (slotVal !== '') {
         for (const z of TENT_ZONES) {
           if (z.key !== zoneKey && rec.fields[z.key] === slotVal) {
@@ -6493,12 +6557,13 @@
         }
       }
       rec.fields[zoneKey] = slotVal;
+      activeTentPicker = null;
       save();
       renderTentFootprints();
       if (!$('diagnostic').hidden) runDiagnostic();
     }
 
-    function cycleTentPad(zoneKey, selectForDiag = false) {
+    function openTentPadPicker(zoneKey, containerId, selectForDiag = false) {
       if (!rec) return;
       const cur = rec.fields[zoneKey] ?? '';
       if (selectForDiag && cur !== '') {
@@ -6510,9 +6575,65 @@
           return;
         }
       }
-      const order = ['0', '1', '2', '3', ''];
-      const nextIdx = (order.indexOf(cur) + 1) % order.length;
-      setTentZoneSlot(zoneKey, order[nextIdx]);
+      if (activeTentPicker && activeTentPicker.zoneKey === zoneKey && activeTentPicker.containerId === containerId) {
+        activeTentPicker = null;
+      } else {
+        activeTentPicker = { zoneKey, containerId };
+      }
+      renderTentFootprints();
+    }
+
+    function closeTentPadPicker() {
+      activeTentPicker = null;
+      renderTentFootprints();
+    }
+
+    function buildTentPickerPopoverHtml() {
+      if (!activeTentPicker || !rec) return '';
+      const zoneObj = TENT_ZONES.find(z => z.key === activeTentPicker.zoneKey);
+      if (!zoneObj) return '';
+      const curVal = rec.fields[zoneObj.key] ?? '';
+
+      // Map which corner each slot currently occupies
+      const slotLocationMap = {};
+      for (const z of TENT_ZONES) {
+        const v = rec.fields[z.key] ?? '';
+        if (['0', '1', '2', '3'].includes(v)) slotLocationMap[v] = z.short;
+      }
+
+      const slotBtns = ['0', '1', '2', '3'].map(idxStr => {
+        const idx = Number(idxStr);
+        const name = (rec.fields['name-' + idx] || '').trim() || `Plant ${idx + 1}`;
+        const where = slotLocationMap[idxStr];
+        const isCurrent = curVal === idxStr;
+        const statusTag = isCurrent
+          ? 'Current'
+          : (where ? `In ${where} (swap)` : 'Unassigned');
+        const btnBg = isCurrent
+          ? '#165b47'
+          : (!where ? '#ecfdf5' : '#fff');
+        const btnColor = isCurrent ? '#fff' : '#0f352b';
+        const borderCol = !where ? '#10b981' : '#b4c9bf';
+        return `<button type="button" onclick="setTentZoneSlot('${zoneObj.key}', '${idxStr}')"
+          style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:6px 9px;min-height:34px;border:1.5px solid ${borderCol};border-radius:7px;background:${btnBg};color:${btnColor};font-size:12px;text-align:left;">
+          <span><strong>Slot ${idx + 1}:</strong> ${esc(name)}</span>
+          <span class="mono" style="font-size:10px;opacity:0.88;">${esc(statusTag)}</span>
+        </button>`;
+      }).join('');
+
+      return `<div style="margin-top:8px;background:#fff;border:2px solid #165b47;border-radius:10px;padding:9px 10px;box-shadow:0 6px 18px rgba(9,34,27,0.16);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:12px;color:var(--ink);">📍 Assign ${esc(zoneObj.label)} Pad</strong>
+          <button type="button" onclick="closeTentPadPicker()" style="min-height:24px;padding:1px 7px;font-size:11px;">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${slotBtns}
+          <button type="button" onclick="setTentZoneSlot('${zoneObj.key}', '')"
+            style="width:100%;padding:5px 9px;min-height:30px;border:1px dashed #9eb5a8;border-radius:7px;background:#f8faf9;color:var(--muted);font-size:11.5px;">
+            Clear Pad (Set Empty)
+          </button>
+        </div>
+      </div>`;
     }
 
     function getPlantTentPositionLabel(slotIdx) {
@@ -6535,7 +6656,7 @@
       return { ...cfg, model, fullMapString: mapParts.join(' | ') };
     }
 
-    function buildTentFloorHtml(isDiagMode = false) {
+    function buildTentFloorHtml(isDiagMode = false, containerId = 'dash') {
       const diagSelVal = $('diag-plant-select')?.value || 'all';
       const padsHtml = TENT_ZONES.map(z => {
         const idxStr = rec?.fields?.[z.key] ?? '';
@@ -6543,8 +6664,9 @@
         const idx = hasPlant ? Number(idxStr) : null;
         const name = hasPlant ? ((rec?.fields?.['name-' + idx] || '').trim() || `Plant ${idx + 1}`) : 'Empty Pad';
         const isSelectedInDiag = isDiagMode && hasPlant && diagSelVal === ('slot-' + idx);
-        const subText = hasPlant ? `Slot ${idx + 1}` : 'Tap to assign';
-        return `<button type="button" class="tent-pad ${hasPlant ? 'occupied' : ''} ${isSelectedInDiag ? 'selected-triage' : ''}" onclick="cycleTentPad('${z.key}', ${isDiagMode})" title="${esc(z.label)}: ${esc(name)}">
+        const isPickingThis = activeTentPicker && activeTentPicker.zoneKey === z.key && activeTentPicker.containerId === containerId;
+        const subText = hasPlant ? `Slot ${idx + 1}` : 'Tap to choose';
+        return `<button type="button" class="tent-pad ${hasPlant ? 'occupied' : ''} ${isSelectedInDiag || isPickingThis ? 'selected-triage' : ''}" onclick="openTentPadPicker('${z.key}', '${containerId}', ${isDiagMode})" title="${esc(z.label)}: ${esc(name)}">
           <span class="tent-pad-pos">${esc(z.short)}</span>
           <span class="tent-pad-plant">${esc(name)}</span>
           <span class="tent-pad-sub">${esc(subText)}</span>
@@ -6567,24 +6689,23 @@
         if (b4) b4.setAttribute('aria-pressed', String(model === '4x4x8'));
       }
 
-      // Render floors
-      const dailyFloor = $('daily-tent-floor');
-      if (dailyFloor) {
-        dailyFloor.className = 'tent-floor' + (model === '4x4x8' ? ' tent-4x4' : '');
-        dailyFloor.innerHTML = buildTentFloorHtml(false);
-      }
+      const renderFloorWithPicker = (elId, isDiag, cid) => {
+        const floorEl = $(elId);
+        if (!floorEl) return;
+        floorEl.className = 'tent-floor' + (model === '4x4x8' ? ' tent-4x4' : '');
+        floorEl.innerHTML = buildTentFloorHtml(isDiag, cid);
+        let popSlot = $(elId + '-picker-slot');
+        if (!popSlot) {
+          popSlot = document.createElement('div');
+          popSlot.id = elId + '-picker-slot';
+          floorEl.insertAdjacentElement('afterend', popSlot);
+        }
+        popSlot.innerHTML = (activeTentPicker && activeTentPicker.containerId === cid) ? buildTentPickerPopoverHtml() : '';
+      };
 
-      const diagFloor = $('diag-tent-floor');
-      if (diagFloor) {
-        diagFloor.className = 'tent-floor' + (model === '4x4x8' ? ' tent-4x4' : '');
-        diagFloor.innerHTML = buildTentFloorHtml(true);
-      }
-
-      const dashFloor = $('dash-tent-floor');
-      if (dashFloor) {
-        dashFloor.className = 'tent-floor' + (model === '4x4x8' ? ' tent-4x4' : '');
-        dashFloor.innerHTML = buildTentFloorHtml(false);
-      }
+      renderFloorWithPicker('daily-tent-floor', false, 'daily');
+      renderFloorWithPicker('diag-tent-floor', true, 'diag');
+      renderFloorWithPicker('dash-tent-floor', false, 'dash');
 
       display('tent-dim-badge', cfg.label);
       display('tent-agronomy-tip', cfg.agronomyTip);
