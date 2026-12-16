@@ -4522,6 +4522,7 @@
           }
           return rows.sort((a, b) => b.score - a.score || b.uptakeMl - a.uptakeMl);
         }
+      },
       instrumentation: {
         evaluateCalibrationStatus(lastCalIso, intervalDays = 14, refIso = today()) {
           if (!lastCalIso || !validDate(lastCalIso)) {
