@@ -2888,10 +2888,13 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <input type="text" id="ai-strain-query" oninput="previewStrainRecognition(this.value)"
-          placeholder="Type any cultivar name (e.g. Strawberry Diesel, Permanent Marker, Jealousy, RS11)..."
+          placeholder="Type any cultivar or cross (e.g. Strawberry Cough x Super Sour Diesel Haze, Permanent Marker)..."
           style="flex:1;min-width:240px;min-height:38px;padding:6px 10px;border:1px solid #274656;border-radius:6px;background:#13242e;font-size:13px;" />
-        <button type="button" id="btn-ai-research-strain" class="primary" onclick="researchStrainWithAI()" style="min-height:38px;">
+        <button type="button" id="btn-ai-research-strain" class="primary" onclick="researchStrainWithAI(false)" style="min-height:38px;">
           🔍 Recognize / Lookup Cultivar
+        </button>
+        <button type="button" id="btn-ai-force-add-strain" hidden onclick="researchStrainWithAI(true)" style="min-height:38px;background:#13242e;border-color:#34d399;color:#6ee7b7;" title="Bypass partial match and fetch/add this exact new cross">
+          ✨ Fetch &amp; Add as New
         </button>
       </div>
       <div id="ai-strain-status" class="sub" role="status" style="margin-top:6px;"></div>
@@ -9118,19 +9121,22 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       }).join('');
     }
 
-    function findMatchingStrain(query) {
+    function findMatchingStrain(query, exactOnly = false) {
       const clean = String(query || '').trim().toLowerCase();
       if (!clean) return null;
       const all = getAllStrains();
-      // 1. Exact name match
+      // 1. Exact full name match
       let hit = all.find(s => s.name.toLowerCase() === clean);
       if (hit) return hit;
       // 2. Base name before parentheses matches (e.g., "gg4" matches "GG4 (Original Glue)")
       hit = all.find(s => s.name.toLowerCase().split('(')[0].trim() === clean);
       if (hit) return hit;
-      // 3. Partial substring match if query is at least 4 characters
-      if (clean.length >= 4) {
-        hit = all.find(s => s.name.toLowerCase().includes(clean) || clean.includes(s.name.toLowerCase().split('(')[0].trim()));
+      if (exactOnly) return null;
+
+      // 3. Partial match ONLY when query is a short prefix/substring of an existing strain (NOT when query is a multi-strain cross containing "x" or "/")
+      const isCrossQuery = /\s+[x×\/]\s+/i.test(clean);
+      if (!isCrossQuery && clean.length >= 4) {
+        hit = all.find(s => s.name.toLowerCase().includes(clean));
         if (hit) return hit;
       }
       return null;
@@ -9139,38 +9145,57 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
     function previewStrainRecognition(val) {
       const q = String(val || '').trim();
       const btn = $('btn-ai-research-strain');
+      const forceBtn = $('btn-ai-force-add-strain');
       if (!q) {
         display('ai-strain-status', '');
         if (btn) btn.textContent = '🔍 Recognize / Lookup Cultivar';
+        if (forceBtn) forceBtn.hidden = true;
         return;
       }
-      const match = findMatchingStrain(q);
-      if (match) {
-        display('ai-strain-status', `✅ Recognized in Encyclopedia: "${match.name}" (${match.lineage} · ${match.flower}) — tap button to open card.`);
-        if (btn) btn.textContent = `📖 Open "${match.name}"`;
+      const exactHit = findMatchingStrain(q, true);
+      const partialHit = exactHit ? null : findMatchingStrain(q, false);
+
+      if (exactHit) {
+        display('ai-strain-status', `✅ Exact Match in Library: "${exactHit.name}" (${exactHit.lineage} · ${exactHit.flower})`);
+        if (btn) btn.textContent = `📖 Open "${exactHit.name}"`;
+        if (forceBtn) forceBtn.hidden = true;
+      } else if (partialHit) {
+        display('ai-strain-status', `ℹ️ Similar cultivar found: "${partialHit.name}" — open it, or click "Fetch & Add as New" to add "${q}".`);
+        if (btn) btn.textContent = `📖 Open "${partialHit.name}"`;
+        if (forceBtn) {
+          forceBtn.hidden = false;
+          forceBtn.textContent = `✨ Fetch & Add "${q.slice(0, 26)}${q.length > 26 ? '…' : ''}"`;
+        }
       } else {
-        display('ai-strain-status', `🆕 Not yet in local library — tap button to auto-fetch genetics & hydro profile via Gemini AI.`);
+        display('ai-strain-status', `🆕 "${q}" is not in your library yet — tap to fetch genetics & hydro profile via Gemini AI (or use + Manual Entry).`);
         if (btn) btn.textContent = '✨ Fetch & Save with AI';
+        if (forceBtn) forceBtn.hidden = true;
       }
     }
 
-    async function researchStrainWithAI() {
+    async function researchStrainWithAI(forceNew = false) {
       const query = ($('ai-strain-query')?.value || '').trim();
       if (!query) {
-        display('ai-strain-status', '⚠️ Type a cultivar name first (e.g. Strawberry Diesel, Permanent Marker, or Jealousy).');
+        display('ai-strain-status', '⚠️ Type a cultivar name first (e.g. Strawberry Cough x Super Sour Diesel Haze).');
         $('ai-strain-query')?.focus();
         return;
       }
 
-      // First: recognize existing cultivar immediately without re-adding or calling the API
-      const recognized = findMatchingStrain(query);
-      if (recognized) {
+      // Check exact match first; only use partial match if forceNew is false
+      const exactMatch = findMatchingStrain(query, true);
+      const recognized = exactMatch || (!forceNew ? findMatchingStrain(query, false) : null);
+
+      if (recognized && (!forceNew || exactMatch)) {
         $('strain-search').value = recognized.name;
         $('strain-filter-type').value = 'all';
         $('strain-filter-terp').value = 'all';
         renderStrainEncyclopedia();
-        display('ai-strain-status', `✅ Recognized "${recognized.name}" (${recognized.lineage}) — displayed below.`);
-        setStatus(`Recognized "${recognized.name}" in Strain Encyclopedia.`);
+        if (exactMatch) {
+          display('ai-strain-status', `✅ Recognized "${recognized.name}" (${recognized.lineage}) — displayed below.`);
+        } else {
+          display('ai-strain-status', `📖 Showing similar match "${recognized.name}". Want "${query}" added separately? Click "✨ Fetch & Add as New" above.`);
+        }
+        setStatus(`Showing "${recognized.name}" in Strain Encyclopedia.`);
         return;
       }
 
