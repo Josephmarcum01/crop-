@@ -1,4 +1,4 @@
-const CACHE = 'hydro-studio-elite-10-3-agronomy-suite';
+const CACHE = 'hydro-studio-elite-10-5-ec-converter';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

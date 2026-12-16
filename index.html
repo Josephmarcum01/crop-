@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 10.3 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 10.5 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -20,7 +20,7 @@
       --accent-soft: #d1fae5;
       --line: #d4e2db;
       --line-strong: #b4c9bf;
-      --muted: #526860;
+      --muted: #3d524a;
       --bg: #eef3f0;
       --paper: #ffffff;
       --wash: #f2f8f5;
@@ -1162,6 +1162,93 @@
       z-index: 3;
     }
 
+
+    /* =========================================================================
+       PROVENANCE BADGE SYSTEM (MEASURED / CALCULATED / AI / MISSING)
+       ========================================================================= */
+    .prov-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .prov-measured { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .prov-calc     { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+    .prov-ai       { background: #f3e8ff; color: #581c87; border-color: #d8b4fe; }
+    .prov-missing  { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+
+    /* =========================================================================
+       FAST DAILY-ENTRY MODE (<60s RAPID CHECK-IN)
+       ========================================================================= */
+    .fast-entry-card {
+      border: 2px solid #165b47;
+      border-radius: 14px;
+      background: linear-gradient(165deg, #ffffff 0%, #f1f8f4 100%);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .fast-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .fast-field {
+      background: #fff;
+      border: 1.5px solid #b4c9bf;
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fast-field:focus-within {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .fast-field label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .fast-field input, .fast-field select {
+      width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border: 1px solid #9eb5a8;
+      border-radius: 7px;
+      background: #fafcfb;
+      color: var(--ink-dark);
+    }
+    .fast-field input:focus { background: #fff; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     /* =========================================================================
        MOBILE / ANDROID RESPONSIVE BREAKPOINTS
        ========================================================================= */
@@ -1169,7 +1256,7 @@
       header { position: static; padding: 12px; }
       header strong { font-size: 16px; }
       .history { padding: 8px 12px; }
-      .history button, .navstrip button, header .tools button { min-height: 42px; }
+      .history button, .navstrip button, header .tools button, .bar button, .dash-widget-controls button, .tent-toggle-group button { min-height: 44px; }
       .history .status { width: 100%; max-width: 100%; }
       .navstrip { margin-top: 8px; }
       main, .elite-panel { margin: 8px; padding: 14px; }
@@ -1254,7 +1341,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 10.3</strong>
+      <strong>HYDRO STUDIO / 10.5</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1308,18 +1395,18 @@
     <span id="status" class="status" role="status"></span>
   </div>
 
-  <!-- 6-WORKSPACE NAVIGATION STRIP -->
-  <nav class="navstrip no-print" aria-label="Workspace">
-    <button type="button" id="tab-dashboard" aria-pressed="true">Dashboard</button>
-    <button type="button" id="tab-log" aria-pressed="false">Daily log</button>
-    <button type="button" id="tab-diagnostic" aria-pressed="false">
-      Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden"></span>
+  <!-- 7-WORKSPACE NAVIGATION STRIP -->
+  <nav class="navstrip no-print" role="tablist" aria-label="Workspace navigation">
+    <button type="button" role="tab" id="tab-dashboard" aria-selected="true" aria-pressed="true">Dashboard</button>
+    <button type="button" role="tab" id="tab-log" aria-selected="false" aria-pressed="false">Daily log</button>
+    <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
+      Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Agronomic alert active"></span>
     </button>
-    <button type="button" id="tab-strains" aria-pressed="false">🧬 Strain encyclopedia</button>
-    <button type="button" id="tab-history" aria-pressed="false">Continuous grow history</button>
-    <button type="button" id="tab-review" aria-pressed="false">Observation review</button>
-    <button type="button" id="tab-journal" aria-pressed="false">Photo &amp; equipment journal</button>
-    <span id="record-count"></span>
+    <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
+    <button type="button" role="tab" id="tab-history" aria-selected="false" aria-pressed="false">Continuous grow history</button>
+    <button type="button" role="tab" id="tab-review" aria-selected="false" aria-pressed="false">Observation review</button>
+    <button type="button" role="tab" id="tab-journal" aria-selected="false" aria-pressed="false">Photo &amp; equipment journal</button>
+    <span id="record-count" aria-live="polite"></span>
   </nav>
 
   <!-- WORKSPACE 1: DASHBOARD -->
@@ -1874,18 +1961,24 @@
 
         <div class="diag-box" style="border:2px solid var(--ink);">
           <div class="bar">
-            <span>Differential Diagnosis &amp; Protocol</span>
-            <span id="diag-fit-badge" class="mono" style="font-size:11px;">STRONG FIT</span>
+            <span>Evidence-Based Differential &amp; Confidence Audit</span>
+            <span id="diag-fit-badge" class="mono" style="font-size:11px;">CONFIDENCE: —</span>
           </div>
           <div class="diag-pad">
             <div class="diag-hero">
               <div id="diag-leaf-svg" class="leaf-frame"></div>
               <div>
-                <div id="diag-cat" class="sub mono" style="font-weight:700;text-transform:uppercase;"></div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:3px;">
+                  <span id="diag-cat" class="sub mono" style="font-weight:700;text-transform:uppercase;"></span>
+                  <span class="prov-badge prov-calc">Rule + Telemetry Fit</span>
+                </div>
                 <h2 id="diag-title" style="margin:3px 0 4px 0;font-size:17px;color:var(--ink);"></h2>
                 <div id="diag-cues" class="sub"></div>
               </div>
             </div>
+
+            <!-- EVIDENCE, CONFIDENCE & MISSING INFORMATION LEDGER -->
+            <div id="diag-evidence-ledger" style="background:#f8fbf9;border:1px solid var(--line-strong);border-radius:8px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.45;"></div>
 
             <div id="diag-stage-note" class="gate-banner warn" hidden style="margin-bottom:10px;"></div>
             <p id="diag-phys" style="margin:0 0 10px 0;font-size:12.5px;"></p>
@@ -1897,7 +1990,7 @@
             </div>
 
             <div style="margin-bottom:12px;">
-              <strong style="font-size:11.5px;color:var(--muted);">Secondary Differentials to Rule Out:</strong>
+              <strong style="font-size:11.5px;color:var(--muted);">Competing Differentials &amp; Why Ranked Lower:</strong>
               <div id="diag-secondary" style="margin-top:5px;display:flex;flex-direction:column;gap:5px;"></div>
             </div>
 
@@ -2040,13 +2133,88 @@
       <button type="button" onclick="launchDiagnosticFromLog()">🩺 Triage in Diagnostic Engine →</button>
     </div>
 
-    <div class="top">
+    <div class="top" style="flex-wrap:wrap;gap:10px;">
       <div>
         <h1>Daily measurement log</h1>
-        <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
+        <div class="sub" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;">
+          <span>Provenance key:</span>
+          <span class="prov-badge prov-measured">● Measured</span>
+          <span class="prov-badge prov-calc">◆ Calculated</span>
+          <span class="prov-badge prov-ai">✦ AI Estimate</span>
+          <span class="prov-badge prov-missing">◌ Missing / Unknown</span>
+        </div>
       </div>
-      <div class="sub">v10.3 / continuous grow record</div>
+      <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <div class="tent-toggle-group" role="group" aria-label="Entry mode switcher">
+          <button type="button" id="btn-mode-fast" aria-pressed="false" onclick="setDailyEntryMode('fast')">⚡ Fast Check-In (&lt;60s)</button>
+          <button type="button" id="btn-mode-full" aria-pressed="true" onclick="setDailyEntryMode('full')">📋 Full Master Sheet</button>
+        </div>
+        <span class="sub">v10.5</span>
+      </div>
     </div>
+
+    <!-- FAST DAILY-ENTRY MODE (<60 SECONDS) -->
+    <section id="fast-entry-panel" class="fast-entry-card no-print" hidden aria-label="Fast daily check-in mode">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;">
+        <div>
+          <strong style="font-size:15px;color:var(--ink);">⚡ Fast Daily Check-In (&lt;60 Seconds)</strong>
+          <span class="prov-badge prov-measured" style="margin-left:6px;">Direct Sync to Master Sheet</span>
+          <div class="sub">Enter your core midday climate, reservoir, and fertigation vitals below. VPD, PPM, EC Delta, and Crop Steering calculate automatically.</div>
+        </div>
+        <button type="button" class="primary" onclick="completeFastCheckIn()">✅ Done &amp; View Full Summary</button>
+      </div>
+
+      <div class="fast-grid">
+        <div class="fast-field">
+          <label for="fast-env-temp-mid"><span>🌡️ Air Temp (°F)</span><span class="prov-badge prov-measured">Meas</span></label>
+          <input id="fast-env-temp-mid" type="text" inputmode="decimal" placeholder="e.g. 79.5" oninput="syncFromFastField('env-temp-mid', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-env-rh-mid"><span>💧 Relative Humidity (%)</span><span class="prov-badge prov-measured">Meas</span></label>
+          <input id="fast-env-rh-mid" type="text" inputmode="decimal" placeholder="e.g. 58" oninput="syncFromFastField('env-rh-mid', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-env-leaf-mid"><span>🍃 Leaf Temp (°F)</span><span class="prov-badge prov-measured">Meas</span></label>
+          <input id="fast-env-leaf-mid" type="text" inputmode="decimal" placeholder="e.g. 75.5" oninput="syncFromFastField('env-leaf-mid', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-res-level-mid"><span>🪣 Tote Volume (L)</span><span class="prov-badge prov-measured">Meas</span></label>
+          <input id="fast-res-level-mid" type="text" inputmode="decimal" placeholder="e.g. 13.25" oninput="syncFromFastField('res-level-mid', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-res-ph-mid"><span>🧪 Reservoir pH</span><span class="prov-badge prov-measured">Meas</span></label>
+          <input id="fast-res-ph-mid" type="text" inputmode="decimal" placeholder="e.g. 5.85" oninput="syncFromFastField('res-ph-mid', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-res-ec-mid"><span>⚡ Reservoir EC (mS/cm)</span><span class="prov-badge prov-measured">Meas</span></label>
+          <input id="fast-res-ec-mid" type="text" inputmode="decimal" placeholder="e.g. 1.75" oninput="syncFromFastField('res-ec-mid', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-ev0-inMl"><span>🚿 Feed Input (mL)</span><span class="prov-badge prov-measured">Ev 1</span></label>
+          <input id="fast-ev0-inMl" type="text" inputmode="decimal" placeholder="e.g. 1200" oninput="syncFastEvent0('inMl', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-ev0-outMl"><span>🌊 Runoff Out (mL)</span><span class="prov-badge prov-measured">Ev 1</span></label>
+          <input id="fast-ev0-outMl" type="text" inputmode="decimal" placeholder="e.g. 240" oninput="syncFastEvent0('outMl', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-ev0-outPh"><span>🌱 Runoff pH</span><span class="prov-badge prov-measured">Ev 1</span></label>
+          <input id="fast-ev0-outPh" type="text" inputmode="decimal" placeholder="e.g. 5.95" oninput="syncFastEvent0('outPh', this.value)" />
+        </div>
+        <div class="fast-field">
+          <label for="fast-ev0-outEc"><span>📈 Runoff EC (mS/cm)</span><span class="prov-badge prov-measured">Ev 1</span></label>
+          <input id="fast-ev0-outEc" type="text" inputmode="decimal" placeholder="e.g. 1.95" oninput="syncFastEvent0('outEc', this.value)" />
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <div class="fast-field" style="flex:1;min-width:240px;">
+          <label for="fast-note-health"><span>📝 Quick Canopy &amp; Root Observation</span><span class="prov-badge prov-measured">Note</span></label>
+          <input id="fast-note-health" type="text" placeholder="e.g. Strong turgor, pearly roots, 20% runoff achieved" oninput="syncFromFastField('note-health', this.value)" />
+        </div>
+        <button type="button" onclick="autoCalcFastVpd()" style="min-height:44px;background:var(--calc);color:var(--calc-ink);">◆ Auto-Calc VPD</button>
+      </div>
+    </section>
 
     <div class="meta">
       <label>Date<input id="date" type="date" /></label>
@@ -2064,14 +2232,14 @@
     </div>
 
     <div class="summary">
-      <span>Input pH / EC <b id="sum-in-chem">—</b></span>
-      <span>Runoff pH / EC <b id="sum-out-chem">—</b></span>
-      <span>EC Delta (Out−In) <b id="sum-ec">—</b></span>
-      <span>Recorded input <b id="sum-in">—</b></span>
-      <span>Recorded return <b id="sum-out">—</b></span>
-      <span>Matched return ratio <b id="sum-pct">—</b></span>
-      <span>Midday VPD <b id="sum-vpd">—</b></span>
-      <span id="warnings" class="warning" role="status"></span>
+      <span>Input pH / EC <span class="prov-badge prov-measured">Meas</span> <b id="sum-in-chem">—</b></span>
+      <span>Runoff pH / EC <span class="prov-badge prov-measured">Meas</span> <b id="sum-out-chem">—</b></span>
+      <span>EC Delta (Out−In) <span class="prov-badge prov-calc">Calc</span> <b id="sum-ec">—</b></span>
+      <span>Recorded input <span class="prov-badge prov-measured">Meas</span> <b id="sum-in">—</b></span>
+      <span>Recorded return <span class="prov-badge prov-measured">Meas</span> <b id="sum-out">—</b></span>
+      <span>Matched return ratio <span class="prov-badge prov-calc">Calc</span> <b id="sum-pct">—</b></span>
+      <span>Midday VPD <span id="sum-vpd-badge" class="prov-badge prov-missing">Missing</span> <b id="sum-vpd">—</b></span>
+      <span id="warnings" class="warning" role="status" aria-live="polite"></span>
     </div>
 
     <!-- TENT FOOTPRINT & SPATIAL LAYOUT MAP -->
@@ -2153,7 +2321,95 @@
       <section class="section">
         <div class="bar">
           <span>02 / Reservoir (Commander 5-Gal Tote)</span>
-          <span class="mono" style="font-size:11px;font-weight:600;" id="res-gal-badge">3.5 gal (13.25 L)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;" class="no-print">
+            <button type="button" id="toggle-ec-converter" onclick="toggleEcConverterPanel()" style="background:#d1fae5;color:#065f46;font-weight:700;">⚡ EC / µS / PPM Converter</button>
+            <span class="mono" style="font-size:11px;font-weight:600;" id="res-gal-badge">3.5 gal (13.25 L)</span>
+          </div>
+        </div>
+
+        <!-- 4-DIGIT EC / µS / PPM METER CONVERTER & SAFE LOG TRANSFER STUDIO -->
+        <div id="ec-converter-panel" class="no-print" style="background:linear-gradient(165deg, #f3faf6, #e8f4ee);border-bottom:1.5px solid #9ecbb2;padding:11px 12px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+            <div>
+              <strong style="color:var(--ink);font-size:13px;">⚡ 4-Digit EC Meter Converter &amp; Input vs. Runoff Comparator</strong>
+              <span class="prov-badge prov-calc" style="margin-left:5px;">500 / 640 / 700 Scales</span>
+            </div>
+            <button type="button" onclick="toggleEcConverterPanel(false)" style="min-height:26px;padding:1px 8px;font-size:11px;">Hide</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;margin-bottom:9px;">
+            <!-- INPUT METER BOX -->
+            <div style="background:#fff;border:1px solid var(--line-strong);border-radius:9px;padding:9px 10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <strong style="font-size:12px;color:var(--ink);">1️⃣ Input / Feed Meter Reading</strong>
+                <span class="prov-badge prov-measured">Input</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:6px;margin-bottom:6px;">
+                <input id="ec-conv-in-val" type="text" inputmode="decimal" maxlength="7" placeholder="e.g. 1450" aria-label="Input EC meter value (up to 4 digits)" oninput="renderEcConverter()"
+                  style="min-height:38px;padding:4px 8px;border:1.5px solid #7fb39c;border-radius:6px;font-size:15px;font-weight:800;text-align:right;background:#fafcfb;" />
+                <select id="ec-conv-in-unit" aria-label="Input EC meter unit" onchange="renderEcConverter()"
+                  style="min-height:38px;padding:4px 6px;border:1px solid #9eb5a8;border-radius:6px;font-weight:700;font-size:12px;background:#fff;">
+                  <option value="us" selected>µS/cm (4-digit)</option>
+                  <option value="ms">mS/cm</option>
+                  <option value="ppm500">PPM (500 NaCl)</option>
+                  <option value="ppm640">PPM (640)</option>
+                  <option value="ppm700">PPM (700 442)</option>
+                </select>
+              </div>
+              <div id="ec-conv-in-readout" class="mono" style="font-size:11px;line-height:1.45;color:var(--ink);background:var(--wash);padding:6px 8px;border-radius:6px;">
+                Enter 4-digit µS/cm (e.g. <strong>1450</strong>) or mS/cm (<strong>1.45</strong>).
+              </div>
+            </div>
+
+            <!-- RUNOFF METER BOX -->
+            <div style="background:#fff;border:1px solid var(--line-strong);border-radius:9px;padding:9px 10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <strong style="font-size:12px;color:var(--ink);">2️⃣ Runoff / Drain Meter Reading</strong>
+                <span class="prov-badge prov-measured">Runoff</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:6px;margin-bottom:6px;">
+                <input id="ec-conv-out-val" type="text" inputmode="decimal" maxlength="7" placeholder="e.g. 1820" aria-label="Runoff EC meter value (up to 4 digits)" oninput="renderEcConverter()"
+                  style="min-height:38px;padding:4px 8px;border:1.5px solid #7fb39c;border-radius:6px;font-size:15px;font-weight:800;text-align:right;background:#fafcfb;" />
+                <select id="ec-conv-out-unit" aria-label="Runoff EC meter unit" onchange="renderEcConverter()"
+                  style="min-height:38px;padding:4px 6px;border:1px solid #9eb5a8;border-radius:6px;font-weight:700;font-size:12px;background:#fff;">
+                  <option value="us" selected>µS/cm (4-digit)</option>
+                  <option value="ms">mS/cm</option>
+                  <option value="ppm500">PPM (500 NaCl)</option>
+                  <option value="ppm640">PPM (640)</option>
+                  <option value="ppm700">PPM (700 442)</option>
+                </select>
+              </div>
+              <div id="ec-conv-out-readout" class="mono" style="font-size:11px;line-height:1.45;color:var(--ink);background:var(--wash);padding:6px 8px;border-radius:6px;">
+                Optional: enter runoff reading to compare Out − In.
+              </div>
+            </div>
+          </div>
+
+          <!-- SIMULTANEOUS 500 / 640 / 700 COMPARISON & INPUT VS RUNOFF DELTA -->
+          <div id="ec-conv-compare-bar" style="background:#fff;border:1px solid #bde0cf;border-left:4px solid #165b47;border-radius:7px;padding:7px 10px;margin-bottom:9px;font-size:11.5px;line-height:1.45;"></div>
+
+          <!-- DIRECT TRANSFER TO DAILY LOG WITH OVERWRITE PROTECTION -->
+          <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;">
+            <strong style="font-size:11.5px;color:var(--ink);">🛡️ Protected Log Transfer:</strong>
+            <select id="ec-transfer-target" aria-label="Select destination in daily measurement log"
+              style="flex:1;min-width:210px;min-height:36px;padding:4px 8px;border:1px solid #9eb5a8;border-radius:6px;font-weight:700;font-size:12px;background:#fff;">
+              <option value="res-mid">Section 02 · Reservoir EC (Midday)</option>
+              <option value="res-on">Section 02 · Reservoir EC (On +1h)</option>
+              <option value="res-off">Section 02 · Reservoir EC (Off +1h)</option>
+              <option value="irr-next-blank">Section 05 · Next Blank Fertigation Event (In &amp; Out EC)</option>
+              <option value="irr-0">Section 05 · Event Row 1 (Input &amp; Runoff EC)</option>
+              <option value="irr-1">Section 05 · Event Row 2 (Input &amp; Runoff EC)</option>
+              <option value="irr-2">Section 05 · Event Row 3 (Input &amp; Runoff EC)</option>
+              <option value="sub-0">Section 04 · Plant 1 Pore-Water EC</option>
+              <option value="sub-1">Section 04 · Plant 2 Pore-Water EC</option>
+              <option value="sub-2">Section 04 · Plant 3 Pore-Water EC</option>
+              <option value="sub-3">Section 04 · Plant 4 Pore-Water EC</option>
+            </select>
+            <button type="button" class="primary" onclick="transferEcToDailyLog()" style="min-height:36px;">
+              📥 Transfer to Daily Log
+            </button>
+          </div>
+          <div id="ec-transfer-guard-box" hidden style="margin-top:8px;background:var(--warn-bg);border:1.5px solid #d97706;border-radius:8px;padding:9px 11px;font-size:12px;color:var(--warn-ink);"></div>
         </div>
         <div class="no-print" style="background:var(--wash);border-bottom:1px solid var(--line);padding:9px 11px;">
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(145px, 1fr));gap:8px;align-items:end;">
@@ -2251,6 +2507,245 @@
 
   <script>
     'use strict';
+
+    // =========================================================================
+    // MODULAR TESTABLE AGRONOMIC & SCHEMA ENGINES (`window.HydroEngines`)
+    // Pure, deterministic functions with zero DOM side effects
+    // =========================================================================
+    const SCHEMA_VERSIONS = {
+      records: 7,
+      masterArchive: 104,
+      journal: 1,
+      strains: 1
+    };
+
+    const HydroEngines = {
+      SCHEMA_VERSIONS,
+
+      math: {
+        parseStrictNumber(s) {
+          if (s == null) return null;
+          const str = String(s).trim();
+          if (!str || !/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(str)) return null;
+          const n = Number(str);
+          return Number.isFinite(n) ? n : null;
+        },
+        round(n, d = 2) {
+          return Number.isFinite(n) ? Number(n.toFixed(d)) : null;
+        }
+      },
+
+      units: {
+        ML_PER_TSP: 4.92892159,
+        ML_PER_TBSP: 14.7867648,
+        ML_PER_FLOZ: 29.5735296,
+        LITERS_PER_GAL: 3.785411784,
+
+        formatFraction(val) {
+          const whole = Math.floor(val + 1e-6);
+          const rem = val - whole;
+          const fracs = [
+            [0, ''], [0.125, '⅛'], [0.25, '¼'], [0.333, '⅓'], [0.375, '⅜'],
+            [0.5, '½'], [0.625, '⅝'], [0.667, '⅔'], [0.75, '¾'], [0.875, '⅞'], [1, '']
+          ];
+          let best = fracs[0], bestDiff = 99;
+          for (const f of fracs) {
+            const d = Math.abs(rem - f[0]);
+            if (d < bestDiff) { bestDiff = d; best = f; }
+          }
+          if (best[0] === 1) return String(whole + 1);
+          if (whole === 0) return best[1] || '0';
+          return best[1] ? `${whole} ${best[1]}` : String(whole);
+        },
+
+        mlToUsMeasure(ml) {
+          const v = Number(ml);
+          if (!Number.isFinite(v) || v <= 0) return '0 tsp';
+          const tsp = v / this.ML_PER_TSP;
+          const tbsp = v / this.ML_PER_TBSP;
+          const floz = v / this.ML_PER_FLOZ;
+          if (v < 14.8) {
+            return tsp < 0.2 ? `${tsp.toFixed(2)} tsp` : `${this.formatFraction(tsp)} tsp`;
+          }
+          if (v < 44.3) {
+            return `${this.formatFraction(tbsp)} tbsp / ${this.formatFraction(tsp)} tsp (${floz.toFixed(2)} fl oz)`;
+          }
+          return `${floz.toFixed(2)} fl oz (${this.formatFraction(tbsp)} tbsp)`;
+        },
+
+        galToLiters(gal) {
+          const g = Number(gal);
+          return Number.isFinite(g) && g >= 0 ? +(g * this.LITERS_PER_GAL).toFixed(2) : null;
+        }
+      },
+
+      vpd: {
+        computeLeafVpdKpa(airF, rhPct, leafF) {
+          if (![airF, rhPct, leafF].every(Number.isFinite)) return null;
+          if (rhPct < 0 || rhPct > 100 || airF < -40 || airF > 150 || leafF < -40 || leafF > 150) return null;
+          const satKpa = f => {
+            const c = (f - 32) * 5 / 9;
+            return 0.61078 * Math.exp((17.27 * c) / (c + 237.3));
+          };
+          return satKpa(leafF) - satKpa(airF) * (rhPct / 100);
+        }
+      },
+
+      dli: {
+        computeDliMol(ppfd, photoperiodHours) {
+          if (![ppfd, photoperiodHours].every(Number.isFinite)) return null;
+          if (ppfd < 0 || photoperiodHours <= 0 || photoperiodHours > 24) return null;
+          return +((ppfd * photoperiodHours * 3600) / 1000000).toFixed(2);
+        }
+      },
+
+      ec: {
+        ecToPpm(ecMsCm, scaleFactor) {
+          if (![ecMsCm, scaleFactor].every(Number.isFinite) || ecMsCm < 0 || scaleFactor <= 0 || scaleFactor > 2000) return null;
+          return Math.round(ecMsCm * scaleFactor);
+        },
+        normalizeMeterReading(rawValue, unit, activePpmScale = 500) {
+          const v = HydroEngines.math.parseStrictNumber(rawValue);
+          if (v === null || v < 0 || v > 20000) return null;
+          let msCm = null;
+          if (unit === 'us') {
+            // 4-digit microsiemens/cm (e.g. 1450 µS/cm -> 1.450 mS/cm)
+            msCm = v / 1000;
+          } else if (unit === 'ms') {
+            // Millisiemens/cm (auto-detects if user accidentally typed 4-digit µS >= 50 when mS was selected? No, keep strict unit fidelity up to 20 mS/cm)
+            if (v > 25) return null;
+            msCm = v;
+          } else if (unit === 'ppm500') {
+            msCm = v / 500;
+          } else if (unit === 'ppm640') {
+            msCm = v / 640;
+          } else if (unit === 'ppm700') {
+            msCm = v / 700;
+          } else if (unit === 'ppm_active') {
+            const sc = Number(activePpmScale);
+            if (!Number.isFinite(sc) || sc <= 0) return null;
+            msCm = v / sc;
+          } else {
+            return null;
+          }
+          const usCm = Math.round(msCm * 1000);
+          return {
+            msCm: +msCm.toFixed(3),
+            msCm2: +msCm.toFixed(2),
+            usCm,
+            ppm500: Math.round(msCm * 500),
+            ppm640: Math.round(msCm * 640),
+            ppm700: Math.round(msCm * 700)
+          };
+        },
+        compareInputVsRunoff(inConv, outConv) {
+          if (!inConv || !outConv) return null;
+          const deltaMs = +(outConv.msCm - inConv.msCm).toFixed(3);
+          const deltaUs = outConv.usCm - inConv.usCm;
+          const delta500 = outConv.ppm500 - inConv.ppm500;
+          const delta640 = outConv.ppm640 - inConv.ppm640;
+          const delta700 = outConv.ppm700 - inConv.ppm700;
+          let status = 'Balanced Uptake (Δ −0.20 to +0.50 mS/cm)';
+          let level = 'ok';
+          if (deltaMs > 0.50) {
+            status = '⚠️ Salt Accumulation (Δ > +0.50 mS/cm · Leach/Flush)';
+            level = 'warn';
+          } else if (deltaMs < -0.25) {
+            status = '📉 Heavy Nutrient Uptake (Δ < −0.25 mS/cm · Feed Strong)';
+            level = 'info';
+          }
+          return { deltaMs, deltaUs, delta500, delta640, delta700, status, level };
+        },
+        computeFlowWeightedEcDelta(events) {
+          let pairedIw = 0, pairedIv = 0, pairedOw = 0, pairedOv = 0;
+          for (const ev of (events || [])) {
+            const a = HydroEngines.math.parseStrictNumber(ev.inMl);
+            const b = HydroEngines.math.parseStrictNumber(ev.outMl);
+            const ie = HydroEngines.math.parseStrictNumber(ev.inEc);
+            const oe = HydroEngines.math.parseStrictNumber(ev.outEc);
+            if (a !== null && b !== null && a > 0 && b > 0 && ie !== null && oe !== null && String(ev.scope || '').trim()) {
+              pairedIw += ie * a; pairedIv += a;
+              pairedOw += oe * b; pairedOv += b;
+            }
+          }
+          if (!pairedIv || !pairedOv) return null;
+          return +((pairedOw / pairedOv) - (pairedIw / pairedIv)).toFixed(3);
+        }
+      },
+
+      steering: {
+        classifyDryback(avgPreVwc, drybackPp) {
+          if (avgPreVwc !== null && avgPreVwc < 30) {
+            return { code: 'low_floor', label: 'Low VWC Floor (<30%)' };
+          }
+          if (drybackPp === null || !Number.isFinite(drybackPp)) {
+            return { code: 'unknown', label: 'Awaiting VWC Readings' };
+          }
+          if (drybackPp < 5) return { code: 'saturated', label: 'Saturated / Low Dryback (<5 pp)' };
+          if (drybackPp <= 11) return { code: 'vegetative', label: 'Vegetative Steer (5–10 pp)' };
+          if (drybackPp <= 30) return { code: 'generative', label: 'Generative Steer (15–30 pp)' };
+          return { code: 'excessive', label: 'Excessive Dryback (>30 pp)' };
+        }
+      },
+
+      dosing: {
+        computeTopOffMassBalance(targetGal, targetEc, curGal, curEc, perGalSpec, isFlush = false) {
+          if (![targetGal, targetEc, curGal, curEc].every(Number.isFinite) || targetGal <= 0 || curGal <= 0 || curGal > targetGal) {
+            return null;
+          }
+          const addGal = +(targetGal - curGal).toFixed(2);
+          const addLiters = +(addGal * HydroEngines.units.LITERS_PER_GAL).toFixed(2);
+          if (addGal <= 0.05) {
+            return { addGal: 0, addLiters: 0, addMicro: 0, addGro: 0, addBloom: 0, resultingEc: curEc };
+          }
+          const neededEcGal = +(targetGal * targetEc - curGal * curEc).toFixed(4);
+          if (isFlush || neededEcGal <= 0.05 || targetEc <= 0) {
+            return {
+              addGal,
+              addLiters,
+              addMicro: 0,
+              addGro: 0,
+              addBloom: 0,
+              resultingEc: +((curGal * curEc) / targetGal).toFixed(2)
+            };
+          }
+          const equivFeedGal = neededEcGal / targetEc;
+          return {
+            addGal,
+            addLiters,
+            addMicro: +(perGalSpec.micro * equivFeedGal).toFixed(1),
+            addGro: +(perGalSpec.gro * equivFeedGal).toFixed(1),
+            addBloom: +(perGalSpec.bloom * equivFeedGal).toFixed(1),
+            resultingEc: +targetEc.toFixed(2)
+          };
+        }
+      },
+
+      schema: {
+        migrateMasterArchive(raw) {
+          if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+            throw Error('Archive root must be a JSON object.');
+          }
+          if (raw.kind !== 'hydro-studio-master-archive') {
+            throw Error('Unrecognized archive kind (expected hydro-studio-master-archive).');
+          }
+          const ver = Number(raw.schemaVersion || 103);
+          if (!Number.isFinite(ver) || ver < 100 || ver > 200) {
+            throw Error(`Unsupported archive schemaVersion: ${raw.schemaVersion}`);
+          }
+          if (!raw.recordsDB || typeof raw.recordsDB !== 'object') {
+            throw Error('Missing recordsDB in master archive.');
+          }
+          return {
+            ...raw,
+            schemaVersion: SCHEMA_VERSIONS.masterArchive,
+            migratedFrom: ver
+          };
+        }
+      }
+    };
+    window.HydroEngines = HydroEngines;
+
     const $ = id => document.getElementById(id), KEY = 'hydro-log-v7', slots = ['on', 'mid', 'off'];
     const env = [['temp', 'Air temp (°F)'], ['rh', 'RH (%)'], ['vpd', 'VPD (kPa)'], ['co2', 'CO₂ (ppm)'], ['leaf', 'Leaf temp (°F)'], ['ppfd', 'PPFD (µmol/m²/s)'], ['dli', 'DLI (mol/m²/d)']];
     const res = [['level', 'Volume (L)'], ['ph', 'pH'], ['ec', 'EC (mS/cm)'], ['ppm', 'PPM (calc)', 1], ['temp', 'Temperature (°F)'], ['do', 'Dissolved O₂ (mg/L)'], ['added', 'Water added (L)']];
@@ -2375,6 +2870,269 @@
         }).join('')}</tr>`).join('') + '</tbody>';
     }
 
+
+    // =========================================================================
+    // FAST DAILY-ENTRY MODE (<60s CHECK-IN) & ACCESSIBILITY HELPERS
+    // =========================================================================
+    const ENTRY_MODE_KEY = 'hydro-studio-entry-mode-v1';
+
+    function setDailyEntryMode(mode) {
+      const isFast = mode === 'fast';
+      try { localStorage.setItem(ENTRY_MODE_KEY, isFast ? 'fast' : 'full'); } catch (e) {}
+      const panel = $('fast-entry-panel');
+      if (panel) panel.hidden = !isFast;
+      if ($('btn-mode-fast')) $('btn-mode-fast').setAttribute('aria-pressed', String(isFast));
+      if ($('btn-mode-full')) $('btn-mode-full').setAttribute('aria-pressed', String(!isFast));
+      if (isFast) populateFastEntryFields();
+    }
+
+    function populateFastEntryFields() {
+      if (!rec) return;
+      const mapIds = ['env-temp-mid', 'env-rh-mid', 'env-leaf-mid', 'res-level-mid', 'res-ph-mid', 'res-ec-mid', 'note-health'];
+      for (const fid of mapIds) {
+        const el = $('fast-' + fid);
+        if (el) el.value = rec.fields[fid] ?? '';
+      }
+      const ev0 = rec.events[0] || blankEvent();
+      for (const k of ['inMl', 'outMl', 'outPh', 'outEc']) {
+        const el = $('fast-ev0-' + k);
+        if (el) el.value = ev0[k] ?? '';
+      }
+    }
+
+    function syncFromFastField(fieldId, val) {
+      if (!rec) return;
+      rec.fields[fieldId] = val;
+      const target = $(fieldId);
+      if (target) target.value = val;
+      calculate();
+      save();
+    }
+
+    function syncFastEvent0(key, val) {
+      if (!rec) return;
+      if (!rec.events.length) rec.events.push(blankEvent());
+      rec.events[0][key] = val;
+      if (!rec.events[0].scope.trim() && String(val).trim() !== '') {
+        rec.events[0].scope = 'All Plants';
+        rec.events[0].phase = rec.events[0].phase || 'Daily Feed';
+      }
+      const rowInp = document.querySelector(`[data-row="0"][data-key="${key}"]`);
+      if (rowInp) rowInp.value = val;
+      const scopeInp = document.querySelector(`[data-row="0"][data-key="scope"]`);
+      if (scopeInp) scopeInp.value = rec.events[0].scope;
+      calculate();
+      save();
+    }
+
+    function autoCalcFastVpd() {
+      if (!rec) return;
+      const a = num(rec.fields['env-temp-mid']);
+      const h = num(rec.fields['env-rh-mid']);
+      const l = num(rec.fields['env-leaf-mid']);
+      const v = measuredVpd(a, h, l);
+      if (v === null || v < 0) {
+        setStatus('Enter Air Temp (°F), RH (%), and Leaf Temp (°F) first to calculate VPD.');
+        return;
+      }
+      rec.fields['env-vpd-mid'] = v.toFixed(2);
+      rec.fields['env-vpd-mid__prov'] = 'calc';
+      render();
+      save();
+      setStatus(`Calculated Midday Leaf VPD: ${v.toFixed(2)} kPa.`);
+    }
+
+    function completeFastCheckIn() {
+      setDailyEntryMode('full');
+      setStatus('Fast Check-In synced to full daily sheet.');
+    }
+
+
+    // =========================================================================
+    // 4-DIGIT EC METER CONVERTER & OVERWRITE-PROTECTED DAILY LOG TRANSFER
+    // =========================================================================
+    function toggleEcConverterPanel(forceState) {
+      const panel = $('ec-converter-panel');
+      if (!panel) return;
+      const next = typeof forceState === 'boolean' ? forceState : panel.hidden;
+      panel.hidden = !next;
+      if (next) renderEcConverter();
+    }
+
+    function formatConversionTableHtml(conv, labelPrefix) {
+      if (!conv) return '';
+      return `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;">
+          <span><strong>${conv.usCm.toLocaleString()} µS/cm</strong> &middot; <strong>${conv.msCm.toFixed(2)} mS/cm</strong></span>
+        </div>
+        <div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:5px;">
+          <span style="background:#e0f2fe;color:#0c4a6e;padding:1px 6px;border-radius:4px;font-weight:700;">500: ${conv.ppm500} PPM</span>
+          <span style="background:#fef3c7;color:#78350f;padding:1px 6px;border-radius:4px;font-weight:700;">640: ${conv.ppm640} PPM</span>
+          <span style="background:#f3e8ff;color:#581c87;padding:1px 6px;border-radius:4px;font-weight:700;">700: ${conv.ppm700} PPM</span>
+        </div>
+      `;
+    }
+
+    function renderEcConverter() {
+      const inVal = $('ec-conv-in-val')?.value ?? '';
+      const inUnit = $('ec-conv-in-unit')?.value ?? 'us';
+      const outVal = $('ec-conv-out-val')?.value ?? '';
+      const outUnit = $('ec-conv-out-unit')?.value ?? 'us';
+      const activeScale = scaleFor(rec?.fields || {}) || 500;
+
+      const inConv = HydroEngines.ec.normalizeMeterReading(inVal, inUnit, activeScale);
+      const outConv = HydroEngines.ec.normalizeMeterReading(outVal, outUnit, activeScale);
+
+      const inBox = $('ec-conv-in-readout');
+      const outBox = $('ec-conv-out-readout');
+      const cmpBar = $('ec-conv-compare-bar');
+
+      if (inBox) {
+        if (String(inVal).trim() === '') {
+          inBox.innerHTML = 'Enter 4-digit µS/cm (e.g. <strong>1450</strong>) or mS/cm (<strong>1.45</strong>).';
+        } else if (!inConv) {
+          inBox.innerHTML = '<span class="warning">Invalid reading (enter 0–20,000 µS/cm or 0–25 mS/cm).</span>';
+        } else {
+          inBox.innerHTML = formatConversionTableHtml(inConv, 'Input');
+        }
+      }
+
+      if (outBox) {
+        if (String(outVal).trim() === '') {
+          outBox.innerHTML = 'Optional: enter runoff reading to compare Out − In.';
+        } else if (!outConv) {
+          outBox.innerHTML = '<span class="warning">Invalid runoff reading (enter 0–20,000 µS/cm or 0–25 mS/cm).</span>';
+        } else {
+          outBox.innerHTML = formatConversionTableHtml(outConv, 'Runoff');
+        }
+      }
+
+      if (cmpBar) {
+        if (inConv && outConv) {
+          const cmp = HydroEngines.ec.compareInputVsRunoff(inConv, outConv);
+          const sign = cmp.deltaMs >= 0 ? '+' : '';
+          cmpBar.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+              <span><strong>Input vs. Runoff EC Delta (Out − In):</strong>
+                <span class="mono" style="font-weight:800;color:var(--ink);">${sign}${cmp.deltaMs.toFixed(2)} mS/cm (${sign}${cmp.deltaUs} µS/cm)</span>
+                &middot; <span class="mono">500: ${sign}${cmp.delta500}</span> | <span class="mono">640: ${sign}${cmp.delta640}</span> | <span class="mono">700: ${sign}${cmp.delta700} PPM</span>
+              </span>
+              <span style="font-weight:700;color:${cmp.level === 'warn' ? 'var(--err-ink)' : 'var(--calc-ink)'};">${esc(cmp.status)}</span>
+            </div>
+          `;
+        } else if (inConv) {
+          cmpBar.innerHTML = `<strong>Ready to Transfer:</strong> Input <strong>${inConv.msCm.toFixed(2)} mS/cm</strong> (${inConv.usCm} µS/cm · ${inConv.ppm500} / ${inConv.ppm640} / ${inConv.ppm700} PPM). Add a Runoff reading on the right to see live EC Delta.`;
+        } else if (outConv) {
+          cmpBar.innerHTML = `<strong>Ready to Transfer:</strong> Runoff <strong>${outConv.msCm.toFixed(2)} mS/cm</strong> (${outConv.usCm} µS/cm · ${outConv.ppm500} / ${outConv.ppm640} / ${outConv.ppm700} PPM).`;
+        } else {
+          cmpBar.innerHTML = `<span class="sub">Enter an Input and/or Runoff meter value above for simultaneous 500 / 640 / 700 PPM conversion and safe transfer into your Daily Log.</span>`;
+        }
+      }
+
+      // Hide any stale overwrite warning when user edits inputs
+      const guardBox = $('ec-transfer-guard-box');
+      if (guardBox) guardBox.hidden = true;
+    }
+
+    function executeProtectedEcTransfer(targetKey, inConv, outConv, forceOverwrite = false) {
+      if (!rec) return;
+      const conflicts = [];
+      const plan = [];
+
+      if (targetKey.startsWith('res-')) {
+        if (!inConv) { setStatus('Enter an Input EC reading to transfer to Reservoir.'); return; }
+        const existingVal = (rec.fields[targetKey] || '').trim();
+        const label = targetKey === 'res-mid' ? 'Reservoir EC (Midday)' : (targetKey === 'res-on' ? 'Reservoir EC (On +1h)' : 'Reservoir EC (Off +1h)');
+        if (existingVal !== '') conflicts.push({ label, oldVal: existingVal + ' mS/cm', newVal: inConv.msCm2.toFixed(2) + ' mS/cm' });
+        plan.push(() => {
+          rec.fields[targetKey] = inConv.msCm2.toFixed(2);
+          if (targetKey === 'res-mid' && $('fast-res-ec-mid')) $('fast-res-ec-mid').value = inConv.msCm2.toFixed(2);
+        });
+      } else if (targetKey.startsWith('sub-')) {
+        const slotIdx = Number(targetKey.split('-')[1]);
+        const chosen = outConv || inConv;
+        if (!chosen) { setStatus('Enter an EC reading to transfer to Substrate Pore-Water EC.'); return; }
+        const fieldKey = `sub-ec-${slotIdx}`;
+        const existingVal = (rec.fields[fieldKey] || '').trim();
+        const pName = (rec.fields[`name-${slotIdx}`] || '').trim() || `Plant ${slotIdx + 1}`;
+        if (existingVal !== '') conflicts.push({ label: `${pName} Pore-Water EC`, oldVal: existingVal + ' mS/cm', newVal: chosen.msCm2.toFixed(2) + ' mS/cm' });
+        plan.push(() => { rec.fields[fieldKey] = chosen.msCm2.toFixed(2); });
+      } else if (targetKey === 'irr-next-blank' || targetKey.startsWith('irr-')) {
+        if (!inConv && !outConv) { setStatus('Enter an Input and/or Runoff EC reading first.'); return; }
+        let rowIdx = 0;
+        if (targetKey === 'irr-next-blank') {
+          const blankIdx = rec.events.findIndex(ev => !(ev.inEc || '').trim() && !(ev.outEc || '').trim());
+          if (blankIdx !== -1) {
+            rowIdx = blankIdx;
+          } else {
+            rec.events.push(blankEvent());
+            rowIdx = rec.events.length - 1;
+          }
+        } else {
+          rowIdx = Number(targetKey.split('-')[1]);
+          while (rec.events.length <= rowIdx) rec.events.push(blankEvent());
+        }
+
+        const ev = rec.events[rowIdx];
+        if (inConv && (ev.inEc || '').trim() !== '') {
+          conflicts.push({ label: `Event Row ${rowIdx + 1} Input EC`, oldVal: ev.inEc + ' mS/cm', newVal: inConv.msCm2.toFixed(2) + ' mS/cm' });
+        }
+        if (outConv && (ev.outEc || '').trim() !== '') {
+          conflicts.push({ label: `Event Row ${rowIdx + 1} Runoff EC`, oldVal: ev.outEc + ' mS/cm', newVal: outConv.msCm2.toFixed(2) + ' mS/cm' });
+        }
+
+        plan.push(() => {
+          if (inConv) ev.inEc = inConv.msCm2.toFixed(2);
+          if (outConv) ev.outEc = outConv.msCm2.toFixed(2);
+          if (!(ev.scope || '').trim()) ev.scope = 'All Plants';
+          if (!(ev.phase || '').trim()) ev.phase = 'EC Meter Check';
+        });
+      }
+
+      const guardBox = $('ec-transfer-guard-box');
+      if (conflicts.length > 0 && !forceOverwrite) {
+        if (guardBox) {
+          guardBox.hidden = false;
+          guardBox.innerHTML = `
+            <div style="font-weight:800;margin-bottom:4px;">🛡️ Overwrite Protection: Existing Reading(s) Found</div>
+            <ul style="margin:0 0 8px 18px;padding:0;">
+              ${conflicts.map(c => `<li><strong>${esc(c.label)}:</strong> Existing <code>${esc(c.oldVal)}</code> → New <code>${esc(c.newVal)}</code></li>`).join('')}
+            </ul>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;">
+              <button type="button" onclick="confirmEcOverwrite()" style="min-height:32px;background:#b91c1c;color:#fff;border-color:#991b1b;">⚠️ Confirm Overwrite</button>
+              ${targetKey.startsWith('irr-') && targetKey !== 'irr-next-blank' ? `<button type="button" onclick="transferEcToNextBlankRow()" style="min-height:32px;background:#fff;">➕ Save to Next Blank Event Row Instead</button>` : ''}
+              <button type="button" onclick="$('ec-transfer-guard-box').hidden=true;setStatus('Transfer cancelled — existing readings preserved.');" style="min-height:32px;background:#fff;">Cancel (Keep Existing)</button>
+            </div>
+          `;
+        }
+        setStatus('Overwrite blocked — review existing reading(s) and confirm to replace.');
+        return;
+      }
+
+      if (guardBox) guardBox.hidden = true;
+      plan.forEach(fn => fn());
+      render();
+      save();
+      setStatus(`✅ Transferred EC reading(s) safely into Daily Measurement Log (${db.active}).`);
+    }
+
+    function transferEcToDailyLog(forceOverwrite = false) {
+      const activeScale = scaleFor(rec?.fields || {}) || 500;
+      const inConv = HydroEngines.ec.normalizeMeterReading($('ec-conv-in-val')?.value ?? '', $('ec-conv-in-unit')?.value ?? 'us', activeScale);
+      const outConv = HydroEngines.ec.normalizeMeterReading($('ec-conv-out-val')?.value ?? '', $('ec-conv-out-unit')?.value ?? 'us', activeScale);
+      const targetKey = $('ec-transfer-target')?.value || 'res-mid';
+      executeProtectedEcTransfer(targetKey, inConv, outConv, forceOverwrite);
+    }
+
+    function confirmEcOverwrite() {
+      transferEcToDailyLog(true);
+    }
+
+    function transferEcToNextBlankRow() {
+      if ($('ec-transfer-target')) $('ec-transfer-target').value = 'irr-next-blank';
+      transferEcToDailyLog(false);
+    }
+
     function renderEvents() {
       const header = ['Event', 'Time', 'Plant / group', 'Input mL', 'Input pH', 'Input EC', 'Input PPM', 'Temp °F', 'Runoff mL', 'Runoff %', 'Runoff pH', 'Runoff EC', 'Runoff PPM', 'Notes'];
       const cols = ['phase', 'time', 'scope', 'inMl', 'inPh', 'inEc', 'inPpm', 'solTemp', 'outMl', 'pct', 'outPh', 'outEc', 'outPpm', 'notes'];
@@ -2406,7 +3164,10 @@
       populateDiagPlantDropdown();
       renderTentFootprints();
       syncGhSelectors();
+      if (typeof renderEcConverter === 'function') renderEcConverter();
       applyDashLayout();
+      populateFastEntryFields();
+      try { const m = localStorage.getItem(ENTRY_MODE_KEY); if (m === 'fast') setDailyEntryMode('fast'); } catch (e) {}
     }
 
     function checked(raw, min = 0, max = Infinity, element) {
@@ -2530,6 +3291,19 @@
       display('sum-pct', pct + (nm ? ` (${nm} rows; ${fmt(mi, 0)} mL paired)` : ''));
       display('sum-ec', delta === null ? '—' : `${delta >= 0 ? '+' : ''}${fmt(delta, 2)} mS/cm`);
       display('sum-vpd', midVpd === null ? '—' : `${fmt(midVpd, 2)} kPa`);
+      const vpdBadge = $('sum-vpd-badge');
+      if (vpdBadge) {
+        if (midVpd === null) {
+          vpdBadge.className = 'prov-badge prov-missing';
+          vpdBadge.textContent = 'Missing';
+        } else if (rec.fields['env-vpd-mid__prov'] === 'calc') {
+          vpdBadge.className = 'prov-badge prov-calc';
+          vpdBadge.textContent = 'Calc';
+        } else {
+          vpdBadge.className = 'prov-badge prov-measured';
+          vpdBadge.textContent = 'Meas';
+        }
+      }
       display('warnings', [...new Set(errors)].join(' · '));
 
       latestTelemetry = { resMidPh, runoffOutPh: latestOutPh, resMidEc, ecDelta: delta, midVpd, midTemp };
@@ -2689,7 +3463,8 @@
         for (const [v, dx, col] of [[r.a, 0, '#285a47'], [r.b, w + 2, '#7bb99a']]) if (v !== null) parts += `<rect x="${x + dx}" y="${70 - v / max * 60}" width="${w}" height="${v / max * 60}" fill="${col}"/>`;
         parts += `<text x="${x + w}" y="85" text-anchor="middle" font-size="9">${esc(r.time.slice(0, 12))}</text>`;
       });
-      c.innerHTML = `<div class="sub">Recorded volumes · dark input / light runoff · missing values omitted · max ${fmt(max, 0)} mL</div><svg viewBox="0 0 980 90" role="img" aria-label="Recorded water volumes by event">${parts}</svg>`;
+      const srSummary = rows.map(r => `${r.time}: In ${r.a ?? 'unknown'} mL, Out ${r.b ?? 'unknown'} mL`).join('; ');
+      c.innerHTML = `<div class="sub">Recorded volumes · dark input / light runoff · missing values omitted · max ${fmt(max, 0)} mL</div><svg viewBox="0 0 980 90" role="img" aria-label="Recorded water volumes by event: ${esc(srSummary)}">${parts}</svg><div class="sr-only">${esc(srSummary)}</div>`;
     }
 
     function scaleFor(f) { const n = num(f.scale === 'custom' ? f.customScale : (f.scale || '500')); return n !== null && n > 0 && n <= 2000 ? n : null; }
@@ -2707,7 +3482,7 @@
 
     $('sheet').addEventListener('input', e => {
       const t = e.target;
-      if (t.dataset.field) rec.fields[t.dataset.field] = t.value;
+      if (t.dataset.field) { rec.fields[t.dataset.field] = t.value; if (t.dataset.field === 'env-vpd-mid') rec.fields['env-vpd-mid__prov'] = 'measured'; }
       else if (t.dataset.row !== undefined) rec.events[Number(t.dataset.row)][t.dataset.key] = t.value;
       else if (['week', 'area', 'scale', 'customScale'].includes(t.id)) rec.fields[t.id] = t.value;
       else return;
@@ -2907,7 +3682,7 @@
         if (v === null || v < 0) { skipped++; continue; }
         const k = 'env-vpd-' + slot;
         if (rec.fields[k] !== undefined && rec.fields[k] !== '' && !confirm('Replace existing VPD for ' + slot + ' with calculated value?')) continue;
-        rec.fields[k] = v.toFixed(2);
+        rec.fields[k] = v.toFixed(2); rec.fields[k + '__prov'] = 'calc';
         n++;
       }
       if (n) { render(); save(); }
@@ -2944,7 +3719,7 @@
     function workspace(name) {
       for (const k of ALL_WORKSPACES) {
         const tabBtn = $('tab-' + k);
-        if (tabBtn) tabBtn.setAttribute('aria-pressed', String(k === name));
+        if (tabBtn) { tabBtn.setAttribute('aria-pressed', String(k === name)); tabBtn.setAttribute('aria-selected', String(k === name)); }
         const panel = $(PANEL_IDS[k]);
         if (panel) panel.hidden = k !== name;
       }
@@ -3979,10 +4754,8 @@
       if (!f) return;
       try {
         if (f.size > 600e6) throw Error('Master backup exceeds 600 MB limit.');
-        const parsed = JSON.parse(await f.text());
-        if (!parsed || parsed.kind !== 'hydro-studio-master-archive' || !parsed.recordsDB) {
-          throw Error('Not a valid Hydro Studio Master Backup file.');
-        }
+        const rawParsed = JSON.parse(await f.text());
+        const parsed = HydroEngines.schema.migrateMasterArchive(rawParsed);
         const validatedRecords = parseBackup(parsed.recordsDB);
         const rawJournal = Array.isArray(parsed.journalEntries) ? parsed.journalEntries.map(validateEntry) : [];
         const customArr = Array.isArray(parsed.customStrains) ? parsed.customStrains : [];
@@ -4518,20 +5291,52 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
         x.fit = x.pts >= 8.5 ? 'Strong Fit' : (x.pts >= 5.5 ? 'Moderate Fit' : 'Partial Fit');
       });
 
-      activeDiagResult = top4[0];
+      // Build Evidence, Confidence Ceiling & Missing Information Ledger
+      const missingItems = [];
+      if (runoffPh === null) missingItems.push('Runoff / Root-Zone pH is Unknown (root-zone lockout cannot be verified)');
+      if (resPh === null) missingItems.push('Reservoir Tank pH is Unknown (acid/base dosing disabled until measured)');
+      if (num(rec?.fields?.['env-leaf-mid']) === null) missingItems.push('Leaf Surface Temp (°F) not logged in Section 01');
+      if (num(rec?.fields?.['env-ppfd-mid']) === null) missingItems.push('Canopy PPFD not logged (light burn vs. nutrient chlorosis unverified)');
+      if (diagPhotoItems.length === 0 && diagMediaKind !== 'video') missingItems.push('No close-up foliage/underside photos attached');
+
+      // Confidence score is capped by missing critical telemetry so the engine never overclaims certainty!
+      const confidenceCeiling = Math.max(45, 96 - missingItems.length * 9);
+      const rawConfidence = Math.min(confidenceCeiling, Math.round(42 + top4[0].pts * 4.5));
+      const confBand = rawConfidence >= 80 ? 'HIGH CONFIDENCE' : (rawConfidence >= 62 ? 'MODERATE CONFIDENCE' : 'LOW CONFIDENCE (DATA GAPS)');
+
+      activeDiagResult = { ...top4[0], confidence: rawConfidence, missingItems };
       renderGhDosingCalculator();
 
       const p = top4[0];
-      display('diag-fit-badge', `${p.fit.toUpperCase()} (${p.share}%)`);
+      display('diag-fit-badge', `${confBand} · ${rawConfidence}% (CAP ${confidenceCeiling}%)`);
       display('diag-cat', p.cat);
       display('diag-title', p.name);
       const plantCtx = getSelectedPlantContext();
       const tentInfo = getTentSpecSummary();
-      display('diag-cues', `Target: ${plantCtx.label} · Tent: ${tentInfo.shortTitle} · Matched: ` + (p.cues.join(' + ') || 'Baseline'));
+      display('diag-cues', `Target: ${plantCtx.label} · Tent: ${tentInfo.shortTitle} · Relative Share: ${p.share}%`);
       display('diag-phys', p.phys);
       display('diag-meta-info', `Optimal pH: ${medium === 'soil' ? p.phS : p.phH} | Medium: ${medium.toUpperCase()} | Stage: ${$('diag-stage').selectedOptions[0].textContent}`);
       $('diag-leaf-svg').innerHTML = leafSvg(p.svg);
       $('diag-steps').innerHTML = p.fix.map(s => `<li>${esc(s)}</li>`).join('');
+
+      const ledgerEl = $('diag-evidence-ledger');
+      if (ledgerEl) {
+        const supportingList = p.cues.length ? p.cues : ['Canopy location baseline'];
+        const missingHtml = missingItems.length
+          ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #c5d6cd;">
+              <span class="prov-badge prov-missing">Missing Info (Caps Confidence at ${confidenceCeiling}%)</span>
+              <ul style="margin:4px 0 0 16px;padding:0;color:var(--warn-ink);">${missingItems.map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+            </div>`
+          : `<div style="margin-top:6px;color:var(--ok-ink);font-weight:700;">✅ All primary telemetry channels present (Confidence Ceiling: ${confidenceCeiling}%).</div>`;
+
+        ledgerEl.innerHTML = `
+          <div>
+            <span class="prov-badge prov-measured">Supporting Evidence</span>
+            <span style="margin-left:5px;font-weight:600;color:var(--ink);">${esc(supportingList.join(' · '))}</span>
+          </div>
+          ${missingHtml}
+        `;
+      }
 
       const sNote = $('diag-stage-note');
       if (stage === 'late_flower' && (p.id === 'n_def' || p.id === 'mg_def' || p.id === 'k_def')) {
@@ -4805,15 +5610,35 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
     function runChecks() {
       const checks = [];
       const test = (name, fn) => { try { checks.push([name, !!fn()]); } catch { checks.push([name, false]); } };
-      test('Missing vs zero distinction', () => num('') === null && num('0') === 0);
-      test('Nondecimal and nonfinite rejected', () => num('0x10') === null && num('Infinity') === null);
-      test('Calendar date validation', () => !validDate('2026-02-30') && validDate('2024-02-29'));
-      test('Custom PPM multiplier bounds', () => scaleFor({ scale: 'custom', customScale: '640' }) === 640 && scaleFor({ scale: 'custom', customScale: '0' }) === null);
+      // Core numeric, date & security tests
+      test('Missing vs zero distinction', () => HydroEngines.math.parseStrictNumber('') === null && HydroEngines.math.parseStrictNumber('0') === 0);
+      test('Nondecimal and nonfinite rejected', () => HydroEngines.math.parseStrictNumber('0x10') === null && HydroEngines.math.parseStrictNumber('Infinity') === null);
+      test('Calendar & leap-year date validation', () => !validDate('2026-02-30') && !validDate('2026-02-29') && validDate('2024-02-29'));
       test('CSV formula-injection escaping', () => csvCell('=1+1').includes("'=1+1"));
       test('HTML XSS escaping', () => esc('<script>') === '&lt;script&gt;');
-      test('Psychrometric VPD equation', () => Math.abs(measuredVpd(68, 100, 68)) < 1e-9 && measuredVpd(68, 110, 68) === null);
+      // EC & PPM edge cases
+      test('EC to PPM 500 / 700 / 640 scales', () => HydroEngines.ec.ecToPpm(1.8, 500) === 900 && HydroEngines.ec.ecToPpm(1.8, 700) === 1260 && HydroEngines.ec.ecToPpm(1.8, 640) === 1152);
+      test('4-digit µS/cm to mS/cm & simultaneous 500/640/700 PPM', () => { const c = HydroEngines.ec.normalizeMeterReading('1450', 'us'); return c && c.msCm === 1.45 && c.ppm500 === 725 && c.ppm640 === 928 && c.ppm700 === 1015; });
+      test('Bidirectional PPM (640 & 700) to µS/cm & mS/cm', () => { const c = HydroEngines.ec.normalizeMeterReading('1400', 'ppm700'); return c && c.msCm === 2.0 && c.usCm === 2000 && c.ppm500 === 1000; });
+      test('Input vs. Runoff EC comparison & salt accumulation flag', () => { const i = HydroEngines.ec.normalizeMeterReading('1500', 'us'); const o = HydroEngines.ec.normalizeMeterReading('2150', 'us'); const d = HydroEngines.ec.compareInputVsRunoff(i, o); return d && d.deltaMs === 0.65 && d.level === 'warn'; });
+      test('Custom PPM multiplier bounds', () => scaleFor({ scale: 'custom', customScale: '640' }) === 640 && scaleFor({ scale: 'custom', customScale: '0' }) === null && scaleFor({ scale: 'custom', customScale: '2500' }) === null);
+      test('Flow-weighted EC Delta (ignores unmatched rows)', () => HydroEngines.ec.computeFlowWeightedEcDelta([{ scope: 'P1', inMl: '1000', outMl: '200', inEc: '1.5', outEc: '2.0' }, { scope: '', inMl: '500', outMl: '100', inEc: '1.0', outEc: '3.0' }]) === 0.5);
+      // VPD & DLI edge cases
+      test('Psychrometric VPD saturation & bounds', () => Math.abs(HydroEngines.vpd.computeLeafVpdKpa(68, 100, 68)) < 1e-9 && HydroEngines.vpd.computeLeafVpdKpa(68, 110, 68) === null && HydroEngines.vpd.computeLeafVpdKpa(200, 50, 75) === null);
+      test('Leaf VPD 80°F air / 75°F leaf / 55% RH accuracy', () => Math.abs(HydroEngines.vpd.computeLeafVpdKpa(80, 55, 75) - 1.11) < 0.03);
+      test('DLI calculation 18h & 12h photoperiods', () => HydroEngines.dli.computeDliMol(600, 18) === 38.88 && HydroEngines.dli.computeDliMol(900, 12) === 38.88 && HydroEngines.dli.computeDliMol(600, 0) === null);
+      // Crop steering & dryback edge cases
+      test('Crop steering: <30% VWC capillary floor alert', () => HydroEngines.steering.classifyDryback(28, 12).code === 'low_floor');
+      test('Crop steering: Vegetative (8 pp) vs Generative (20 pp)', () => HydroEngines.steering.classifyDryback(55, 8).code === 'vegetative' && HydroEngines.steering.classifyDryback(45, 20).code === 'generative');
+      // Unit conversions & mass-balance dosing edge cases
+      test('Metric to US liquid fractions (tsp / tbsp / fl oz)', () => HydroEngines.units.mlToUsMeasure(4.93).includes('1 tsp') && HydroEngines.units.mlToUsMeasure(14.79).includes('1 tbsp') && HydroEngines.units.mlToUsMeasure(59.15).includes('2.00 fl oz'));
+      test('Gallon to Liter conversion accuracy', () => HydroEngines.units.galToLiters(3.5) === 13.25 && HydroEngines.units.galToLiters(-1) === null);
+      test('Mass-balance tote top-off calculation', () => { const res = HydroEngines.dosing.computeTopOffMassBalance(3.5, 1.8, 2.5, 1.8, { micro: 5, gro: 5, bloom: 7 }); return res && res.addGal === 1.0 && res.addMicro === 5.0 && res.addBloom === 7.0; });
+      test('Mass-balance dilution-only when current EC is high', () => { const res = HydroEngines.dosing.computeTopOffMassBalance(3.5, 1.5, 2.5, 2.1, { micro: 5, gro: 5, bloom: 7 }); return res && res.addGal === 1.0 && res.addMicro === 0 && res.resultingEc === 1.5; });
+      // Schema & backup validation edge cases
       test('Archive schema round-trip', () => validateDB(JSON.parse(JSON.stringify(db))).active === db.active);
       test('Malformed archive rejection', () => { try { validateDB({ version: 7, active: 'bad', records: {} }); return false; } catch { return true; } });
+      test('Master archive schema migration & validation', () => HydroEngines.schema.migrateMasterArchive({ kind: 'hydro-studio-master-archive', schemaVersion: 103, recordsDB: db }).schemaVersion === 104);
       return checks;
     }
 
