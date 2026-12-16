@@ -3547,6 +3547,7 @@
         <p class="sub">Hardware-agnostic sensor registration, Nernst slope &amp; K-cell calibration logs, probe-drift provenance, and live/simulated log ingestion</p>
       </div>
       <div class="tools">
+        <button type="button" onclick="registerPhc493PresetFleet()" style="border-color:#22d3ee;color:#67e8f9;">➕ Add Gain Express PHC-493 Fleet</button>
         <button type="button" onclick="pollAllRegisteredInstruments()" class="primary">📡 Poll &amp; Sync All Sensors to Active Log</button>
         <button type="button" onclick="workspace('simulation')">🎛️ Open Simulation Studio</button>
         <button type="button" onclick="workspace('log')">Back to daily log</button>
@@ -3578,6 +3579,7 @@
           </label>
           <label style="font-size:11.5px;font-weight:700;">Transport / Adapter
             <select id="inst-transport" style="display:block;width:100%;margin-top:3px;min-height:36px;padding:4px 6px;border-radius:6px;font-weight:700;">
+              <option value="Tuya Cloud / Local Bridge (PHC-493)">Tuya Cloud / Local Bridge (PHC-493)</option>
               <option value="Simulation Studio">Simulation Studio (Virtual)</option>
               <option value="Manual Handheld Meter">Manual Handheld Meter</option>
               <option value="Web Serial / USB Bridge">Web Serial / USB Bridge</option>
@@ -3645,7 +3647,9 @@
 }</textarea>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
             <button type="button" class="primary" onclick="ingestHydroLinkJsonPayload()">✅ Validate &amp; Ingest Payload</button>
-            <button type="button" onclick="loadSampleFaultPayload()">⚠️ Load Fault Packet Sample</button>
+            <button type="button" onclick="loadPhc493TuyaPreset('normalized')">🧪 Load PHC-493 Normalized Preset</button>
+            <button type="button" onclick="loadPhc493TuyaPreset('raw_dps')">🔌 Load Raw Tuya DP Packet (1760 µS/cm)</button>
+            <button type="button" onclick="loadSampleFaultPayload()">⚠️ Load Fault Sample</button>
           </div>
           <div id="hydrolink-ingest-status" class="sub" role="status" style="margin-top:8px;"></div>
         </div>
@@ -4702,9 +4706,72 @@
       },
 
       hydrolink: {
+        normalizeTuyaPhc493(rawObj) {
+          // Supports raw Tuya API Explorer `result.status` array, `dps` dictionary, or `tuyaPhc493` wrapper
+          const root = (rawObj && rawObj.result && typeof rawObj.result === 'object') ? rawObj.result : rawObj;
+          const slot = ['on', 'mid', 'off'].includes(rawObj?.slot) ? rawObj.slot : 'mid';
+          const deviceId = String(rawObj?.deviceId || root?.id || 'PHC-493-TUYA-01').slice(0, 60);
+          const dpMap = rawObj?.dpMap || { ph: '1', ecUs: '2', tempC10: '3' };
+          const out = {};
+
+          // Case A: Tuya Cloud API `status: [{ code, value }, ...]`
+          if (Array.isArray(root?.status)) {
+            for (const item of root.status) {
+              const code = String(item?.code || '').toLowerCase();
+              const val = Number(item?.value);
+              if (!Number.isFinite(val)) continue;
+              if (code.includes('ph')) {
+                out.resPh = +(val > 14 ? val / 100 : val).toFixed(2);
+              } else if (code.includes('ec') || code.includes('cond')) {
+                // PHC-493 transmits EC in uS/cm (e.g. 1760 -> 1.76 mS/cm)
+                out.resEc = +(val >= 20 ? val / 1000 : val).toFixed(3);
+              } else if (code.includes('temp')) {
+                const c = val > 60 ? val / 10 : val;
+                out.waterTempF = +((c * 9 / 5) + 32).toFixed(1);
+              }
+            }
+          }
+
+          // Case B: TinyTuya local `dps: { "1": 585, "2": 1760, "3": 203 }`
+          const dps = root?.dps || rawObj?.dps;
+          if (dps && typeof dps === 'object' && !Array.isArray(dps)) {
+            if (dps[dpMap.ph] !== undefined) {
+              const v = Number(dps[dpMap.ph]);
+              if (Number.isFinite(v)) out.resPh = +(v > 14 ? v / 100 : v).toFixed(2);
+            }
+            if (dps[dpMap.ecUs] !== undefined) {
+              const v = Number(dps[dpMap.ecUs]);
+              if (Number.isFinite(v)) out.resEc = +(v >= 20 ? v / 1000 : v).toFixed(3);
+            }
+            if (dps[dpMap.tempC10] !== undefined) {
+              const v = Number(dps[dpMap.tempC10]);
+              if (Number.isFinite(v)) {
+                const c = v > 60 ? v / 10 : v;
+                out.waterTempF = +((c * 9 / 5) + 32).toFixed(1);
+              }
+            }
+          }
+
+          if (!Object.keys(out).length) {
+            throw Error('Unrecognized Tuya PHC-493 payload (expected status[] or dps{} with pH/EC/Temp).');
+          }
+          return { deviceId, slot, readings: out, adapter: 'Gain Express PHC-493 (Tuya)' };
+        },
         parseAndValidatePacket(rawJson) {
           const obj = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
           if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw Error('Packet must be a JSON object.');
+
+          // Auto-detect raw Tuya Cloud / TinyTuya PHC-493 packets
+          if (obj.protocol === 'tuya-phc493-v1' || obj.dps || Array.isArray(obj.status) || Array.isArray(obj.result?.status)) {
+            const norm = this.normalizeTuyaPhc493(obj);
+            return this.parseAndValidatePacket({
+              deviceId: norm.deviceId,
+              protocol: 'tuya-phc493-v1',
+              slot: norm.slot,
+              readings: norm.readings
+            });
+          }
+
           const deviceId = String(obj.deviceId || 'UNKNOWN-NODE').slice(0, 60);
           const slot = ['on', 'mid', 'off'].includes(obj.slot) ? obj.slot : 'mid';
           const r = obj.readings;
@@ -4721,6 +4788,7 @@
           checkRange(r.leafTempF, 32, 130, 'leafTempF');
           checkRange(r.resPh, 0, 14, 'resPh');
           checkRange(r.resEc, 0, 15, 'resEc');
+          checkRange(r.waterTempF, 32, 122, 'waterTempF');
           checkRange(r.vwcPct, 0, 100, 'vwcPct');
           if (!Object.keys(clean).length) throw Error('Packet contained zero valid numeric channels.');
           return { deviceId, slot, readings: clean };
@@ -12003,6 +12071,7 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
         const adapters = [
           { title: '🔌 Web Serial / USB Meter Bridge', status: serialAvail ? 'Browser API Ready' : 'Requires Chrome/Edge HTTPS', desc: 'Direct COM/USB polling for benchtop pH/EC meters and ESP32 sensor hubs.' },
           { title: '📶 Web Bluetooth (BLE) Probes', status: bleAvail ? 'Browser API Ready' : 'Requires Chrome/Android HTTPS', desc: 'Connects to BLE pen meters and wireless canopy climate loggers.' },
+          { title: '☁️ Gain Express PHC-493 (Tuya Cloud / Local)', status: 'Preset Ready (uS/cm ÷ 1000)', desc: 'Project p179745030234897dhg5 (Eastern America) · Read-only pH (÷100), EC uS/cm (÷1000), and Water Temp.' },
           { title: '🌐 Local LAN REST / MQTT Gateway', status: 'JSON Webhook Active', desc: 'Ingests standardized JSON packets from Home Assistant, Growlink, or TrolMaster bridges.' },
           { title: '🎛️ Simulation Studio Virtual Bus', status: 'Connected (96-Tick Loop)', desc: 'Zero-hardware deterministic sensor feed for offline validation.' }
         ];
@@ -12038,6 +12107,7 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
           }
           if (r.resPh !== undefined) rec.fields['res-ph-' + s] = r.resPh.toFixed(2);
           if (r.resEc !== undefined) rec.fields['res-ec-' + s] = r.resEc.toFixed(2);
+          if (r.waterTempF !== undefined) rec.fields['res-temp-' + s] = r.waterTempF.toFixed(1);
           if (r.vwcPct !== undefined) rec.fields['sub-vwcpost-0'] = r.vwcPct.toFixed(1);
           render();
           save();
@@ -12054,6 +12124,66 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       }
     }
     function testHydroLinkPayloadIngest() { ingestHydroLinkJsonPayload(); }
+
+    function loadPhc493TuyaPreset(mode = 'normalized') {
+      const slot = $('sim-target-slot')?.value || 'mid';
+      if (mode === 'raw_dps') {
+        $('hydrolink-json-input').value = JSON.stringify({
+          deviceId: 'PHC-493-TUYA-01',
+          protocol: 'tuya-phc493-v1',
+          projectCode: 'p179745030234897dhg5',
+          slot,
+          dpMap: { ph: '1', ecUs: '2', tempC10: '3' },
+          dps: {
+            '1': 585,
+            '2': 1760,
+            '3': 203
+          }
+        }, null, 2);
+        display('hydrolink-ingest-status', 'Loaded raw Tuya PHC-493 DP packet (pH 585→5.85, EC 1760 µS/cm→1.76 mS/cm, Temp 203→68.5°F). Click Validate & Ingest.');
+      } else {
+        $('hydrolink-json-input').value = JSON.stringify({
+          deviceId: 'PHC-493-TOTE-01',
+          protocol: 'tuya-cloud-v1',
+          projectCode: 'p179745030234897dhg5',
+          slot,
+          readings: {
+            resPh: 5.85,
+            resEc: 1.76,
+            waterTempF: 68.5
+          }
+        }, null, 2);
+        display('hydrolink-ingest-status', 'Loaded normalized Gain Express PHC-493 preset (5.85 pH · 1.76 mS/cm · 68.5°F). Click Validate & Ingest.');
+      }
+    }
+
+    function registerPhc493PresetFleet() {
+      const list = loadInstruments();
+      const presets = [
+        { name: 'Gain Express PHC-493 (pH Probe · Read-Only)', channel: 'res_ph', transport: 'Tuya Cloud / Local Bridge (PHC-493)', intervalDays: 14, lastVal: '5.85 pH (±0.1)' },
+        { name: 'Gain Express PHC-493 (EC uS/cm Probe · Read-Only)', channel: 'res_ec', transport: 'Tuya Cloud / Local Bridge (PHC-493)', intervalDays: 30, lastVal: '1.76 mS/cm (1760 uS)' },
+        { name: 'Gain Express PHC-493 (Water Temp ATC)', channel: 'env_climate', transport: 'Tuya Cloud / Local Bridge (PHC-493)', intervalDays: 90, lastVal: '68.5 °F (±1°C)' }
+      ];
+      let added = 0;
+      for (const p of presets) {
+        if (!list.some(x => x.name === p.name)) {
+          list.push({
+            id: 'PHC-' + String(list.length + 1).padStart(2, '0'),
+            name: p.name,
+            channel: p.channel,
+            transport: p.transport,
+            lastCal: today(),
+            intervalDays: p.intervalDays,
+            lastVal: p.lastVal
+          });
+          added++;
+        }
+      }
+      saveInstruments(list);
+      renderInstrumentationWorkspace();
+      setStatus(added ? `Registered ${added} Gain Express PHC-493 read-only channels (verify EC with BlueLab).` : 'Gain Express PHC-493 channels are already registered.');
+    }
+
     function loadSampleFaultPayload() {
       $('hydrolink-json-input').value = JSON.stringify({
         deviceId: 'EDGE-FAULT-TEST',
