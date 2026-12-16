@@ -1,4 +1,4 @@
-const CACHE = 'hydro-studio-elite-10-2-remove-strains';
+const CACHE = 'hydro-studio-elite-10-3-agronomy-suite';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

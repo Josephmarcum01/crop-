@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 10.2 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 10.3 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1254,7 +1254,7 @@
   <!-- TOP EXECUTIVE BAR -->
   <header>
     <div>
-      <strong>HYDRO STUDIO / 10.2</strong>
+      <strong>HYDRO STUDIO / 10.3</strong>
       <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
     </div>
     <div class="tools">
@@ -1264,14 +1264,19 @@
         <option value="install" id="opt-install" hidden>📲 Install app</option>
         <option value="csv">📄 Daily CSV</option>
         <option value="allcsv">📊 History CSV</option>
-        <option value="backup">💾 Backup JSON</option>
-        <option value="restore">📥 Import / restore</option>
+        <option value="masterbackup">🗄️ Full Master Backup (All Data + Photos)</option>
+        <option value="masterrestore">📦 Restore Master Backup</option>
+        <option value="backup">💾 Records-Only JSON</option>
+        <option value="restore">📥 Import Records JSON</option>
         <option value="qa">🛡️ QA / integrity</option>
         <option value="print">🖨️ Print / PDF</option>
       </select>
       <button type="button" id="install" hidden>Install app</button>
       <button type="button" id="csv" hidden>Daily CSV</button>
       <button type="button" id="allcsv" hidden>History CSV</button>
+      <button type="button" id="masterbackup" hidden>Master Backup</button>
+      <button type="button" id="masterrestore" hidden>Master Restore</button>
+      <input id="masterfile" type="file" accept=".json,application/json" hidden />
       <button type="button" id="backup" hidden>Backup JSON</button>
       <button type="button" id="restore" hidden>Import / restore</button>
       <button type="button" id="qa" hidden>QA / integrity</button>
@@ -1360,6 +1365,13 @@
           </div>
         </div>
         <div class="dash-widget-body">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:8px;font-size:11.5px;">
+            <label style="font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+              🌸 12/12 Flip Date:
+              <input type="date" id="dash-flip-date" onchange="setFlipDate(this.value)" style="min-height:28px;padding:2px 6px;border:1px solid #9eb5a8;border-radius:5px;background:#fff;font-weight:700;font-size:11.5px;" />
+            </label>
+            <span id="dash-flower-day-badge" class="mono" style="font-weight:700;color:var(--calc-ink);">Veg / Pre-Flip (Set Flip Date for Harvest Countdown)</span>
+          </div>
           <p class="sub" id="dash-tent-subtitle" style="margin:0 0 8px 0;font-size:11.5px;"></p>
           <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;">
             <div id="dash-tent-floor" class="tent-floor" style="width:240px;max-width:240px;padding:11px;gap:8px;margin:0;"></div>
@@ -1706,10 +1718,17 @@
 
         <div class="diag-box" style="border:1.5px solid #24594a;">
           <div class="bar">
-            <span>STEP 4 / Bulk Picture Load &amp; Multi-Reference AI Vision Diagnosis (Gemini API)</span>
+            <span>STEP 4 / Bulk Picture Load &amp; Multi-Reference AI Vision (Gemini API)</span>
             <span id="diag-photo-count-badge" class="mono" style="font-size:11px;">0 / 16 photos</span>
           </div>
           <div class="diag-pad">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;background:var(--wash);padding:7px 9px;border-radius:8px;border:1px solid var(--line);">
+              <strong style="font-size:11.5px;color:var(--ink);">🔬 AI Inspection Mode:</strong>
+              <select id="ai-vision-mode" onchange="onAiVisionModeChange()" style="flex:1;min-width:210px;min-height:34px;padding:4px 8px;border:1px solid #9eb5a8;border-radius:6px;background:#fff;font-weight:700;font-size:12px;color:var(--ink);">
+                <option value="pathology" selected>🩺 Plant Health, Deficiency &amp; Pest Diagnosis</option>
+                <option value="trichome">🔬 60x–200x Trichome Ripeness &amp; Harvest Window Audit</option>
+              </select>
+            </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
               <input type="password" id="gemini-api-key" placeholder="Paste Gemini API Key (AIza...) — stored locally on device"
                 onchange="saveApiKeyLocal(this.value)"
@@ -2026,7 +2045,7 @@
         <h1>Daily measurement log</h1>
         <div class="sub">Environmental readings &middot; water quality &middot; substrate references &middot; inspection</div>
       </div>
-      <div class="sub">v10.2 / continuous grow record</div>
+      <div class="sub">v10.3 / continuous grow record</div>
     </div>
 
     <div class="meta">
@@ -2176,6 +2195,20 @@
             </label>
           </div>
           <div id="log-gh-recipe-bar" style="margin-top:8px;background:#fff;border:1px solid #bde0cf;border-radius:7px;padding:7px 9px;font-size:12px;"></div>
+          <details style="margin-top:7px;background:#fff;border:1px solid var(--line);border-radius:7px;">
+            <summary style="font-size:11.5px;padding:6px 9px;color:var(--calc-ink);">💧 Mid-Week Tote Top-Off &amp; Mass-Balance Calculator (Restore Level + Target EC)</summary>
+            <div style="padding:8px 10px;border-top:1px solid var(--line);font-size:12px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px;">
+                <label style="font-size:11px;font-weight:700;color:var(--ink);">Current Tote Level (gal)
+                  <input type="number" id="topoff-cur-gal" step="0.1" min="0.2" max="5.0" value="2.4" oninput="renderTopOffCalculator()" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 7px;border:1px solid #9eb5a8;border-radius:5px;font-weight:700;" />
+                </label>
+                <label style="font-size:11px;font-weight:700;color:var(--ink);">Current Tote EC (mS/cm)
+                  <input type="number" id="topoff-cur-ec" step="0.05" min="0" max="5.0" value="1.95" oninput="renderTopOffCalculator()" style="display:block;width:100%;margin-top:2px;min-height:32px;padding:3px 7px;border:1px solid #9eb5a8;border-radius:5px;font-weight:700;" />
+                </label>
+              </div>
+              <div id="topoff-calc-output" style="background:var(--wash);border:1px solid #bde0cf;border-radius:6px;padding:7px 9px;line-height:1.45;"></div>
+            </div>
+          </details>
         </div>
         <div class="tablewrap"><table id="res"></table></div>
         <details class="no-print">
@@ -2192,8 +2225,12 @@
         <div class="note">Reference estimates are not independent measurements of plant mass.</div>
       </section>
       <section class="section">
-        <div class="bar">04 / Substrate observations</div>
+        <div class="bar">
+          <span>04 / Substrate &amp; Crop Steering</span>
+          <span id="steering-mode-pill" class="mono" style="font-size:10.5px;background:rgba(255,255,255,0.18);padding:2px 8px;border-radius:999px;">Awaiting VWC</span>
+        </div>
         <div class="tablewrap"><table id="sub"></table></div>
+        <div id="crop-steering-card" class="no-print" style="margin:8px 10px 10px;background:var(--wash);border:1px solid #c5dbd0;border-radius:8px;padding:8px 10px;font-size:11.5px;line-height:1.45;"></div>
       </section>
     </div>
 
@@ -2497,6 +2534,7 @@
 
       latestTelemetry = { resMidPh, runoffOutPh: latestOutPh, resMidEc, ecDelta: delta, midVpd, midTemp };
       evaluateDriftAlerts();
+      if (typeof evaluateCropSteering === 'function') evaluateCropSteering();
       if (typeof renderVpdReferenceChart === 'function') renderVpdReferenceChart();
       draw(active);
     }
@@ -2700,6 +2738,9 @@
       download('measurement-' + db.active + '.csv', '\uFEFF' + lines.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
     };
 
+    $('masterbackup').onclick = exportMasterArchive;
+    $('masterrestore').onclick = () => $('masterfile').click();
+    $('masterfile').onchange = importMasterArchive;
     $('backup').onclick = () => download('measurement-backup-' + today() + '.json', JSON.stringify(db, null, 2), 'application/json');
     $('restore').onclick = () => $('file').click();
     $('file').onchange = async e => {
@@ -3579,9 +3620,15 @@
             <strong style="color:var(--ink);">${esc(it.zone)} · ${esc(it.name)}</strong>
             <button type="button" onclick="triageStrainInDiagnostics('${esc(it.name)}')" style="min-height:22px;padding:1px 7px;font-size:10.5px;">🩺 Diagnose</button>
           </div>
-          ${st
-            ? `<div class="sub" style="font-size:11px;margin-top:2px;"><strong>${esc(st.ec)}</strong> · ${esc(st.flower)} · ${esc(st.stretch.split('·')[0].trim())}</div>`
-            : `<div class="sub" style="font-size:10.5px;margin-top:2px;">Slot ${it.idx + 1} · Open Strain Encyclopedia to link profile</div>`}
+          ${(() => {
+            const tl = computePlantHarvestTimeline(st, db.active);
+            const tlHtml = (tl && !tl.isAuto && tl.flowerDay >= 1)
+              ? `<div class="mono" style="font-size:10.5px;margin-top:2px;color:#065f46;font-weight:700;">${esc(tl.phaseTag)} · Loupe: ${esc(tl.trichomeStart)} · Harvest: ${esc(tl.harvestStart)}–${esc(tl.harvestEnd)}</div>`
+              : '';
+            return st
+              ? `<div class="sub" style="font-size:11px;margin-top:2px;"><strong>${esc(st.ec)}</strong> · ${esc(st.flower)} · ${esc(st.stretch.split('·')[0].trim())}</div>${tlHtml}`
+              : `<div class="sub" style="font-size:10.5px;margin-top:2px;">Slot ${it.idx + 1} · Open Strain Encyclopedia to link profile</div>${tlHtml}`;
+          })()}
         </div>`;
       }).join('');
     }
@@ -3651,6 +3698,344 @@
       const v = Number(ml);
       if (!Number.isFinite(v) || v <= 0) return '0 mL (0 tsp)';
       return `${v.toFixed(1)} mL [${mlToUsMeasure(v)}]`;
+    }
+
+
+    // =========================================================================
+    // 1. AUTOMATED HARVEST COUNTDOWN & TRICHOME CHECK TIMELINE (12/12 FLIP)
+    // =========================================================================
+    const FLIP_DATE_KEY = 'hydro-studio-flip-date-v1';
+
+    function getFlipDate() {
+      try {
+        const v = localStorage.getItem(FLIP_DATE_KEY) || '';
+        return validDate(v) ? v : '';
+      } catch (e) { return ''; }
+    }
+
+    function setFlipDate(val) {
+      try {
+        if (val && validDate(val)) localStorage.setItem(FLIP_DATE_KEY, val);
+        else localStorage.removeItem(FLIP_DATE_KEY);
+      } catch (e) {}
+      renderTentFootprints();
+      if (!$('diagnostic').hidden) runDiagnostic();
+      setStatus(val ? `12/12 Flip Date anchored to ${val}.` : '12/12 Flip Date cleared.');
+    }
+
+    function parseFlowerWindowDays(flowerStr) {
+      const s = String(flowerStr || '');
+      if (/autoflower|from sprout/i.test(s)) return null;
+      const rangeMatch = s.match(/(\d{2})\s*[–-]\s*(\d{2})\s*days/i);
+      if (rangeMatch) return [Number(rangeMatch[1]), Number(rangeMatch[2])];
+      const singleMatch = s.match(/(\d{2})\s*days/i);
+      if (singleMatch) {
+        const d = Number(singleMatch[1]);
+        return [d, d + 5];
+      }
+      const wkRange = s.match(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*wks/i);
+      if (wkRange) return [Math.round(Number(wkRange[1]) * 7), Math.round(Number(wkRange[2]) * 7)];
+      return [56, 65];
+    }
+
+    function addDaysToIso(isoDate, days) {
+      const d = new Date(isoDate + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function computePlantHarvestTimeline(strainObj, refDate = db.active) {
+      const flip = getFlipDate();
+      if (!flip) return null;
+      const refMs = Date.parse(refDate + 'T12:00:00Z');
+      const flipMs = Date.parse(flip + 'T12:00:00Z');
+      const flowerDay = Math.floor((refMs - flipMs) / 86400000) + 1;
+      const flowerWeek = Math.max(1, Math.ceil(flowerDay / 7));
+      const daysRange = strainObj ? parseFlowerWindowDays(strainObj.flower) : [56, 65];
+      if (!daysRange) return { flip, flowerDay, flowerWeek, isAuto: true };
+
+      const [minDays, maxDays] = daysRange;
+      const trichomeStart = addDaysToIso(flip, Math.max(35, minDays - 14));
+      const harvestStart = addDaysToIso(flip, minDays);
+      const harvestEnd = addDaysToIso(flip, maxDays);
+      const daysRemainingMin = minDays - flowerDay;
+      const daysRemainingMax = maxDays - flowerDay;
+
+      let phaseTag = 'Vegetative (Pre-Flip)';
+      if (flowerDay >= 1) {
+        if (flowerDay > maxDays) phaseTag = `Over-Window (+${flowerDay - maxDays}d past peak)`;
+        else if (flowerDay >= minDays) phaseTag = '🎯 IN HARVEST WINDOW';
+        else if (flowerDay >= minDays - 14) phaseTag = '🔬 Loupe Trichome Check Window';
+        else phaseTag = `Bloom Day ${flowerDay} (Wk ${flowerWeek})`;
+      }
+
+      return {
+        flip,
+        flowerDay,
+        flowerWeek,
+        minDays,
+        maxDays,
+        trichomeStart,
+        harvestStart,
+        harvestEnd,
+        daysRemainingMin,
+        daysRemainingMax,
+        phaseTag
+      };
+    }
+
+    // =========================================================================
+    // 2. CROP STEERING & DRYBACK ENGINE (ROCKWOOL & COCO)
+    // =========================================================================
+    function evaluateCropSteering() {
+      const card = $('crop-steering-card');
+      const pill = $('steering-mode-pill');
+      if (!card || !rec) return null;
+
+      // Gather today's VWC pre/post across populated slots
+      const vwcPres = [], vwcPosts = [], intraDrops = [];
+      for (let i = 0; i < 4; i++) {
+        const pre = num(rec.fields['sub-vwcpre-' + i]);
+        const post = num(rec.fields['sub-vwcpost-' + i]);
+        if (pre !== null) vwcPres.push(pre);
+        if (post !== null) vwcPosts.push(post);
+        if (pre !== null && post !== null && post >= pre) intraDrops.push(post - pre);
+      }
+
+      const avgPre = vwcPres.length ? vwcPres.reduce((a, b) => a + b, 0) / vwcPres.length : null;
+      const avgPost = vwcPosts.length ? vwcPosts.reduce((a, b) => a + b, 0) / vwcPosts.length : null;
+
+      // Compare against previous logged day's post-irrigation peak VWC% for true overnight dryback (P3)
+      const prevDates = Object.keys(db.records).filter(d => d < db.active).sort();
+      let overnightDrybackPts = null;
+      let prevDateUsed = null;
+      if (prevDates.length && avgPre !== null) {
+        for (let k = prevDates.length - 1; k >= Math.max(0, prevDates.length - 3); k--) {
+          const prevRec = db.records[prevDates[k]];
+          const prevPosts = [0, 1, 2, 3].map(i => num(prevRec.fields['sub-vwcpost-' + i])).filter(v => v !== null);
+          if (prevPosts.length) {
+            const prevAvgPost = prevPosts.reduce((a, b) => a + b, 0) / prevPosts.length;
+            if (prevAvgPost >= avgPre) {
+              overnightDrybackPts = +(prevAvgPost - avgPre).toFixed(1);
+              prevDateUsed = prevDates[k];
+              break;
+            }
+          }
+        }
+      }
+
+      // Check consecutive logged days without runoff (EC Stacking Guardrail: warn at >=3 days)
+      const recentSeq = [...prevDates.slice(-4), db.active];
+      let noRunoffStreak = 0;
+      for (let idx = recentSeq.length - 1; idx >= 0; idx--) {
+        const rDay = db.records[recentSeq[idx]];
+        if (!rDay) break;
+        const hasAnyInput = rDay.events.some(ev => num(ev.inMl) !== null && num(ev.inMl) > 0);
+        const hasAnyRunoff = rDay.events.some(ev => num(ev.outMl) !== null && num(ev.outMl) > 0);
+        if (hasAnyInput && !hasAnyRunoff) noRunoffStreak++;
+        else if (hasAnyRunoff) break;
+      }
+
+      let posture = 'Awaiting VWC Readings';
+      let postureColor = 'var(--muted)';
+      let guidance = 'Log Pre-irrigation and Post-irrigation VWC (%) above to calculate overnight dryback (P3), crop steering bias (Vegetative 5–10% vs. Generative 15–30%), and rockwool dry-floor safety.';
+
+      const refDryback = overnightDrybackPts !== null ? overnightDrybackPts : (intraDrops.length ? +(intraDrops.reduce((a, b) => a + b, 0) / intraDrops.length).toFixed(1) : null);
+      const drybackBasis = overnightDrybackPts !== null ? `Overnight Dryback vs. ${prevDateUsed}` : 'Single-Day VWC Swing';
+
+      if (avgPre !== null && avgPre < 30) {
+        posture = '⚠️ Low VWC Floor (<30%)';
+        postureColor = 'var(--err-ink)';
+        guidance = `Pre-irrigation VWC (${avgPre.toFixed(1)}%) dropped below the 30% rockwool capillary floor—risk of hydrophobic dry spots and root-tip dieback. Increase P1/P2 irrigation shot frequency.`;
+      } else if (refDryback !== null) {
+        if (refDryback < 5) {
+          posture = '💧 Saturated / Low Dryback (<5 pp)';
+          postureColor = '#1e3a8a';
+          guidance = `${drybackBasis}: <strong>${refDryback.toFixed(1)} pp</strong>. Substrate is staying near saturation—reduce late-day P2 shots or stop irrigation 2–3 hrs before lights-off to pull oxygen into the root zone.`;
+        } else if (refDryback <= 11) {
+          posture = '🌿 Vegetative Steer (5–10 pp)';
+          postureColor = 'var(--calc-ink)';
+          guidance = `${drybackBasis}: <strong>${refDryback.toFixed(1)} pp</strong> (Avg Pre ${avgPre !== null ? avgPre.toFixed(1) + '%' : '—'} → Post ${avgPost !== null ? avgPost.toFixed(1) + '%' : '—'}). Promotes rapid foliar expansion and stem elongation (ideal for Veg and Mid-Flower Bulking).`;
+        } else if (refDryback <= 30) {
+          posture = '🌺 Generative Steer (15–30 pp)';
+          postureColor = '#6b21a8';
+          guidance = `${drybackBasis}: <strong>${refDryback.toFixed(1)} pp</strong> (Avg Pre ${avgPre !== null ? avgPre.toFixed(1) + '%' : '—'} → Post ${avgPost !== null ? avgPost.toFixed(1) + '%' : '—'}). Signals flower site stacking and resin/dry-matter density (ideal for Weeks 1–3 stretch & Weeks 6–8 ripening).`;
+        } else {
+          posture = '⚠️ Excessive Dryback (>30 pp)';
+          postureColor = 'var(--warn-ink)';
+          guidance = `${drybackBasis}: <strong>${refDryback.toFixed(1)} pp</strong> exceeds 30 pp—moderate dryback slightly to avoid osmotic salt stress.`;
+        }
+      }
+
+      const stackAlert = noRunoffStreak >= 3
+        ? `<div style="margin-top:5px;color:var(--warn-ink);font-weight:700;">⚠️ EC Stacking Guardrail: ${noRunoffStreak} consecutive irrigation days without recorded runoff—include a 15–20% runoff flush event today to prevent salt lock.</div>`
+        : '';
+
+      if (pill) pill.textContent = posture;
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+          <strong style="color:${postureColor};">🧭 Crop Steering &amp; Dryback: ${esc(posture)}</strong>
+          <span class="mono" style="font-size:10.5px;color:var(--muted);">${avgPre !== null ? 'Pre ' + avgPre.toFixed(1) + '%' : ''}${avgPost !== null ? ' · Post ' + avgPost.toFixed(1) + '%' : ''}</span>
+        </div>
+        <div>${guidance}</div>
+        ${stackAlert}
+      `;
+      return { posture, refDryback, avgPre, avgPost, noRunoffStreak };
+    }
+
+    // =========================================================================
+    // 3. RESERVOIR TOP-OFF & MASS-BALANCE CALCULATOR (COMMANDER 5-GAL TOTE)
+    // =========================================================================
+    function renderTopOffCalculator() {
+      const box = $('topoff-calc-output');
+      if (!box) return;
+      const st = getGhReservoirState();
+      const targetGal = st.gal;
+      const curGal = parseFloat($('topoff-cur-gal')?.value || '0');
+      const curEc = parseFloat($('topoff-cur-ec')?.value || '0');
+
+      if (!Number.isFinite(curGal) || curGal <= 0 || curGal > 5.0 || !Number.isFinite(curEc) || curEc < 0) {
+        box.innerHTML = '<span class="sub">Enter a valid current tote level (0.2–5.0 gal) and current Tank EC.</span>';
+        return;
+      }
+
+      const addGal = +(targetGal - curGal).toFixed(2);
+      const addLiters = +(addGal * LITERS_PER_GAL).toFixed(2);
+      const targetEc = st.targetEcMid;
+
+      if (addGal <= 0.05) {
+        box.innerHTML = `✅ Tote is already at working fill volume (<strong>${curGal.toFixed(1)} gal</strong>). Use the main feed recipe above if EC needs adjustment.`;
+        return;
+      }
+
+      // Mass balance: Total EC-gallons needed = targetGal * targetEc; Current EC-gallons = curGal * curEc
+      const neededEcGal = +(targetGal * targetEc - curGal * curEc).toFixed(3);
+      if (st.weekKey === 'b9' || neededEcGal <= 0.05) {
+        const resultingEc = +((curGal * curEc) / targetGal).toFixed(2);
+        box.innerHTML = `
+          <div><strong>1. Top-Off Water:</strong> Add <strong>${addGal} gal (${addLiters} L / ${(addGal * 128).toFixed(0)} fl oz)</strong> of pH-balanced plain water to bring tote back to <strong>${targetGal.toFixed(1)} gal</strong>.</div>
+          <div style="margin-top:3px;"><strong>2. Nutrients:</strong> Add <strong>0 mL (0 tsp)</strong>—diluting ${curGal.toFixed(1)} gal @ ${curEc.toFixed(2)} EC with ${addGal} gal plain water brings tank EC right to <strong>~${resultingEc.toFixed(2)} mS/cm</strong> (Target: ${st.ecMin.toFixed(1)}–${st.ecMax.toFixed(1)}).</div>
+        `;
+        return;
+      }
+
+      // Equivalent full-strength feed gallons needed to supply `neededEcGal`
+      const equivFeedGal = neededEcGal / Math.max(0.2, targetEc);
+      const addMicro = +(st.perGal.micro * equivFeedGal).toFixed(1);
+      const addGro = +(st.perGal.gro * equivFeedGal).toFixed(1);
+      const addBloom = +(st.perGal.bloom * equivFeedGal).toFixed(1);
+
+      box.innerHTML = `
+        <div><strong>1. Top-Off Water:</strong> Add <strong>${addGal} gal (${addLiters} L / ${(addGal * 128).toFixed(0)} fl oz)</strong> of fresh water to restore <strong>${targetGal.toFixed(1)} gal</strong> fill level.</div>
+        <div style="margin-top:4px;"><strong>2. Top-Off Nutrients (to hit ${targetEc.toFixed(2)} mS/cm):</strong>
+          Mix <strong>${fmtDoseDual(addMicro)} FloraMicro</strong> → <strong>${fmtDoseDual(addGro)} FloraGro</strong> → <strong>${fmtDoseDual(addBloom)} FloraBloom</strong>, then pH to 5.8–5.9.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. TRICHOME RIPENESS & HARVEST WINDOW AI VISION MODE (60x–200x LOUPE)
+    // =========================================================================
+    function onAiVisionModeChange() {
+      const mode = $('ai-vision-mode')?.value || 'pathology';
+      const btn = $('btn-run-ai-vision');
+      const sub = $('diag-media-sub');
+      if (mode === 'trichome') {
+        if (btn) btn.textContent = '🔬 Evaluate Trichome Ripeness & Harvest Timing';
+        if (sub) sub.textContent = '60x–200x Loupe Mode: Upload close-up calyx/bract photos from top, middle, and lower buds under neutral white light (AI ignores faster-ambering sugar leaves).';
+      } else {
+        if (btn) btn.textContent = '🤖 Evaluate & Diagnose All Bulk Uploads + Multi-References';
+        if (sub) sub.textContent = 'Upload up to 16 photos in bulk (whole canopy, upper new shoots, lower fan leaves, leaf undersides, stems, roots, or multiple plants) — AI Vision evaluates every single uploaded photo together with your telemetry and references.';
+      }
+    }
+
+    // =========================================================================
+    // 5. UNIFIED FULL-SYSTEM MASTER ARCHIVE (RECORDS + JOURNAL + STRAINS)
+    // =========================================================================
+    async function exportMasterArchive() {
+      try {
+        setStatus('Packaging Full Master Backup (all dates, journal photos/videos, custom & hidden strains)...');
+        const jRows = await journalEntries();
+        const masterPayload = {
+          kind: 'hydro-studio-master-archive',
+          schemaVersion: 103,
+          exportedAt: new Date().toISOString(),
+          recordsDB: db,
+          journalEntries: jRows,
+          customStrains: loadCustomStrains(),
+          hiddenBuiltinStrains: loadHiddenStrains(),
+          flipDate: getFlipDate(),
+          dashLayout: loadDashLayout()
+        };
+        download('hydro-studio-MASTER-BACKUP-' + today() + '.json', JSON.stringify(masterPayload), 'application/json');
+        setStatus(`Master Backup exported (${Object.keys(db.records).length} dates, ${jRows.length} journal items, ${loadCustomStrains().length} custom strains).`);
+      } catch (err) {
+        setStatus('Master Backup failed: ' + err.message);
+      }
+    }
+
+    async function importMasterArchive(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 600e6) throw Error('Master backup exceeds 600 MB limit.');
+        const parsed = JSON.parse(await f.text());
+        if (!parsed || parsed.kind !== 'hydro-studio-master-archive' || !parsed.recordsDB) {
+          throw Error('Not a valid Hydro Studio Master Backup file.');
+        }
+        const validatedRecords = parseBackup(parsed.recordsDB);
+        const rawJournal = Array.isArray(parsed.journalEntries) ? parsed.journalEntries.map(validateEntry) : [];
+        const customArr = Array.isArray(parsed.customStrains) ? parsed.customStrains : [];
+        const hiddenArr = Array.isArray(parsed.hiddenBuiltinStrains) ? parsed.hiddenBuiltinStrains : [];
+
+        if (!confirm(`Restore Master Backup?
+• ${Object.keys(validatedRecords.records).length} Daily Measurement Date(s)
+• ${rawJournal.length} Photo & Equipment Journal Entries
+• ${customArr.length} Custom Strain(s) & ${hiddenArr.length} Hidden Strain preference(s)
+
+Matching dates/IDs will be updated while keeping non-conflicting local items.`)) {
+          return;
+        }
+
+        if (storageBlocked) {
+          setStatus('Storage conflict — reload page before restoring.');
+          return;
+        }
+
+        db = {
+          version: 7,
+          active: validatedRecords.active,
+          records: { ...db.records, ...validatedRecords.records }
+        };
+        save();
+
+        if (rawJournal.length) {
+          await journalOp('readwrite', s => { for (const r of rawJournal) s.put(r); });
+        }
+
+        const mergedCustomMap = new Map(loadCustomStrains().map(s => [s.name.toLowerCase(), s]));
+        customArr.forEach(s => { if (s && s.name) mergedCustomMap.set(s.name.toLowerCase(), s); });
+        saveCustomStrains([...mergedCustomMap.values()]);
+
+        saveHiddenStrains([...loadHiddenStrains(), ...hiddenArr]);
+
+        if (parsed.flipDate && validDate(parsed.flipDate)) {
+          localStorage.setItem(FLIP_DATE_KEY, parsed.flipDate);
+        }
+        if (parsed.dashLayout && Array.isArray(parsed.dashLayout.order)) {
+          saveDashLayout(parsed.dashLayout);
+        }
+
+        render();
+        renderStrainEncyclopedia();
+        renderJournal();
+        dashboard();
+        setStatus(`✅ Master Backup restored (${Object.keys(validatedRecords.records).length} dates & ${rawJournal.length} journal entries).`);
+      } catch (err) {
+        setStatus('Master Restore rejected: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
     }
 
     const LITERS_PER_GAL = 3.785411784;
@@ -3835,6 +4220,7 @@
         }
       }
       renderGhDosingCalculator();
+      if (typeof renderTopOffCalculator === 'function') renderTopOffCalculator();
     }
 
     function computeExactRemediationDosing() {
@@ -4882,7 +5268,37 @@
         : `Attached current inspection photos of ONE plant (${diagPhotoItems.length} angle(s)):\n` +
           diagPhotoItems.map((it, idx) => `  - Current Photo #${idx + 1}: ${it.angle} (${it.name})`).join('\n');
 
-      const promptText = [
+      const visionMode = $('ai-vision-mode')?.value || 'pathology';
+      const timelineInfo = computePlantHarvestTimeline(matchedStrain, db.active);
+      const timelineLine = timelineInfo
+        ? `- 12/12 Flip Date: ${timelineInfo.flip} -> Currently ${timelineInfo.phaseTag}${timelineInfo.harvestStart ? ' (Cultivar Harvest Window: ' + timelineInfo.harvestStart + ' to ' + timelineInfo.harvestEnd + ')' : ''}`
+        : '- 12/12 Flip Date: Not set';
+
+      const promptText = visionMode === 'trichome' ? [
+        'You are an expert commercial cannabis harvest master and post-harvest trichome microscopist.',
+        `Perform a 60x–200x TRICHOME MATURITY & HARVEST WINDOW AUDIT for ONE target plant: ${plantCtx.label}.`,
+        'CRITICAL AGRONOMIC RULES FOR TRICHOME MICROSCOPY:',
+        '- Evaluate capitate-stalked glandular trichomes on true CALYX / BRACT tissue ONLY. Explicitly separate and discount sugar leaves, because sugar-leaf trichomes oxidize and turn amber 7–10 days earlier than flower bracts and cause premature harvests.',
+        '- Account for artificial LED grow-light color cast (blurple/warm-white diodes can falsely tint clear heads amber or milky).',
+        '- Distinguish intact bulbous resin heads from mechanically ruptured/headless stalks.',
+        '',
+        angleManifest,
+        histRef.priorMediaParts.length ? `Attached historical baseline photos (${histRef.priorMediaParts.length}) for ripening progression comparison.` : '',
+        '',
+        'Cultivar & Cycle Context:',
+        matchedStrain
+          ? `- Cultivar: ${matchedStrain.name} (${matchedStrain.lineage}) | Official Flower Window: ${matchedStrain.flower} | Notes: ${matchedStrain.notes}`
+          : '- Cultivar: Unspecified',
+        timelineLine,
+        `- Current Feed Program: ${ghSt.weekLabel} (${ghSt.strengthLabel})`,
+        '',
+        `Account for EVERY SINGLE uploaded photo (#1 through #${diagPhotoItems.length}). Structure your harvest audit into 5 clear sections:`,
+        '1. Calyx vs. Sugar Leaf Separation & Image Quality Check (identify which photos show true calyx bracts vs. sugar leaves, and flag any LED glare or focus limits)',
+        '2. Estimated Bract Trichome Ratio (Clear % / Cloudy-Milky % / Amber % across top, mid, and lower bud sites)',
+        '3. Cultivar & Flip-Date Alignment (reconcile visual gland maturity against ' + (matchedStrain ? matchedStrain.flower : 'standard bloom timing') + ' and pistil/bract swell)',
+        '4. Harvest & Flush Action Plan (exact days remaining to peak harvest window, when to initiate Week 9 plain-water flush, and whether top colas should be harvested in a staggered two-stage cut)',
+        '5. Next 48–72 Hour Loupe Check Protocol'
+      ].filter(Boolean).join('\n') : [
         'You are an expert commercial cannabis & hydroponic plant pathologist and agronomist.',
         `Perform a MULTI-ANGLE, MULTI-REFERENCE diagnosis for ONE target plant: ${plantCtx.label}.`,
         'Compare all attached current inspection angles (e.g., upper new growth vs. lower older fan leaves vs. leaf undersides/stems/roots) AND cross-reference against all agronomic reference sources below:',
@@ -6776,6 +7192,12 @@
 
       display('tent-dim-badge', cfg.label);
       display('tent-agronomy-tip', cfg.agronomyTip);
+      const flipVal = getFlipDate();
+      if ($('dash-flip-date')) $('dash-flip-date').value = flipVal;
+      const baseTl = computePlantHarvestTimeline(null, db.active);
+      display('dash-flower-day-badge', baseTl
+        ? (baseTl.flowerDay >= 1 ? `🌸 Bloom Day ${baseTl.flowerDay} (Week ${baseTl.flowerWeek})` : `🌱 Veg (${Math.abs(baseTl.flowerDay - 1)}d until flip)`)
+        : 'Veg / Pre-Flip (Set Flip Date for Harvest Countdown)');
       display('dash-tent-subtitle', `${cfg.label} · ${getTentSpecSummary().fullMapString}`);
       renderDashTentRoster();
 
