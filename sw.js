@@ -1,4 +1,4 @@
-const CACHE = 'hydro-studio-elite-11-1-modular';
+const CACHE = 'hydro-studio-elite-12-0-cockpit';
 const ASSETS = [
   './index.html',
   './manifest.webmanifest',

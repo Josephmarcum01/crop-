@@ -1,4 +1,6 @@
-HYDRO STUDIO ELITE v11.1 — MODULAR ES ARCHITECTURE (STATIC-VERIFIED)
-===================================================================
-Resolves all ES module duplicate declarations and undefined export bindings across daily-sheet.js, command-hub.js, strains-ui.js, and exporters.js.
-Serve over HTTP/HTTPS (GitHub Pages, Live Server, or python3 -m http.server).
+HYDRO STUDIO ELITE v12.0 — STREAMLINED EXECUTIVE COCKPIT + MOBILE FIELD-CARD UI
+=============================================================================
+- Single unified sticky top command bar (eliminated duplicate sidebar, secondary ribbon, and 10-tile launcher wall).
+- Lands directly on Today's Tent & Reservoir Cockpit.
+- Ergonomic 5-tab mobile bottom thumb dock + Fast Field-Card Check-In (<60s) on mobile screens.
+- Full modular ES architecture (js/state, js/engines, js/ui, js/reporting).

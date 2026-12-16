@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#0a141b" />
-  <title>Hydroponic | Hydro Studio 11.1 — Modular Command Center &amp; Agronomic Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 12.0 — Modular Command Center &amp; Agronomic Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="stylesheet" href="./styles/theme.css" />
@@ -17,30 +17,67 @@
 <body>
 
 
-  <!-- TOP EXECUTIVE BAR -->
-  <header>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <button type="button" id="btn-toggle-sidebar" onclick="toggleCommandSidebar()" aria-label="Toggle navigation sidebar" title="Toggle Left Navigation Sidebar" style="min-height:36px;padding:4px 10px;font-size:16px;">☰</button>
+  <!-- UNIFIED SLIM COMMAND HEADER (SINGLE NAVIGATION BAR) -->
+  <header class="cockpit-header no-print">
+    <div class="cockpit-brand">
+      <div class="brand-dot" aria-hidden="true"></div>
       <div>
-        <strong>HYDRO STUDIO / 11.1</strong>
-        <small>ELITE EDITION &middot; Continuous Grow Cycle Command Center &amp; Agronomic Diagnostic Engine</small>
+        <strong>HYDRO STUDIO <span class="ver-pill">12.0</span></strong>
       </div>
     </div>
-    <div class="tools">
-      <select id="header-tools-select" aria-label="Export, backup, and system tools" onchange="runHeaderToolAction(this)"
-        style="min-height:38px;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:#d4eddf;color:#173b31;font-weight:700;font-size:13px;cursor:pointer;">
-        <option value="" selected>⚙️ Tools / Export / Print...</option>
-        <option value="install" id="opt-install" hidden>📲 Install app</option>
+
+    <!-- PRIMARY WORKSPACE PILLS (DESKTOP / TABLET) -->
+    <nav class="cockpit-nav" role="tablist" aria-label="Primary workspaces">
+      <button type="button" role="tab" id="tab-dashboard" aria-selected="true" aria-pressed="true">📊 Cockpit</button>
+      <button type="button" role="tab" id="tab-log" aria-selected="false" aria-pressed="false">⚡ Log &amp; Vitals</button>
+      <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
+        🩺 Diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Alert active"></span>
+      </button>
+      <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strains</button>
+      <select id="records-nav-dropdown" class="cockpit-select" aria-label="Records, Review, and Journal" onchange="onRecordsDropdownNav(this.value)">
+        <option value="" selected>📂 Records ▾</option>
+        <option value="history">📅 Grow History</option>
+        <option value="review">🔍 Observation Audit</option>
+        <option value="journal">📸 Photo Journal</option>
+      </select>
+    </nav>
+
+    <!-- COMPACT DATE SWITCHER & TOOLS -->
+    <div class="cockpit-controls">
+      <div class="date-stepper" role="group" aria-label="Record date switcher">
+        <button type="button" id="prev" aria-label="Previous date" title="Previous day">‹</button>
+        <select id="history" aria-label="Select saved date"></select>
+        <button type="button" id="next" aria-label="Next date" title="Next day">›</button>
+      </div>
+
+      <select id="record-actions-select" class="cockpit-select" aria-label="Record actions" onchange="runHeaderToolAction(this)">
+        <option value="" selected>📋 Day ▾</option>
+        <option value="new">📅 New Date</option>
+        <option value="copyref">📑 Copy Refs</option>
+        <option value="clear">🧹 Clear Day</option>
+        <option value="delete-day">🗑️ Delete Day</option>
+      </select>
+
+      <select id="header-tools-select" class="cockpit-select accent-select" aria-label="Export and backup tools" onchange="runHeaderToolAction(this)">
+        <option value="" selected>⚙️ Menu ▾</option>
+        <option value="install" id="opt-install" hidden>📲 Install App</option>
         <option value="csv">📄 Daily CSV</option>
         <option value="allcsv">📊 History CSV</option>
-        <option value="masterbackup">🗄️ Full Master Backup (All Data + Photos)</option>
-        <option value="masterrestore">📦 Restore Master Backup</option>
-        <option value="backup">💾 Records-Only JSON</option>
-        <option value="restore">📥 Import Records JSON</option>
-        <option value="qa">🛡️ QA / integrity</option>
+        <option value="masterbackup">🗄️ Full Backup</option>
+        <option value="masterrestore">📦 Restore Backup</option>
+        <option value="backup">💾 Records JSON</option>
+        <option value="restore">📥 Import JSON</option>
+        <option value="qa">🛡️ QA Check</option>
         <option value="print">🖨️ Print / PDF</option>
       </select>
-      <button type="button" id="install" hidden>Install app</button>
+
+      <!-- Hidden compatibility anchors for existing JS bindings -->
+      <span id="record-count" hidden></span>
+      <button type="button" id="tab-home" hidden>Home</button>
+      <button type="button" id="tab-history" hidden>History</button>
+      <button type="button" id="tab-review" hidden>Review</button>
+      <button type="button" id="tab-journal" hidden>Journal</button>
+      <button type="button" id="install" hidden>Install</button>
       <button type="button" id="csv" hidden>Daily CSV</button>
       <button type="button" id="allcsv" hidden>History CSV</button>
       <button type="button" id="masterbackup" hidden>Master Backup</button>
@@ -50,165 +87,47 @@
       <button type="button" id="restore" hidden>Import / restore</button>
       <button type="button" id="qa" hidden>QA / integrity</button>
       <input id="file" type="file" accept=".json,application/json" hidden />
-      <button type="button" id="print" class="primary" hidden>Print / PDF</button>
+      <button type="button" id="print" hidden>Print / PDF</button>
+      <button type="button" id="new" hidden>New date</button>
+      <button type="button" id="copyref" hidden>Copy references</button>
+      <button type="button" id="showhistory" hidden>History &amp; trends</button>
+      <button type="button" id="clear" hidden>Clear this record</button>
+      <button type="button" id="delete-day" hidden>Delete day</button>
     </div>
   </header>
 
-  <!-- SAVED RECORDS & NAVIGATION RIBBON -->
-  <div class="history">
-    <label for="history">Saved records</label>
-    <select id="history"></select>
-    <button type="button" id="prev" aria-label="Previous date">‹</button>
-    <button type="button" id="next" aria-label="Next date">›</button>
-    <select id="record-actions-select" aria-label="Record actions" onchange="runHeaderToolAction(this)"
-      style="min-height:36px;padding:5px 10px;background:#fff;border:1px solid #96b3a5;border-radius:8px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:var(--shadow-sm);">
-      <option value="" selected>📋 Record Actions...</option>
-      <option value="new">📅 New date</option>
-      <option value="copyref">📑 Copy references</option>
-      <option value="showhistory">📈 History &amp; trends</option>
-      <option value="clear">🧹 Clear this record</option>
-      <option value="delete-day">🗑️ Delete day</option>
-    </select>
-    <button type="button" id="new" hidden>New date</button>
-    <button type="button" id="copyref" hidden>Copy references</button>
-    <button type="button" id="showhistory" hidden>History &amp; trends</button>
-    <button type="button" id="clear" hidden>Clear this record</button>
-    <button type="button" id="delete-day" hidden>Delete day</button>
-    <span id="status" class="status" role="status"></span>
+  <!-- SLIM STATUS & ALERT TOAST STRIP -->
+  <div class="status-ribbon no-print">
+    <span id="status" class="status" role="status">Ready</span>
   </div>
 
-  <!-- COMMAND CENTER SHELL (COLLAPSIBLE LEFT SIDEBAR + MAIN STAGE) -->
-  <div class="command-shell">
-    <aside id="command-sidebar" class="command-sidebar no-print" aria-label="Primary module navigation">
-      <button type="button" class="sb-item" id="sb-home" aria-pressed="true" onclick="workspace('home')">🏠 Home</button>
+  <!-- MOBILE THUMB-FRIENDLY BOTTOM NAVIGATION DOCK -->
+  <nav class="mobile-bottom-dock no-print" aria-label="Mobile quick navigation">
+    <button type="button" id="mob-dashboard" aria-pressed="true" onclick="workspace('dashboard')">
+      <span class="dock-ico">📊</span><span>Cockpit</span>
+    </button>
+    <button type="button" id="mob-log" aria-pressed="false" onclick="workspace('log');setDailyEntryMode('fast');">
+      <span class="dock-ico">⚡</span><span>Check-In</span>
+    </button>
+    <button type="button" id="mob-diagnostic" aria-pressed="false" onclick="launchDiagnosticFromLog()">
+      <span class="dock-ico">🩺</span><span>Triage</span>
+    </button>
+    <button type="button" id="mob-strains" aria-pressed="false" onclick="workspace('strains')">
+      <span class="dock-ico">🧬</span><span>Strains</span>
+    </button>
+    <button type="button" id="mob-journal" aria-pressed="false" onclick="workspace('journal')">
+      <span class="dock-ico">📸</span><span>Journal</span>
+    </button>
+  </nav>
 
-      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-command')">
-        <span>📈 Command</span><span style="margin-left:auto;">▾</span>
-      </button>
-      <div id="sb-grp-command" class="sb-sublist">
-        <button type="button" class="sb-item" id="sb-dashboard" aria-pressed="false" onclick="workspace('dashboard')">📊 Executive Grow Ticker</button>
-        <button type="button" class="sb-item" id="sb-log-fast" aria-pressed="false" onclick="workspace('log');setDailyEntryMode('fast');">⚡ Fast Check-In (&lt;60s)</button>
-      </div>
-
-      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-ops')">
-        <span>🌿 Cultivation Ops</span><span style="margin-left:auto;">▾</span>
-      </button>
-      <div id="sb-grp-ops" class="sb-sublist">
-        <button type="button" class="sb-item" id="sb-log" aria-pressed="false" onclick="workspace('log');setDailyEntryMode('full');">📋 Daily Measurement Log</button>
-        <button type="button" class="sb-item" id="sb-ec" aria-pressed="false" onclick="workspace('log');toggleEcConverterPanel(true);$('ec-converter-panel')?.scrollIntoView({behavior:'smooth'});">⚡ 4-Digit EC Converter</button>
-        <button type="button" class="sb-item" id="sb-diagnostic" aria-pressed="false" onclick="launchDiagnosticFromLog()">🩺 Crop Diagnostics</button>
-        <button type="button" class="sb-item" id="sb-strains" aria-pressed="false" onclick="workspace('strains')">🧬 Strain Encyclopedia</button>
-      </div>
-
-      <!-- REQUESTED DROPDOWN GROUP FOR HISTORY, OBSERVATION REVIEW & JOURNAL -->
-      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-records')">
-        <span>📂 Records &amp; Logs</span><span style="margin-left:auto;">▾</span>
-      </button>
-      <div id="sb-grp-records" class="sb-sublist">
-        <button type="button" class="sb-item" id="sb-history" aria-pressed="false" onclick="workspace('history')">📅 Continuous grow history</button>
-        <button type="button" class="sb-item" id="sb-review" aria-pressed="false" onclick="workspace('review')">🔍 Observation review</button>
-        <button type="button" class="sb-item" id="sb-journal" aria-pressed="false" onclick="workspace('journal')">📸 Photo &amp; equipment journal</button>
-      </div>
-    </aside>
-
-    <div class="command-main">
-      <!-- COMPACT WORKSPACE NAVIGATION STRIP (3 RECORD TABS CONSOLIDATED INTO DROPDOWN) -->
-      <nav class="navstrip no-print" role="tablist" aria-label="Workspace navigation">
-        <button type="button" role="tab" id="tab-home" aria-selected="true" aria-pressed="true">🏠 Home</button>
-        <button type="button" role="tab" id="tab-dashboard" aria-selected="false" aria-pressed="false">📈 Executive Ticker</button>
-        <button type="button" role="tab" id="tab-log" aria-selected="false" aria-pressed="false">📋 Daily log</button>
-        <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
-          🩺 Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Agronomic alert active"></span>
-        </button>
-        <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
-
-        <!-- DROPDOWN CONTAINING THE 3 REQUESTED TABS -->
-        <select id="records-nav-dropdown" class="nav-dropdown-select" aria-label="Records, Review, and Journal views" onchange="onRecordsDropdownNav(this.value)">
-          <option value="" selected>📂 Records &amp; Logs ▾</option>
-          <option value="history">📅 Continuous grow history</option>
-          <option value="review">🔍 Observation review</option>
-          <option value="journal">📸 Photo &amp; equipment journal</option>
-        </select>
-
-        <!-- Hidden proxy buttons so existing event listeners remain 100% compatible -->
-        <button type="button" id="tab-history" hidden>Continuous grow history</button>
-        <button type="button" id="tab-review" hidden>Observation review</button>
-        <button type="button" id="tab-journal" hidden>Photo &amp; equipment journal</button>
-
-        <span id="record-count" aria-live="polite"></span>
-      </nav>
-
-      <!-- WORKSPACE 0: WELCOME COMMAND HUB (INSPIRED BY FRT OPS HOME LAUNCHER) -->
-      <section id="home-hub" class="hub-hero no-print" aria-label="Hydro Studio Welcome Command Hub">
-        <div class="hub-emblem" aria-hidden="true">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#062119" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-          </svg>
-        </div>
-        <h1 class="hub-title">Welcome to <span>Hydro Studio</span></h1>
-        <p class="hub-subtitle">
-          All-in-one hydroponic &amp; tent cultivation command center covering live telemetry, 4-digit EC conversion, crop steering, AI vision pathology, genetics, and harvest tracking.
-        </p>
-
-        <div class="hub-grid">
-          <button type="button" class="hub-tile" onclick="workspace('dashboard')">
-            <span class="hub-tile-left"><span class="hub-tile-icon">📈</span><span>Executive Grow Ticker</span></span>
-            <span class="hub-tile-badge" id="hub-badge-uptake">—</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('log');setDailyEntryMode('fast');">
-            <span class="hub-tile-left"><span class="hub-tile-icon">⚡</span><span>Fast Check-In (&lt;60s)</span></span>
-            <span class="hub-tile-badge" id="hub-badge-date">—</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="launchDiagnosticFromLog()">
-            <span class="hub-tile-left"><span class="hub-tile-icon">🩺</span><span>Crop Diagnostics</span></span>
-            <span class="hub-tile-badge" id="hub-badge-alerts">OK</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('log');toggleEcConverterPanel(true);">
-            <span class="hub-tile-left"><span class="hub-tile-icon">🔌</span><span>4-Digit EC Converter</span></span>
-            <span class="hub-tile-badge">µS/mS/PPM</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('log');setDailyEntryMode('full');">
-            <span class="hub-tile-left"><span class="hub-tile-icon">📋</span><span>Daily Measurement Log</span></span>
-            <span class="hub-tile-badge" id="hub-badge-days">0d</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('strains')">
-            <span class="hub-tile-left"><span class="hub-tile-icon">🧬</span><span>Strain Encyclopedia</span></span>
-            <span class="hub-tile-badge">58</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('history')">
-            <span class="hub-tile-left"><span class="hub-tile-icon">📅</span><span>Continuous Grow History</span></span>
-            <span class="hub-tile-badge">Trends</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('review')">
-            <span class="hub-tile-left"><span class="hub-tile-icon">🔍</span><span>Observation Review</span></span>
-            <span class="hub-tile-badge">Audit</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('journal')">
-            <span class="hub-tile-left"><span class="hub-tile-icon">📸</span><span>Photo &amp; Equip. Journal</span></span>
-            <span class="hub-tile-badge">Media</span>
-          </button>
-
-          <button type="button" class="hub-tile hub-tile-center" onclick="workspace('log');toggleVpdReferenceChart();">
-            <span class="hub-tile-left"><span class="hub-tile-icon">🌡️</span><span>Leaf VPD &amp; GH 3-Part Mix</span></span>
-            <span class="hub-tile-badge">kPa / mL</span>
-          </button>
-        </div>
-      </section>
-
+  <!-- UNIFIED MAIN VIEWPORT CONTAINER -->
+  <div class="cockpit-stage">
   <!-- WORKSPACE 1: DASHBOARD & EXECUTIVE COMMAND TICKER -->
-  <section id="dashboard" class="elite-panel no-print" hidden>
+  <section id="dashboard" class="elite-panel no-print">
     <div class="dashhead" style="margin-bottom:12px;padding-bottom:10px;">
       <div>
-        <div class="eyebrow">WORKSPACE / EXECUTIVE COMMAND TICKER</div>
-        <h1 style="font-size:22px;">Cultivation Command Ticker &amp; Tent Overview</h1>
+        <div class="eyebrow">EXECUTIVE COCKPIT</div>
+        <h1 style="font-size:22px;">Today's Tent &amp; Reservoir Cockpit</h1>
         <p class="sub" id="dash-date" style="margin:2px 0 0 0;"></p>
       </div>
       <div class="tools">
@@ -1006,7 +925,7 @@
           <button type="button" id="btn-mode-fast" aria-pressed="false" onclick="setDailyEntryMode('fast')">⚡ Fast Check-In (&lt;60s)</button>
           <button type="button" id="btn-mode-full" aria-pressed="true" onclick="setDailyEntryMode('full')">📋 Full Master Sheet</button>
         </div>
-        <span class="sub">v11.1 · Modular</span>
+        <span class="sub">v12.0</span>
       </div>
     </div>
 
@@ -1361,7 +1280,6 @@
 
     <div class="footer">VWC = volumetric water content; pp = percentage points. PPM is calculated from EC and selected scale. Record observations, not inferred diagnoses. Printed sheet may span additional pages if events or notes exceed the standard layout.</div>
   </main>
-    </div>
   </div>
 
   
