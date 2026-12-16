@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hydro Studio" />
   <meta name="theme-color" content="#183d33" />
-  <title>Hydroponic | Hydro Studio 10.5 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
+  <title>Hydroponic | Hydro Studio 10.7 — Continuous Grow Cycle Journal & Agronomic Diagnostic Engine — Elite &amp; Crop Diagnostic Suite</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
@@ -1249,6 +1249,148 @@
       border: 0;
     }
 
+
+    /* =========================================================================
+       EXECUTIVE COMMAND TICKER (v10.6)
+       ========================================================================= */
+    .exec-ticker-shell {
+      background: linear-gradient(180deg, #f6faf8 0%, #eef5f1 100%);
+      border: 1.5px solid #bdd4c8;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .exec-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .exec-hero-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .exec-kpi-pill {
+      min-width: 185px;
+      border-radius: 12px;
+      padding: 11px 14px;
+      border: 1px solid #c5dbd0;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .exec-kpi-pill.tint-green {
+      background: linear-gradient(155deg, #ffffff 0%, #e4f5ec 100%);
+      border-color: #9cd4b8;
+    }
+    .exec-kpi-pill.tint-amber {
+      background: linear-gradient(155deg, #ffffff 0%, #fef6e4 100%);
+      border-color: #f3ce85;
+    }
+    .exec-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .exec-kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 2px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .exec-delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .exec-delta-up   { background: #14532d; color: #ecfdf5; }
+    .exec-delta-down { background: #991b1b; color: #fef2f2; }
+    .exec-delta-flat { background: #334155; color: #f8fafc; }
+    .exec-grid-main {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .exec-grid-sub {
+      display: grid;
+      grid-template-columns: 1fr 1.55fr;
+      gap: 12px;
+    }
+    .exec-card {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .exec-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 9px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .exec-card-head h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .exec-show-pills button {
+      min-height: 26px;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+    .exec-show-pills button[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .exec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      table-layout: auto;
+    }
+    .exec-table th {
+      background: var(--wash);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 7px;
+      border: 0;
+      border-bottom: 1.5px solid var(--line-strong);
+    }
+    .exec-table td {
+      padding: 7px 7px;
+      border: 0;
+      border-bottom: 1px solid #e7efe9;
+    }
+    .exec-table tr.is-top td {
+      background: #eaf5ef;
+      font-weight: 700;
+    }
+    @media screen and (max-width: 900px) {
+      .exec-grid-main, .exec-grid-sub { grid-template-columns: 1fr; }
+    }
+
     /* =========================================================================
        MOBILE / ANDROID RESPONSIVE BREAKPOINTS
        ========================================================================= */
@@ -1269,6 +1411,354 @@
       td input, td textarea { min-height: 38px; font-size: 16px; }
       .meta input, .meta select, .notes input, .notes textarea { min-height: 40px; font-size: 16px; }
       .bar button { min-height: 36px; }
+    }
+
+
+    /* =========================================================================
+       DARK BOTANICAL COMMAND CENTER OVERRIDES & SIDEBAR SHELL (v10.7)
+       ========================================================================= */
+    :root {
+      --ink: #e8f5ef;
+      --ink-dark: #f4fbf8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --line: #1e3540;
+      --line-strong: #2c4a58;
+      --muted: #8faab5;
+      --bg: #081016;
+      --paper: #0d1920;
+      --wash: #11222b;
+      --calc: #0e2e26;
+      --calc-ink: #34d399;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-ink: #fbbf24;
+      --err-bg: rgba(239, 68, 68, 0.18);
+      --err-ink: #fca5a5;
+      --ok-bg: rgba(16, 185, 129, 0.18);
+      --ok-ink: #6ee7b7;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    body {
+      background: radial-gradient(circle at 65% 15%, #0e222b 0%, #081016 55%, #060c11 100%);
+      color: var(--ink);
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: #0a141b;
+      border-bottom: 1px solid #1b313c;
+      padding: 10px 18px;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+    header small { color: #6ee7b7; }
+
+    button {
+      background: #12232c;
+      color: #e6f3ed;
+      border-color: #27424f;
+    }
+    button:hover {
+      background: #18303c;
+      border-color: #34d399;
+    }
+    button.primary, header .tools button.primary {
+      background: linear-gradient(135deg, #0d7a5b, #109e76);
+      color: #fff;
+      border-color: #10b981;
+    }
+    button.primary:hover, header .tools button.primary:hover {
+      background: linear-gradient(135deg, #10936e, #14b88a);
+    }
+
+    input, select, textarea {
+      background: #0b161d !important;
+      color: #e8f5ef !important;
+      border-color: #27424f !important;
+    }
+    select option {
+      background: #0d1920;
+      color: #e8f5ef;
+    }
+    td input, td select, td textarea {
+      background: transparent !important;
+    }
+
+    .history {
+      background: rgba(12, 24, 31, 0.92);
+      border-bottom: 1px solid #1b313c;
+      padding: 8px 18px;
+    }
+
+    /* SHELL WITH COLLAPSIBLE LEFT SIDEBAR */
+    .command-shell {
+      display: flex;
+      min-height: calc(100vh - 104px);
+      align-items: stretch;
+    }
+    .command-sidebar {
+      width: 248px;
+      flex: none;
+      background: #0a141b;
+      border-right: 1px solid #1b313c;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: width 0.18s ease, padding 0.18s ease;
+    }
+    .command-sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      overflow: hidden;
+      border-right: 0;
+    }
+    .sb-item, .sb-group-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 12px;
+      min-height: 38px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #b5cbd4;
+      gap: 9px;
+    }
+    .sb-item:hover, .sb-group-btn:hover {
+      background: #12232c;
+      border-color: #213a47;
+      color: #fff;
+    }
+    .sb-item[aria-pressed="true"] {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.08));
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .sb-sublist {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 16px;
+      margin: 2px 0 4px;
+      border-left: 1px solid #1e3540;
+      margin-left: 14px;
+    }
+    .sb-sublist .sb-item {
+      font-size: 12.5px;
+      padding: 7px 10px;
+      min-height: 34px;
+    }
+    .command-main {
+      flex: 1;
+      min-width: 0;
+      padding: 0 14px;
+    }
+
+    /* TOP QUICK NAVSTRIP WITH RECORDS DROPDOWN */
+    .navstrip {
+      background: #0b161d;
+      border: 1px solid #1b313c;
+      border-radius: 12px;
+      padding: 7px 12px;
+      margin-top: 12px;
+    }
+    .navstrip button {
+      background: #11212a;
+      border-color: #223b48;
+      color: #cbe0d8;
+    }
+    .navstrip button[aria-pressed="true"] {
+      background: linear-gradient(135deg, #0d7a5b, #109e76);
+      color: #fff;
+      border-color: #34d399;
+    }
+    .navstrip span {
+      background: #11212a;
+      border-color: #223b48;
+      color: #8faab5;
+    }
+    .nav-dropdown-select {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #2b4c5b !important;
+      background: #11212a !important;
+      color: #cbe0d8 !important;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .nav-dropdown-select.is-active-group {
+      border-color: #34d399 !important;
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #6ee7b7 !important;
+    }
+
+    /* WELCOME COMMAND HUB (MODELED ON FRT OPS HOME HERO) */
+    .hub-hero {
+      max-width: 960px;
+      margin: 28px auto;
+      text-align: center;
+      padding: 18px 12px 32px;
+    }
+    .hub-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35);
+      transform: rotate(-8deg);
+    }
+    .hub-title {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f4fbf8;
+      margin: 0 0 10px;
+    }
+    .hub-title span {
+      color: #34d399;
+    }
+    .hub-subtitle {
+      max-width: 580px;
+      margin: 0 auto 28px;
+      color: #8faab5;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .hub-tile {
+      background: #0d1920;
+      border: 1px solid #1e3540;
+      border-radius: 12px;
+      padding: 16px 18px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      color: #e8f5ef;
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .hub-tile:hover {
+      transform: translateY(-2px);
+      background: #12232c;
+      border-color: #34d399;
+    }
+    .hub-tile-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .hub-tile-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex: none;
+    }
+    .hub-tile-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      color: #8faab5;
+      font-weight: 700;
+    }
+    .hub-tile-center {
+      grid-column: 2 / 3;
+    }
+
+    /* DARK SURFACE ADAPTATION FOR CARDS, TABLES & PANELS */
+    main, .elite-panel {
+      background: #0d1920;
+      border-color: #1e3540;
+    }
+    .section, .diag-box, .tile, .dashcard, .dash-widget, .exec-card, .strain-card, .review-item, .fast-field {
+      background: #101f27 !important;
+      border-color: #1f3743 !important;
+      color: #e8f5ef;
+    }
+    .exec-ticker-shell, .tent-card, .fast-entry-card, .summary, #ec-converter-panel, #crop-steering-card, .diag-hero, .slider-grid, .strain-specs, .vpd-matrix-wrap, #trend {
+      background: #0f1e26 !important;
+      border-color: #213c49 !important;
+    }
+    .exec-kpi-pill, .summary > span, .tent-zone-select, #log-gh-recipe-bar, #ec-conv-compare-bar, #ec-conv-in-readout, #ec-conv-out-readout {
+      background: #13252f !important;
+      border-color: #254352 !important;
+      color: #e8f5ef !important;
+    }
+    th {
+      background: #13252f !important;
+      color: #a7f3d0 !important;
+      border-color: #203946 !important;
+    }
+    td {
+      border-color: #1c323d !important;
+      color: #e2f1eb;
+    }
+    td:first-child { color: #cbe4da; }
+    .calc {
+      background: rgba(16, 185, 129, 0.14) !important;
+      color: #6ee7b7 !important;
+    }
+    .irrig tfoot td {
+      background: #132924 !important;
+      color: #6ee7b7 !important;
+    }
+    .exec-table tr.is-top td {
+      background: rgba(16, 185, 129, 0.16) !important;
+    }
+    .strain-card-head, .strain-card-foot {
+      background: #13252f !important;
+      border-color: #213c49 !important;
+    }
+    .loc-btn, .sym-item {
+      background: #11212a !important;
+      border-color: #223b48 !important;
+      color: #e2f1eb;
+    }
+    .loc-btn.selected, .sym-item.checked {
+      background: rgba(16, 185, 129, 0.18) !important;
+      border-color: #34d399 !important;
+    }
+
+    @media screen and (max-width: 900px) {
+      .command-shell { flex-direction: column; }
+      .command-sidebar {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid #1b313c;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 8px;
+      }
+      .command-sidebar.collapsed { display: none; }
+      .hub-grid { grid-template-columns: 1fr; }
+      .hub-tile-center { grid-column: auto; }
     }
 
     /* =========================================================================
@@ -1340,9 +1830,12 @@
 
   <!-- TOP EXECUTIVE BAR -->
   <header>
-    <div>
-      <strong>HYDRO STUDIO / 10.5</strong>
-      <small>ELITE EDITION &middot; Continuous Grow Cycle Journal &amp; Agronomic Diagnostic Engine</small>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button type="button" id="btn-toggle-sidebar" onclick="toggleCommandSidebar()" aria-label="Toggle navigation sidebar" title="Toggle Left Navigation Sidebar" style="min-height:36px;padding:4px 10px;font-size:16px;">☰</button>
+      <div>
+        <strong>HYDRO STUDIO / 10.7</strong>
+        <small>ELITE EDITION &middot; Continuous Grow Cycle Command Center &amp; Agronomic Diagnostic Engine</small>
+      </div>
     </div>
     <div class="tools">
       <select id="header-tools-select" aria-label="Export, backup, and system tools" onchange="runHeaderToolAction(this)"
@@ -1395,33 +1888,208 @@
     <span id="status" class="status" role="status"></span>
   </div>
 
-  <!-- 7-WORKSPACE NAVIGATION STRIP -->
-  <nav class="navstrip no-print" role="tablist" aria-label="Workspace navigation">
-    <button type="button" role="tab" id="tab-dashboard" aria-selected="true" aria-pressed="true">Dashboard</button>
-    <button type="button" role="tab" id="tab-log" aria-selected="false" aria-pressed="false">Daily log</button>
-    <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
-      Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Agronomic alert active"></span>
-    </button>
-    <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
-    <button type="button" role="tab" id="tab-history" aria-selected="false" aria-pressed="false">Continuous grow history</button>
-    <button type="button" role="tab" id="tab-review" aria-selected="false" aria-pressed="false">Observation review</button>
-    <button type="button" role="tab" id="tab-journal" aria-selected="false" aria-pressed="false">Photo &amp; equipment journal</button>
-    <span id="record-count" aria-live="polite"></span>
-  </nav>
+  <!-- COMMAND CENTER SHELL (COLLAPSIBLE LEFT SIDEBAR + MAIN STAGE) -->
+  <div class="command-shell">
+    <aside id="command-sidebar" class="command-sidebar no-print" aria-label="Primary module navigation">
+      <button type="button" class="sb-item" id="sb-home" aria-pressed="true" onclick="workspace('home')">🏠 Home</button>
 
-  <!-- WORKSPACE 1: DASHBOARD -->
-  <section id="dashboard" class="elite-panel no-print">
+      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-command')">
+        <span>📈 Command</span><span style="margin-left:auto;">▾</span>
+      </button>
+      <div id="sb-grp-command" class="sb-sublist">
+        <button type="button" class="sb-item" id="sb-dashboard" aria-pressed="false" onclick="workspace('dashboard')">📊 Executive Grow Ticker</button>
+        <button type="button" class="sb-item" id="sb-log-fast" aria-pressed="false" onclick="workspace('log');setDailyEntryMode('fast');">⚡ Fast Check-In (&lt;60s)</button>
+      </div>
+
+      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-ops')">
+        <span>🌿 Cultivation Ops</span><span style="margin-left:auto;">▾</span>
+      </button>
+      <div id="sb-grp-ops" class="sb-sublist">
+        <button type="button" class="sb-item" id="sb-log" aria-pressed="false" onclick="workspace('log');setDailyEntryMode('full');">📋 Daily Measurement Log</button>
+        <button type="button" class="sb-item" id="sb-ec" aria-pressed="false" onclick="workspace('log');toggleEcConverterPanel(true);$('ec-converter-panel')?.scrollIntoView({behavior:'smooth'});">⚡ 4-Digit EC Converter</button>
+        <button type="button" class="sb-item" id="sb-diagnostic" aria-pressed="false" onclick="launchDiagnosticFromLog()">🩺 Crop Diagnostics</button>
+        <button type="button" class="sb-item" id="sb-strains" aria-pressed="false" onclick="workspace('strains')">🧬 Strain Encyclopedia</button>
+      </div>
+
+      <!-- REQUESTED DROPDOWN GROUP FOR HISTORY, OBSERVATION REVIEW & JOURNAL -->
+      <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-records')">
+        <span>📂 Records &amp; Logs</span><span style="margin-left:auto;">▾</span>
+      </button>
+      <div id="sb-grp-records" class="sb-sublist">
+        <button type="button" class="sb-item" id="sb-history" aria-pressed="false" onclick="workspace('history')">📅 Continuous grow history</button>
+        <button type="button" class="sb-item" id="sb-review" aria-pressed="false" onclick="workspace('review')">🔍 Observation review</button>
+        <button type="button" class="sb-item" id="sb-journal" aria-pressed="false" onclick="workspace('journal')">📸 Photo &amp; equipment journal</button>
+      </div>
+    </aside>
+
+    <div class="command-main">
+      <!-- COMPACT WORKSPACE NAVIGATION STRIP (3 RECORD TABS CONSOLIDATED INTO DROPDOWN) -->
+      <nav class="navstrip no-print" role="tablist" aria-label="Workspace navigation">
+        <button type="button" role="tab" id="tab-home" aria-selected="true" aria-pressed="true">🏠 Home</button>
+        <button type="button" role="tab" id="tab-dashboard" aria-selected="false" aria-pressed="false">📈 Executive Ticker</button>
+        <button type="button" role="tab" id="tab-log" aria-selected="false" aria-pressed="false">📋 Daily log</button>
+        <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
+          🩺 Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Agronomic alert active"></span>
+        </button>
+        <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
+
+        <!-- DROPDOWN CONTAINING THE 3 REQUESTED TABS -->
+        <select id="records-nav-dropdown" class="nav-dropdown-select" aria-label="Records, Review, and Journal views" onchange="onRecordsDropdownNav(this.value)">
+          <option value="" selected>📂 Records &amp; Logs ▾</option>
+          <option value="history">📅 Continuous grow history</option>
+          <option value="review">🔍 Observation review</option>
+          <option value="journal">📸 Photo &amp; equipment journal</option>
+        </select>
+
+        <!-- Hidden proxy buttons so existing event listeners remain 100% compatible -->
+        <button type="button" id="tab-history" hidden>Continuous grow history</button>
+        <button type="button" id="tab-review" hidden>Observation review</button>
+        <button type="button" id="tab-journal" hidden>Photo &amp; equipment journal</button>
+
+        <span id="record-count" aria-live="polite"></span>
+      </nav>
+
+      <!-- WORKSPACE 0: WELCOME COMMAND HUB (INSPIRED BY FRT OPS HOME LAUNCHER) -->
+      <section id="home-hub" class="hub-hero no-print" aria-label="Hydro Studio Welcome Command Hub">
+        <div class="hub-emblem" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#062119" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <h1 class="hub-title">Welcome to <span>Hydro Studio</span></h1>
+        <p class="hub-subtitle">
+          All-in-one hydroponic &amp; tent cultivation command center covering live telemetry, 4-digit EC conversion, crop steering, AI vision pathology, genetics, and harvest tracking.
+        </p>
+
+        <div class="hub-grid">
+          <button type="button" class="hub-tile" onclick="workspace('dashboard')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">📈</span><span>Executive Grow Ticker</span></span>
+            <span class="hub-tile-badge" id="hub-badge-uptake">—</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('log');setDailyEntryMode('fast');">
+            <span class="hub-tile-left"><span class="hub-tile-icon">⚡</span><span>Fast Check-In (&lt;60s)</span></span>
+            <span class="hub-tile-badge" id="hub-badge-date">—</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="launchDiagnosticFromLog()">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🩺</span><span>Crop Diagnostics</span></span>
+            <span class="hub-tile-badge" id="hub-badge-alerts">OK</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('log');toggleEcConverterPanel(true);">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🔌</span><span>4-Digit EC Converter</span></span>
+            <span class="hub-tile-badge">µS/mS/PPM</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('log');setDailyEntryMode('full');">
+            <span class="hub-tile-left"><span class="hub-tile-icon">📋</span><span>Daily Measurement Log</span></span>
+            <span class="hub-tile-badge" id="hub-badge-days">0d</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('strains')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🧬</span><span>Strain Encyclopedia</span></span>
+            <span class="hub-tile-badge">58</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('history')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">📅</span><span>Continuous Grow History</span></span>
+            <span class="hub-tile-badge">Trends</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('review')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🔍</span><span>Observation Review</span></span>
+            <span class="hub-tile-badge">Audit</span>
+          </button>
+
+          <button type="button" class="hub-tile" onclick="workspace('journal')">
+            <span class="hub-tile-left"><span class="hub-tile-icon">📸</span><span>Photo &amp; Equip. Journal</span></span>
+            <span class="hub-tile-badge">Media</span>
+          </button>
+
+          <button type="button" class="hub-tile hub-tile-center" onclick="workspace('log');toggleVpdReferenceChart();">
+            <span class="hub-tile-left"><span class="hub-tile-icon">🌡️</span><span>Leaf VPD &amp; GH 3-Part Mix</span></span>
+            <span class="hub-tile-badge">kPa / mL</span>
+          </button>
+        </div>
+      </section>
+
+  <!-- WORKSPACE 1: DASHBOARD & EXECUTIVE COMMAND TICKER -->
+  <section id="dashboard" class="elite-panel no-print" hidden>
     <div class="dashhead" style="margin-bottom:12px;padding-bottom:10px;">
       <div>
-        <div class="eyebrow">WORKSPACE / OVERVIEW</div>
-        <h1 style="font-size:22px;">Measurement dashboard</h1>
+        <div class="eyebrow">WORKSPACE / EXECUTIVE COMMAND TICKER</div>
+        <h1 style="font-size:22px;">Cultivation Command Ticker &amp; Tent Overview</h1>
         <p class="sub" id="dash-date" style="margin:2px 0 0 0;"></p>
       </div>
       <div class="tools">
+        <button type="button" id="btn-toggle-exec-ticker" aria-pressed="true" onclick="toggleExecTicker()" title="Toggle Executive Ticker view">📈 Executive Ticker</button>
         <button type="button" id="dash-preset-tent" onclick="applyDashPreset('tent-focus')" title="Show only Active Tent Footprint and dock other panels as compact pills">⛺ Tent Only</button>
         <button type="button" id="dash-preset-all" onclick="applyDashPreset('full-overview')" title="Expand all dashboard panels into the grid">📊 Show All</button>
+        <button type="button" onclick="exportExecutiveBriefCsv()" title="Export Executive Daily Brief CSV">📑 Export Brief</button>
         <button type="button" id="dash-diag-btn" onclick="launchDiagnosticFromLog()">🩺 Crop diagnostics</button>
         <button type="button" id="dash-open" class="primary">Open daily record</button>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE COMMAND TICKER (MODELED ON REAL-TIME OPERATIONAL TICKER) -->
+    <div id="exec-ticker-shell" class="exec-ticker-shell" aria-label="Executive cultivation command ticker">
+      <div class="exec-topbar">
+        <div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <strong style="font-size:17px;color:var(--ink);">▲ GROW TICKER — <span id="exec-ticker-date">—</span></strong>
+            <span class="prov-badge prov-calc">Live Telemetry Synthesis</span>
+          </div>
+          <p class="sub" style="margin:3px 0 6px 0;">High-level operational view of today’s solution mass-balance, VPD execution, root-zone drift, and cultivar performance.</p>
+          <div id="exec-action-directive" style="display:inline-block;background:#fef3c7;color:#78350f;border:1px solid #fcd34d;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;">
+            Loading agronomic action cue...
+          </div>
+        </div>
+
+        <!-- TOP-LINE DELTA KPI CARDS -->
+        <div class="exec-hero-kpis" id="exec-hero-kpis"></div>
+      </div>
+
+      <!-- ROW 1: LIVE EVENT STREAM + SOLUTION MASS-BALANCE BAR CHART -->
+      <div class="exec-grid-main">
+        <div class="exec-card">
+          <div class="exec-card-head">
+            <h3>Today’s Fertigation &amp; Telemetry Stream</h3>
+            <div class="exec-show-pills" role="group" aria-label="Events display count">
+              <button type="button" id="exec-ev-5" aria-pressed="true" onclick="setExecEventLimit(5)">Show 5</button>
+              <button type="button" id="exec-ev-10" aria-pressed="false" onclick="setExecEventLimit(10)">10</button>
+              <button type="button" id="exec-ev-all" aria-pressed="false" onclick="setExecEventLimit(99)">All</button>
+            </div>
+          </div>
+          <div class="tablewrap" id="exec-events-feed"></div>
+        </div>
+
+        <div class="exec-card">
+          <div class="exec-card-head">
+            <h3>Today’s Solution Balance</h3>
+            <span class="prov-badge prov-calc">In vs. Uptake vs. Drain</span>
+          </div>
+          <div id="exec-balance-chart"></div>
+        </div>
+      </div>
+
+      <!-- ROW 2: CLIMATE & STEERING DONUT + CULTIVAR LEADERBOARD -->
+      <div class="exec-grid-sub">
+        <div class="exec-card">
+          <div class="exec-card-head">
+            <h3>Climate &amp; Steering Mix</h3>
+            <span class="prov-badge prov-measured">VPD + VWC</span>
+          </div>
+          <div id="exec-climate-pie"></div>
+        </div>
+
+        <div class="exec-card">
+          <div class="exec-card-head">
+            <h3>Top Performing Cultivars &amp; Tent Zones</h3>
+            <span class="sub mono" style="font-size:11px;">Ranked by Uptake, Mass &amp; EC Stability</span>
+          </div>
+          <div class="tablewrap" id="exec-cultivar-leaderboard"></div>
+        </div>
       </div>
     </div>
 
@@ -2149,7 +2817,7 @@
           <button type="button" id="btn-mode-fast" aria-pressed="false" onclick="setDailyEntryMode('fast')">⚡ Fast Check-In (&lt;60s)</button>
           <button type="button" id="btn-mode-full" aria-pressed="true" onclick="setDailyEntryMode('full')">📋 Full Master Sheet</button>
         </div>
-        <span class="sub">v10.5</span>
+        <span class="sub">v10.7</span>
       </div>
     </div>
 
@@ -2504,6 +3172,8 @@
 
     <div class="footer">VWC = volumetric water content; pp = percentage points. PPM is calculated from EC and selected scale. Record observations, not inferred diagnoses. Printed sheet may span additional pages if events or notes exceed the standard layout.</div>
   </main>
+    </div>
+  </div>
 
   <script>
     'use strict';
@@ -2741,6 +3411,103 @@
             schemaVersion: SCHEMA_VERSIONS.masterArchive,
             migratedFrom: ver
           };
+        }
+      },
+
+      executive: {
+        computeDailyMassBalance(events) {
+          let inMl = 0, outMl = 0, pairedIn = 0, pairedOut = 0;
+          for (const ev of (events || [])) {
+            const a = HydroEngines.math.parseStrictNumber(ev.inMl);
+            const b = HydroEngines.math.parseStrictNumber(ev.outMl);
+            if (a !== null && a > 0) inMl += a;
+            if (b !== null && b > 0) outMl += b;
+            if (a !== null && b !== null && a > 0 && String(ev.scope || '').trim()) {
+              pairedIn += a;
+              pairedOut += b;
+            }
+          }
+          const uptakeMl = Math.max(0, inMl - outMl);
+          const runoffPct = pairedIn > 0 ? +((pairedOut / pairedIn) * 100).toFixed(1) : null;
+          return {
+            inMl: Math.round(inMl),
+            outMl: Math.round(outMl),
+            uptakeMl: Math.round(uptakeMl),
+            runoffPct
+          };
+        },
+        computeVpdCompliance(fields) {
+          const slotsList = ['on', 'mid', 'off'];
+          let total = 0, inBand = 0, tooLow = 0, tooHigh = 0;
+          for (const s of slotsList) {
+            const v = HydroEngines.math.parseStrictNumber(fields?.['env-vpd-' + s]);
+            if (v !== null && v >= 0) {
+              total++;
+              if (v < 0.75) tooLow++;
+              else if (v > 1.65) tooHigh++;
+              else inBand++;
+            }
+          }
+          const pct = total > 0 ? Math.round((inBand / total) * 100) : null;
+          return { total, inBand, tooLow, tooHigh, pct };
+        },
+        rankCultivarPerformance(fields, events, tentModel = '2x2x4') {
+          const sqftPerPlant = tentModel === '4x4x8' ? 4.0 : 1.0;
+          const posBySlot = {};
+          const zones = [
+            ['tent-pos-back-left', 'Back-L'],
+            ['tent-pos-back-right', 'Back-R'],
+            ['tent-pos-front-left', 'Front-L'],
+            ['tent-pos-front-right', 'Front-R']
+          ];
+          for (const [zk, zlbl] of zones) {
+            const sv = fields?.[zk];
+            if (['0', '1', '2', '3'].includes(sv)) posBySlot[Number(sv)] = zlbl;
+          }
+
+          const rows = [];
+          for (let i = 0; i < 4; i++) {
+            const name = (fields?.['name-' + i] || '').trim() || `Plant ${i + 1}`;
+            const unplanted = HydroEngines.math.parseStrictNumber(fields?.['rw-unplanted-' + i]);
+            const planted = HydroEngines.math.parseStrictNumber(fields?.['rw-planted-' + i]);
+            const estMassG = (unplanted !== null && planted !== null && planted >= unplanted) ? +(planted - unplanted).toFixed(1) : null;
+            const poreEc = HydroEngines.math.parseStrictNumber(fields?.['sub-ec-' + i]);
+            const vwcPre = HydroEngines.math.parseStrictNumber(fields?.['sub-vwcpre-' + i]);
+            const vwcPost = HydroEngines.math.parseStrictNumber(fields?.['sub-vwcpost-' + i]);
+            const swingPp = (vwcPre !== null && vwcPost !== null) ? +(vwcPost - vwcPre).toFixed(1) : null;
+
+            let scopedInMl = 0, scopedOutMl = 0, ecDelta = null;
+            for (const ev of (events || [])) {
+              const sc = (ev.scope || '').trim().toLowerCase();
+              if (sc === name.toLowerCase() || sc === `slot ${i + 1}` || sc === `plant ${i + 1}` || sc === 'all plants') {
+                const a = HydroEngines.math.parseStrictNumber(ev.inMl);
+                const b = HydroEngines.math.parseStrictNumber(ev.outMl);
+                const ie = HydroEngines.math.parseStrictNumber(ev.inEc);
+                const oe = HydroEngines.math.parseStrictNumber(ev.outEc);
+                if (a !== null && a > 0) scopedInMl += (sc === 'all plants' ? a / 4 : a);
+                if (b !== null && b > 0) scopedOutMl += (sc === 'all plants' ? b / 4 : b);
+                if (ie !== null && oe !== null) ecDelta = +(oe - ie).toFixed(2);
+              }
+            }
+
+            // Composite performance index prioritizing est biomass, uptake volume, and root stability
+            const stabilityPenalty = (ecDelta !== null && ecDelta > 0.50) ? 25 : ((vwcPre !== null && vwcPre < 30) ? 20 : 0);
+            const score = Math.round((estMassG || 0) * 0.4 + (scopedInMl * 0.05) + 50 - stabilityPenalty);
+            rows.push({
+              slotIdx: i,
+              name,
+              position: posBySlot[i] || `Slot ${i + 1}`,
+              sqft: sqftPerPlant,
+              estMassG,
+              uptakeMl: Math.round(scopedInMl),
+              runoffMl: Math.round(scopedOutMl),
+              poreEc,
+              ecDelta,
+              swingPp,
+              score
+            });
+          }
+          return rows.sort((a, b) => b.score - a.score || b.uptakeMl - a.uptakeMl);
         }
       }
     };
@@ -3165,6 +3932,7 @@
       renderTentFootprints();
       syncGhSelectors();
       if (typeof renderEcConverter === 'function') renderEcConverter();
+      if (typeof updateHomeHubBadges === 'function') updateHomeHubBadges();
       applyDashLayout();
       populateFastEntryFields();
       try { const m = localStorage.getItem(ENTRY_MODE_KEY); if (m === 'fast') setDailyEntryMode('fast'); } catch (e) {}
@@ -3711,19 +4479,61 @@
     };
 
     // =========================================================================
-    // WORKSPACE SWITCHING & DASHBOARD
+    // WORKSPACE SWITCHING, SIDEBAR & RECORDS DROPDOWN (v10.7)
     // =========================================================================
-    const ALL_WORKSPACES = ['dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
-    const PANEL_IDS = { dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
+    const ALL_WORKSPACES = ['home', 'dashboard', 'log', 'diagnostic', 'strains', 'history', 'review', 'journal'];
+    const PANEL_IDS = { home: 'home-hub', dashboard: 'dashboard', log: 'sheet', diagnostic: 'diagnostic', strains: 'strains', history: 'overview', review: 'review', journal: 'journal' };
+    const DROPDOWN_WORKSPACES = ['history', 'review', 'journal'];
+
+    function toggleCommandSidebar() {
+      const sb = $('command-sidebar');
+      if (sb) sb.classList.toggle('collapsed');
+    }
+
+    function toggleSidebarGroup(groupId) {
+      const grp = $(groupId);
+      if (grp) grp.hidden = !grp.hidden;
+    }
+
+    function onRecordsDropdownNav(val) {
+      if (!val) return;
+      workspace(val);
+    }
+
+    function updateHomeHubBadges() {
+      if (!rec) return;
+      display('hub-badge-date', db.active);
+      display('hub-badge-days', Object.keys(db.records).length + 'd');
+      const mb = HydroEngines.executive.computeDailyMassBalance(rec.events);
+      display('hub-badge-uptake', mb.uptakeMl > 0 ? mb.uptakeMl + ' mL' : 'Ready');
+      const alertCount = new Set(errors).size;
+      display('hub-badge-alerts', alertCount > 0 ? alertCount + ' Check' : 'SOP OK');
+    }
 
     function workspace(name) {
       for (const k of ALL_WORKSPACES) {
         const tabBtn = $('tab-' + k);
         if (tabBtn) { tabBtn.setAttribute('aria-pressed', String(k === name)); tabBtn.setAttribute('aria-selected', String(k === name)); }
+        const sbBtn = $('sb-' + k);
+        if (sbBtn) sbBtn.setAttribute('aria-pressed', String(k === name));
         const panel = $(PANEL_IDS[k]);
         if (panel) panel.hidden = k !== name;
       }
-      if (name === 'dashboard') dashboard();
+
+      // Sync the Records & Logs dropdown selector
+      const recDrop = $('records-nav-dropdown');
+      if (recDrop) {
+        if (DROPDOWN_WORKSPACES.includes(name)) {
+          recDrop.value = name;
+          recDrop.classList.add('is-active-group');
+        } else {
+          recDrop.value = '';
+          recDrop.classList.remove('is-active-group');
+        }
+      }
+
+      if (name === 'home') updateHomeHubBadges();
+      else if (name === 'dashboard') dashboard();
       else if (name === 'history') openHistoryRange();
       else if (name === 'review') reviewRecord();
       else if (name === 'diagnostic') { populateDiagPlantDropdown(); runDiagnostic(); }
@@ -3731,6 +4541,7 @@
       else if (name === 'journal') { $('j-date').value = db.active; $('j-search').value = ''; renderJournal(); }
     }
 
+    $('tab-home').onclick = () => workspace('home');
     $('tab-dashboard').onclick = () => workspace('dashboard');
     $('tab-log').onclick = () => workspace('log');
     $('tab-diagnostic').onclick = () => workspace('diagnostic');
@@ -3917,6 +4728,252 @@
       });
     }
 
+
+    // =========================================================================
+    // EXECUTIVE COMMAND TICKER RENDERER & BRIEF EXPORT (v10.6)
+    // =========================================================================
+    let execEventLimit = 5;
+
+    function toggleExecTicker() {
+      const shell = $('exec-ticker-shell');
+      const btn = $('btn-toggle-exec-ticker');
+      if (!shell) return;
+      shell.hidden = !shell.hidden;
+      if (btn) btn.setAttribute('aria-pressed', String(!shell.hidden));
+      if (!shell.hidden) renderExecutiveTicker();
+    }
+
+    function setExecEventLimit(limit) {
+      execEventLimit = limit;
+      for (const [id, val] of [['exec-ev-5', 5], ['exec-ev-10', 10], ['exec-ev-all', 99]]) {
+        if ($(id)) $(id).setAttribute('aria-pressed', String(limit === val));
+      }
+      renderExecutiveTicker();
+    }
+
+    function exportExecutiveBriefCsv() {
+      if (!rec) return;
+      const mb = HydroEngines.executive.computeDailyMassBalance(rec.events);
+      const vpdComp = HydroEngines.executive.computeVpdCompliance(rec.fields);
+      const ranked = HydroEngines.executive.rankCultivarPerformance(rec.fields, rec.events, getActiveTentModel());
+      const rows = [
+        ['HYDRO STUDIO EXECUTIVE BRIEF', db.active],
+        ['Stage / Area', rec.fields.area || 'Unspecified'],
+        ['Active Tent', getActiveTentModel()],
+        ['Delivered Feed (mL)', mb.inMl],
+        ['Plant Uptake (mL)', mb.uptakeMl],
+        ['Runoff / Drain (mL)', mb.outMl],
+        ['Matched Runoff (%)', mb.runoffPct !== null ? mb.runoffPct + '%' : 'Unknown'],
+        ['VPD In-Band Compliance (%)', vpdComp.pct !== null ? vpdComp.pct + '%' : 'Unknown'],
+        [],
+        ['Rank', 'Slot', 'Cultivar', 'Tent Zone', 'Est Plant Mass (g)', 'Uptake (mL)', 'Pore EC (mS/cm)', 'EC Delta (mS/cm)', 'Performance Score']
+      ];
+      ranked.forEach((r, idx) => {
+        rows.push([idx + 1, 'Slot ' + (r.slotIdx + 1), r.name, r.position, r.estMassG ?? '—', r.uptakeMl, r.poreEc ?? '—', r.ecDelta ?? '—', r.score]);
+      });
+      download('executive-brief-' + db.active + '.csv', '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+      setStatus('Exported Executive Daily Brief CSV for ' + db.active + '.');
+    }
+
+    function renderExecutiveTicker() {
+      const shell = $('exec-ticker-shell');
+      if (!shell || shell.hidden || !rec) return;
+
+      const f = rec.fields;
+      const dtObj = new Date(db.active + 'T12:00:00Z');
+      const prettyDate = isNaN(dtObj.getTime()) ? db.active : dtObj.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      display('exec-ticker-date', prettyDate);
+
+      // Compare with previous logged day for directional deltas
+      const prevDates = Object.keys(db.records).filter(d => d < db.active).sort();
+      const prevRec = prevDates.length ? db.records[prevDates.at(-1)] : null;
+
+      const mb = HydroEngines.executive.computeDailyMassBalance(rec.events);
+      const prevMb = prevRec ? HydroEngines.executive.computeDailyMassBalance(prevRec.events) : null;
+      const vpdComp = HydroEngines.executive.computeVpdCompliance(f);
+      const ecDelta = latestTelemetry.ecDelta;
+      const midPh = latestTelemetry.resMidPh;
+
+      // Action directive banner (management by exception)
+      const directiveEl = $('exec-action-directive');
+      if (directiveEl) {
+        if (ecDelta !== null && ecDelta > 0.50) {
+          directiveEl.style.background = '#fee2e2';
+          directiveEl.style.color = '#991b1b';
+          directiveEl.style.borderColor = '#fca5a5';
+          directiveEl.textContent = `🚨 Action Required: Runoff EC Delta is +${ecDelta.toFixed(2)} mS/cm (> +0.50 threshold) — run a 20% runoff flush event today.`;
+        } else if (midPh !== null && (midPh < 5.5 || midPh > 6.3)) {
+          directiveEl.style.background = '#fef3c7';
+          directiveEl.style.color = '#92400e';
+          directiveEl.style.borderColor = '#fcd34d';
+          directiveEl.textContent = `⚠️ Action Required: Midday Reservoir pH (${midPh.toFixed(2)}) drifted outside 5.5–6.3 — adjust tote pH to 5.85.`;
+        } else if (vpdComp.pct !== null && vpdComp.pct < 70) {
+          directiveEl.style.background = '#fef3c7';
+          directiveEl.style.color = '#92400e';
+          directiveEl.style.borderColor = '#fcd34d';
+          directiveEl.textContent = `⚠️ Climate Action: Only ${vpdComp.pct}% of today's VPD slots are in-band — tune exhaust/dehumidifier.`;
+        } else {
+          directiveEl.style.background = '#d1fae5';
+          directiveEl.style.color = '#065f46';
+          directiveEl.style.borderColor = '#6ee7b7';
+          directiveEl.textContent = `✅ On Target: All active telemetry channels are operating within agronomic SOP bounds.`;
+        }
+      }
+
+      // Top-Line Hero Delta Cards (Today's Uptake & Root-Zone Net Balance)
+      const uptakeDiffPct = (prevMb && prevMb.uptakeMl > 0) ? (((mb.uptakeMl - prevMb.uptakeMl) / prevMb.uptakeMl) * 100) : null;
+      const uptakeBadgeHtml = uptakeDiffPct !== null
+        ? `<span class="exec-delta-badge ${uptakeDiffPct >= 0 ? 'exec-delta-up' : 'exec-delta-down'}">${uptakeDiffPct >= 0 ? '▲' : '▼'} ${Math.abs(uptakeDiffPct).toFixed(1)}% vs prior</span>`
+        : `<span class="exec-delta-badge exec-delta-flat">● Baseline Day</span>`;
+
+      const ecDeltaStr = ecDelta !== null ? `${ecDelta >= 0 ? '+' : ''}${ecDelta.toFixed(2)} mS/cm` : '—';
+      const ecHealthy = ecDelta === null || (ecDelta >= -0.25 && ecDelta <= 0.50);
+      const ecBadgeHtml = ecDelta !== null
+        ? `<span class="exec-delta-badge ${ecHealthy ? 'exec-delta-up' : 'exec-delta-down'}">${ecHealthy ? '▲ Optimal Salt Balance' : '▼ Salt Drift Alert'}</span>`
+        : `<span class="exec-delta-badge exec-delta-flat">◌ Awaiting Runoff EC</span>`;
+
+      const heroBox = $('exec-hero-kpis');
+      if (heroBox) {
+        heroBox.innerHTML = `
+          <div class="exec-kpi-pill">
+            <div class="exec-kpi-label">Canopy Solution Uptake</div>
+            <div class="exec-kpi-val">${mb.uptakeMl.toLocaleString()} mL <small style="font-size:13px;font-weight:600;color:var(--muted);">(${(mb.uptakeMl / 1000).toFixed(2)} L)</small></div>
+            ${uptakeBadgeHtml}
+          </div>
+          <div class="exec-kpi-pill ${ecHealthy ? 'tint-green' : 'tint-amber'}">
+            <div class="exec-kpi-label">Root-Zone EC Net Delta</div>
+            <div class="exec-kpi-val">${esc(ecDeltaStr)}</div>
+            ${ecBadgeHtml}
+          </div>
+        `;
+      }
+
+      // Card 1: Today's Fertigation & Telemetry Stream (modeled after Most Recent Sales)
+      const feedBox = $('exec-events-feed');
+      if (feedBox) {
+        const populatedEvs = rec.events
+          .map((ev, idx) => ({ ...ev, idx }))
+          .filter(ev => Object.values(ev).some((v, k) => k !== 'idx' && String(v).trim() !== ''))
+          .reverse();
+
+        if (!populatedEvs.length) {
+          feedBox.innerHTML = `<p class="sub" style="margin:6px 0;">No fertigation events logged on ${esc(db.active)} yet. Use <strong>⚡ Fast Check-In</strong> in Daily Log to record today’s feed and runoff.</p>`;
+        } else {
+          const slice = populatedEvs.slice(0, execEventLimit);
+          feedBox.innerHTML = `
+            <table class="exec-table">
+              <thead>
+                <tr>
+                  <th>Time / Phase</th>
+                  <th>Plant / Scope</th>
+                  <th>In → Out (mL)</th>
+                  <th>In / Out EC</th>
+                  <th>Runoff %</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${slice.map((ev, i) => {
+                  const a = num(ev.inMl), b = num(ev.outMl), ie = num(ev.inEc), oe = num(ev.outEc);
+                  const pct = (a && a > 0 && b !== null) ? `${((b / a) * 100).toFixed(0)}%` : '—';
+                  return `<tr class="${i === 0 ? 'is-top' : ''}">
+                    <td class="mono">${esc(ev.time || ev.phase || 'Event ' + (ev.idx + 1))}</td>
+                    <td>${esc(ev.scope || 'All Plants')}</td>
+                    <td class="mono">${a !== null ? a : '—'} → ${b !== null ? b : '—'}</td>
+                    <td class="mono">${ie !== null ? ie.toFixed(2) : '—'} / ${oe !== null ? oe.toFixed(2) : '—'}</td>
+                    <td class="mono">${pct}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+
+      // Card 2: 3-Bar Solution Mass-Balance Chart (Delivered Feed vs. Plant Uptake vs. Drain Runoff)
+      const balBox = $('exec-balance-chart');
+      if (balBox) {
+        const maxBar = Math.max(100, mb.inMl, mb.uptakeMl, mb.outMl);
+        const hIn = Math.round((mb.inMl / maxBar) * 110);
+        const hUp = Math.round((mb.uptakeMl / maxBar) * 110);
+        const hOut = Math.round((mb.outMl / maxBar) * 110);
+        balBox.innerHTML = `
+          <svg viewBox="0 0 260 155" style="width:100%;max-height:175px;display:block;" role="img" aria-label="Solution balance: Delivered ${mb.inMl} mL, Uptake ${mb.uptakeMl} mL, Drain ${mb.outMl} mL">
+            <line x1="25" y1="125" x2="245" y2="125" stroke="#b4c9bf" stroke-width="1.5"/>
+            <rect x="42" y="${125 - hIn}" width="42" height="${hIn}" rx="4" fill="#174538"/>
+            <text x="63" y="${120 - hIn}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f352b">${mb.inMl}</text>
+            <text x="63" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#3d524a">Delivered</text>
+
+            <rect x="109" y="${125 - hUp}" width="42" height="${hUp}" rx="4" fill="#10b981"/>
+            <text x="130" y="${120 - hUp}" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">${mb.uptakeMl}</text>
+            <text x="130" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#3d524a">Uptake</text>
+
+            <rect x="176" y="${125 - hOut}" width="42" height="${hOut}" rx="4" fill="#94a3b8"/>
+            <text x="197" y="${120 - hOut}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${mb.outMl}</text>
+            <text x="197" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#3d524a">Drain (${mb.runoffPct !== null ? mb.runoffPct + '%' : '—'})</text>
+          </svg>
+          <div class="sub" style="font-size:11px;margin-top:4px;">
+            ${mb.runoffPct === null ? 'Log paired Input &amp; Runoff mL to compute leachate ratio.' : (mb.runoffPct < 12 ? 'Low drain fraction (<12%) — increase shot size if EC rises.' : (mb.runoffPct > 28 ? 'High drain fraction (>28%) — trim shot volume to save nutrients.' : 'Target 15–25% runoff achieved.'))}
+          </div>
+        `;
+      }
+
+      // Card 3: Climate & Steering Allocation Ring
+      const pieBox = $('exec-climate-pie');
+      if (pieBox) {
+        const steer = typeof evaluateCropSteering === 'function' ? evaluateCropSteering() : null;
+        const pct = vpdComp.pct ?? 0;
+        const r = 36, c = 2 * Math.PI * r;
+        const dash = vpdComp.pct !== null ? ((pct / 100) * c).toFixed(1) : '0';
+        pieBox.innerHTML = `
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
+            <svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="VPD compliance ${vpdComp.pct ?? 0}%">
+              <circle cx="46" cy="46" r="${r}" fill="none" stroke="#e2ece7" stroke-width="11"/>
+              <circle cx="46" cy="46" r="${r}" fill="none" stroke="#10b981" stroke-width="11" stroke-dasharray="${dash} ${c.toFixed(1)}" transform="rotate(-90 46 46)"/>
+              <text x="46" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0f352b">${vpdComp.pct !== null ? vpdComp.pct + '%' : '—'}</text>
+            </svg>
+            <div style="font-size:12px;line-height:1.5;">
+              <div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#10b981;margin-right:5px;"></span><strong>In-Band VPD:</strong> ${vpdComp.inBand} / ${vpdComp.total} slots</div>
+              <div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#3b82f6;margin-right:5px;"></span><strong>Low VPD (&lt;0.75):</strong> ${vpdComp.tooLow} slots</div>
+              <div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#f59e0b;margin-right:5px;"></span><strong>High VPD (&gt;1.65):</strong> ${vpdComp.tooHigh} slots</div>
+            </div>
+          </div>
+          <div style="background:var(--wash);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11.5px;">
+            <strong>Steering Posture:</strong> ${esc(steer ? steer.posture : 'Awaiting VWC')}
+          </div>
+        `;
+      }
+
+      // Card 4: Cultivar & Tent Corner Leaderboard (modeled after Top Performers)
+      const lbBox = $('exec-cultivar-leaderboard');
+      if (lbBox) {
+        const ranked = HydroEngines.executive.rankCultivarPerformance(f, rec.events, getActiveTentModel());
+        lbBox.innerHTML = `
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th>Cultivar / Slot</th>
+                <th>Tent Pad</th>
+                <th>Uptake / Est. Mass</th>
+                <th>Root EC / Δ</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ranked.map((r, idx) => `
+                <tr class="${idx === 0 ? 'is-top' : ''}">
+                  <td><strong>${esc(r.name)}</strong> <span class="sub mono">(S${r.slotIdx + 1})</span></td>
+                  <td class="mono">${esc(r.position)}</td>
+                  <td class="mono">${r.uptakeMl} mL${r.estMassG !== null ? ' · ' + r.estMassG + 'g' : ''}</td>
+                  <td class="mono">${r.poreEc !== null ? r.poreEc.toFixed(2) : '—'}${r.ecDelta !== null ? ' (' + (r.ecDelta >= 0 ? '+' : '') + r.ecDelta.toFixed(2) + ')' : ''}</td>
+                  <td><button type="button" onclick="triageStrainInDiagnostics('${esc(r.name)}')" style="min-height:24px;padding:1px 7px;font-size:11px;">🩺 Triage</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
     function dashboard() {
       calculate();
       const f = rec.fields;
@@ -3945,6 +5002,7 @@
       $('dash-health').innerHTML = `<p>Storage: <strong>${storageBlocked ? 'Conflict / recovery required' : storageOK ? 'Available' : 'Unavailable'}</strong></p><p>${esc($('status').textContent)}</p><p>Backup exports are portable; browser storage is not a substitute for a backup.</p>`;
       $('dash-recent').innerHTML = Object.keys(db.records).sort().reverse().slice(0, 7).map(d => `<button data-open-date="${d}"><span>${d}</span><span>${esc(db.records[d].fields.area || 'Unspecified area')} · ${populated(db.records[d]) ? 'Recorded' : 'Blank'}</span></button>`).join('');
       renderTentFootprints();
+      renderExecutiveTicker();
     }
     $('dashboard').addEventListener('click', e => { const d = e.target.closest('[data-open-date]')?.dataset.openDate; if (d) { selectDate(d); workspace('log'); } });
 
@@ -5639,6 +6697,10 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       test('Archive schema round-trip', () => validateDB(JSON.parse(JSON.stringify(db))).active === db.active);
       test('Malformed archive rejection', () => { try { validateDB({ version: 7, active: 'bad', records: {} }); return false; } catch { return true; } });
       test('Master archive schema migration & validation', () => HydroEngines.schema.migrateMasterArchive({ kind: 'hydro-studio-master-archive', schemaVersion: 103, recordsDB: db }).schemaVersion === 104);
+      // Executive ticker module tests
+      test('Executive mass-balance uptake & runoff %', () => { const mb = HydroEngines.executive.computeDailyMassBalance([{ scope: 'All Plants', inMl: '2000', outMl: '400' }]); return mb.inMl === 2000 && mb.uptakeMl === 1600 && mb.runoffPct === 20.0; });
+      test('Executive VPD compliance calculation', () => { const vc = HydroEngines.executive.computeVpdCompliance({ 'env-vpd-on': '0.95', 'env-vpd-mid': '1.35', 'env-vpd-off': '1.80' }); return vc.total === 3 && vc.inBand === 2 && vc.pct === 67; });
+      test('Executive cultivar leaderboard ranking', () => { const rk = HydroEngines.executive.rankCultivarPerformance({ 'name-0': 'A', 'name-1': 'B', 'rw-unplanted-1': '100', 'rw-planted-1': '450' }, []); return rk[0].name === 'B' && rk[0].estMassG === 350; });
       return checks;
     }
 

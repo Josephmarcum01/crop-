@@ -1,12 +1,12 @@
 {
   "id": "./",
-  "name": "Hydro Studio Elite v10.5",
+  "name": "Hydro Studio Elite v10.7",
   "short_name": "Hydro Studio",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eef3f0",
-  "theme_color": "#0f352b",
+  "background_color": "#081016",
+  "theme_color": "#0a141b",
   "icons": [
     {
       "src": "icon-192.png",

@@ -1,4 +1,4 @@
-const CACHE = 'hydro-studio-elite-10-5-ec-converter';
+const CACHE = 'hydro-studio-elite-10-7-command-hub';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
