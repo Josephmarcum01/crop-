@@ -2276,44 +2276,47 @@
 
     <div class="command-main">
       <!-- COMPACT WORKSPACE NAVIGATION STRIP (3 RECORD TABS CONSOLIDATED INTO DROPDOWN) -->
-      <nav class="navstrip no-print" role="tablist" aria-label="Workspace navigation">
-        <button type="button" role="tab" id="tab-home" aria-selected="true" aria-pressed="true">🏠 Home</button>
-        <button type="button" role="tab" id="tab-dashboard" aria-selected="false" aria-pressed="false">📈 Executive Ticker</button>
-        <button type="button" role="tab" id="tab-log" aria-selected="false" aria-pressed="false">📋 Daily log</button>
-        <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
-          🩺 Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Agronomic alert active"></span>
-        </button>
-        <button type="button" role="tab" id="tab-training" aria-selected="false" aria-pressed="false">✂️ Training &amp; Canopy</button>
-        <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
-        <button type="button" role="tab" id="tab-replenish" aria-selected="false" aria-pressed="false">🛒 Next Run &amp; Clones</button>
-        <button type="button" role="tab" id="tab-simulation" aria-selected="false" aria-pressed="false">🎛️ Simulation Studio</button>
+      <nav class="navstrip no-print" role="tablist" aria-label="Workspace navigation" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-x:visible;white-space:normal;">
+        <div id="custom-quick-links" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;"></div>
 
-        <!-- DROPDOWN CONTAINING THE 3 REQUESTED TABS -->
-        <select id="records-nav-dropdown" class="nav-dropdown-select" aria-label="Records, Review, and Journal views" onchange="onRecordsDropdownNav(this.value)">
-          <option value="" selected>📂 Records &amp; Logs ▾</option>
-          <option value="history">📅 Continuous grow history</option>
-          <option value="review">🔍 Observation review</option>
-          <option value="journal">📸 Photo &amp; equipment journal</option>
-        </select>
-
-        <select id="enterprise-nav-dropdown" class="nav-dropdown-select" aria-label="Instrumentation, HydroLink, Science, Operations, and Twin modules" onchange="onEnterpriseDropdownNav(this.value)">
-          <option value="" selected>🚀 Enterprise Suite (Ph 3–7) ▾</option>
-          <option value="instruments">📡 Instrumentation Studio (Ph 3)</option>
-          <option value="hydrolink">🔗 HydroLink &amp; Adapters (Ph 4/7)</option>
-          <option value="control">🛡️ Equipment Control &amp; Interlocks (Ph 4)</option>
-          <option value="alerts">🚨 Alerts &amp; Events Center (Ph 4)</option>
-          <option value="hydrolab">🔬 HydroLab &amp; Scientific Ref (Ph 5)</option>
-          <option value="ops">🏭 Operations Center &amp; SOPs (Ph 6)</option>
-          <option value="twin">🗺️ Interactive Digital Twin (Ph 7B)</option>
-        </select>
+        <button type="button" id="btn-edit-quick-links" onclick="hsToggleQuickLinksEditor()" title="Add, remove, or reorder your 8 Quick Link slots" style="border-radius:999px;padding:6px 12px;font-size:12px;background:#13252f;border:1px solid #34d399;color:#6ee7b7;font-weight:700;">⚙️ Edit Links</button>
 
         <!-- Hidden proxy buttons so existing event listeners remain 100% compatible -->
-        <button type="button" id="tab-history" hidden>Continuous grow history</button>
-        <button type="button" id="tab-review" hidden>Observation review</button>
-        <button type="button" id="tab-journal" hidden>Photo &amp; equipment journal</button>
+        <div hidden>
+          <button type="button" role="tab" id="tab-home" aria-selected="true" aria-pressed="true">🏠 Home</button>
+          <button type="button" role="tab" id="tab-dashboard" aria-selected="false" aria-pressed="false">📈 Executive Ticker</button>
+          <button type="button" role="tab" id="tab-log" aria-selected="false" aria-pressed="false">📋 Daily log</button>
+          <button type="button" role="tab" id="tab-diagnostic" aria-selected="false" aria-pressed="false">
+            🩺 Crop diagnostics <span id="diag-alert-dot" class="alert-dot hidden" aria-label="Agronomic alert active"></span>
+          </button>
+          <button type="button" role="tab" id="tab-training" aria-selected="false" aria-pressed="false">✂️ Training &amp; Canopy</button>
+          <button type="button" role="tab" id="tab-strains" aria-selected="false" aria-pressed="false">🧬 Strain encyclopedia</button>
+          <button type="button" role="tab" id="tab-replenish" aria-selected="false" aria-pressed="false">🛒 Next Run &amp; Clones</button>
+          <button type="button" role="tab" id="tab-simulation" aria-selected="false" aria-pressed="false">🎛️ Simulation Studio</button>
+          <button type="button" id="tab-history" hidden>Continuous grow history</button>
+          <button type="button" id="tab-review" hidden>Observation review</button>
+          <button type="button" id="tab-journal" hidden>Photo &amp; equipment journal</button>
+          <select id="records-nav-dropdown" onchange="onRecordsDropdownNav(this.value)"></select>
+          <select id="enterprise-nav-dropdown" onchange="onEnterpriseDropdownNav(this.value)"></select>
+        </div>
 
-        <span id="record-count" aria-live="polite"></span>
+        <span id="record-count" aria-live="polite" style="margin-left:auto;"></span>
       </nav>
+
+      <!-- Collapsible 8-Slot Quick Links Manager -->
+      <div id="quick-links-editor" class="no-print" hidden style="max-width:1440px;margin:8px auto 0;padding:12px 14px;background:#0b161d;border:1px solid #34d399;border-radius:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <strong style="color:#f4fbf8;font-size:13.5px;">Customize Top Quick Links (8 Slots)</strong>
+            <div style="font-size:11.5px;color:#8faab5;">Choose which modules appear in your top bar, or set any slot to <em>Empty</em> to clear it. Saved automatically in your browser.</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" onclick="hsResetQuickLinks()" style="min-height:30px;padding:4px 10px;font-size:11.5px;">↺ Reset Defaults</button>
+            <button type="button" class="primary" onclick="hsToggleQuickLinksEditor(false)" style="min-height:30px;padding:4px 12px;font-size:11.5px;">Done</button>
+          </div>
+        </div>
+        <div id="quick-links-slots-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;"></div>
+      </div>
 
       <!-- WORKSPACE 0: WELCOME COMMAND HUB (INSPIRED BY FRT OPS HOME LAUNCHER) -->
       <section id="home-hub" class="hub-hero no-print" aria-label="Hydro Studio Welcome Command Hub">
@@ -13059,6 +13062,173 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
 
   document.addEventListener('DOMContentLoaded', window.hsRenderZone);
   if (document.readyState !== 'loading') window.hsRenderZone();
+})();
+</script>
+
+
+<script>
+// === Hydro Studio 107 Platinum — 8-Slot Customizable Quick Links Bar ===
+(function() {
+  const QL_KEY = 'hydro_studio_quick_links_v1';
+  const MAX_SLOTS = 8;
+
+  const CATALOG = [
+    { id: 'home',        label: '🏠 Home' },
+    { id: 'dashboard',   label: '📈 Executive Ticker' },
+    { id: 'log',         label: '📋 Daily Log' },
+    { id: 'fast',        label: '⚡ Fast Check-In (<60s)' },
+    { id: 'diagnostic',  label: '🩺 Crop Diagnostics' },
+    { id: 'training',    label: '✂️ Training & Canopy' },
+    { id: 'strains',     label: '🧬 Strain Encyclopedia' },
+    { id: 'replenish',   label: '🛒 Next Run & Clones' },
+    { id: 'history',     label: '📅 Grow History' },
+    { id: 'review',      label: '🔍 Observation Review' },
+    { id: 'journal',     label: '📸 Photo & Equip. Journal' },
+    { id: 'hydrolink',   label: '🔗 HydroLink & Adapters' },
+    { id: 'instruments', label: '📡 Instrumentation Studio' },
+    { id: 'control',     label: '🛡️ Equipment Control' },
+    { id: 'alerts',      label: '🚨 Alerts & Events' },
+    { id: 'hydrolab',    label: '🔬 HydroLab & Sci-Ref' },
+    { id: 'ops',         label: '🏭 Operations Center' },
+    { id: 'simulation',  label: '🎛️ Simulation Studio' },
+    { id: 'twin',        label: '🗺️ Digital Twin' }
+  ];
+
+  const DEFAULT_SLOTS = [
+    'home', 'dashboard', 'log', 'diagnostic', 'training', 'hydrolink', 'strains', 'journal'
+  ];
+
+  function loadSlots() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(QL_KEY));
+      if (Array.isArray(saved) && saved.length === MAX_SLOTS) return saved;
+    } catch {}
+    return DEFAULT_SLOTS.slice();
+  }
+
+  function saveSlots(slots) {
+    localStorage.setItem(QL_KEY, JSON.stringify(slots));
+  }
+
+  function openQuickLink(id) {
+    if (id === 'fast') {
+      if (typeof workspace === 'function') workspace('log');
+      if (typeof setDailyEntryMode === 'function') setDailyEntryMode('fast');
+    } else if (id === 'diagnostic' && typeof launchDiagnosticFromLog === 'function') {
+      launchDiagnosticFromLog();
+    } else if (typeof workspace === 'function') {
+      workspace(id);
+    }
+    window.hsRenderQuickLinks();
+  }
+
+  window.hsRenderQuickLinks = function() {
+    const bar = document.getElementById('custom-quick-links');
+    if (!bar) return;
+    const slots = loadSlots();
+    const activeId = (function() {
+      const all = ['home','dashboard','log','diagnostic','training','strains','replenish','simulation','instruments','hydrolink','control','alerts','hydrolab','ops','twin','history','review','journal'];
+      for (const k of all) {
+        const el = document.getElementById('tab-' + k) || document.getElementById('sb-' + k);
+        if (el && el.getAttribute('aria-pressed') === 'true') return k;
+      }
+      return 'home';
+    })();
+
+    bar.innerHTML = '';
+    slots.forEach((slotId, idx) => {
+      if (!slotId) return;
+      const item = CATALOG.find(c => c.id === slotId);
+      if (!item) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = item.label;
+      btn.setAttribute('aria-pressed', String(slotId === activeId));
+      btn.style.cssText = 'border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;min-height:34px;cursor:pointer;';
+      btn.onclick = () => openQuickLink(slotId);
+      bar.appendChild(btn);
+    });
+  };
+
+  window.hsRenderQuickLinksEditor = function() {
+    const grid = document.getElementById('quick-links-slots-grid');
+    if (!grid) return;
+    const slots = loadSlots();
+    grid.innerHTML = '';
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;align-items:center;gap:6px;background:#11212a;border:1px solid #223b48;border-radius:8px;padding:6px 8px;';
+      const lbl = document.createElement('span');
+      lbl.textContent = 'Slot ' + (i + 1);
+      lbl.style.cssText = 'font-size:11px;font-weight:700;color:#8faab5;min-width:38px;';
+
+      const sel = document.createElement('select');
+      sel.style.cssText = 'flex:1;min-width:0;padding:4px 6px;border-radius:6px;font-size:12px;';
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = '— Empty —';
+      sel.appendChild(emptyOpt);
+
+      CATALOG.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.label;
+        if (slots[i] === c.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => {
+        const updated = loadSlots();
+        updated[i] = sel.value;
+        saveSlots(updated);
+        window.hsRenderQuickLinks();
+      };
+
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.textContent = '✕';
+      clr.title = 'Clear slot ' + (i + 1);
+      clr.style.cssText = 'min-height:28px;padding:2px 7px;font-size:11px;';
+      clr.onclick = () => {
+        const updated = loadSlots();
+        updated[i] = '';
+        saveSlots(updated);
+        window.hsRenderQuickLinks();
+        window.hsRenderQuickLinksEditor();
+      };
+
+      wrap.appendChild(lbl);
+      wrap.appendChild(sel);
+      wrap.appendChild(clr);
+      grid.appendChild(wrap);
+    }
+  };
+
+  window.hsToggleQuickLinksEditor = function(forceOpen) {
+    const ed = document.getElementById('quick-links-editor');
+    if (!ed) return;
+    const show = typeof forceOpen === 'boolean' ? forceOpen : ed.hidden;
+    ed.hidden = !show;
+    if (show) window.hsRenderQuickLinksEditor();
+  };
+
+  window.hsResetQuickLinks = function() {
+    saveSlots(DEFAULT_SLOTS.slice());
+    window.hsRenderQuickLinks();
+    window.hsRenderQuickLinksEditor();
+  };
+
+  // Re-sync active highlight whenever workspace() runs
+  const origWorkspace = window.workspace;
+  if (typeof origWorkspace === 'function') {
+    window.workspace = function(name) {
+      const r = origWorkspace.apply(this, arguments);
+      window.hsRenderQuickLinks();
+      return r;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', window.hsRenderQuickLinks);
+  if (document.readyState !== 'loading') window.hsRenderQuickLinks();
 })();
 </script>
 
