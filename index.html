@@ -2227,7 +2227,6 @@
       </button>
       <div id="sb-grp-ops" class="sb-sublist">
         <button type="button" class="sb-item" id="sb-log" aria-pressed="false" onclick="workspace('log');setDailyEntryMode('full');">📋 Daily Measurement Log</button>
-        <button type="button" class="sb-item" id="sb-ec" aria-pressed="false" onclick="workspace('log');toggleEcConverterPanel(true);$('ec-converter-panel')?.scrollIntoView({behavior:'smooth'});">⚡ 4-Digit EC Converter</button>
         <button type="button" class="sb-item" id="sb-diagnostic" aria-pressed="false" onclick="launchDiagnosticFromLog()">🩺 Crop Diagnostics</button>
         <button type="button" class="sb-item" id="sb-training" aria-pressed="false" onclick="workspace('training')">✂️ Training &amp; Canopy Tasks</button>
         <button type="button" class="sb-item" id="sb-strains" aria-pressed="false" onclick="workspace('strains')">🧬 Strain Encyclopedia</button>
@@ -2342,11 +2341,6 @@
           <button type="button" class="hub-tile" onclick="launchDiagnosticFromLog()">
             <span class="hub-tile-left"><span class="hub-tile-icon">🩺</span><span>Crop Diagnostics</span></span>
             <span class="hub-tile-badge" id="hub-badge-alerts">OK</span>
-          </button>
-
-          <button type="button" class="hub-tile" onclick="workspace('log');toggleEcConverterPanel(true);">
-            <span class="hub-tile-left"><span class="hub-tile-icon">🔌</span><span>4-Digit EC Converter</span></span>
-            <span class="hub-tile-badge">µS/mS/PPM</span>
           </button>
 
           <button type="button" class="hub-tile" onclick="workspace('log');setDailyEntryMode('full');">
@@ -3622,6 +3616,34 @@
       </div>
     </div>
 
+    
+    <!-- Hydro Studio v2 Multi-Zone & Separate Lighting Panel -->
+    <div id="hsMultiZonePanel" style="background:var(--card,#0f172a);color:var(--fg,#f8fafc);padding:16px;border-radius:10px;border:1px solid var(--border,#334155);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:15px;">⛺ Zone Telemetry &amp; Lighting (Separate Storage · v2)</h3>
+        <label style="font-size:13px;">
+          Active Tent:
+          <select id="hsZoneSelect" onchange="hsRenderZone()" style="margin-left:6px;padding:5px 8px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;">
+            <option value="tent-2x2">2×2 Tent</option>
+            <option value="tent-4x4">4×4 Tent</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:rgba(30,41,59,0.7);padding:12px;border-radius:8px;margin-bottom:10px;">
+        <div>
+          <label style="display:block;font-size:12px;color:#94a3b8;">PPFD (µmol/m²/s)</label>
+          <input id="hsPpfdInput" type="number" min="0" max="6000" placeholder="620" style="width:110px;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:#94a3b8;">Light Hours/Day</label>
+          <input id="hsHoursInput" type="number" min="1" max="24" value="18" style="width:90px;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;">
+        </div>
+        <button type="button" onclick="hsSaveManualPpfd()" style="padding:7px 14px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">Save Manual PPFD</button>
+        <button type="button" onclick="pullLiveFromHydroBridge()" style="padding:7px 14px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">Pull Live Bridge (Res/Env)</button>
+      </div>
+      <div id="hsZoneReadout" style="font-size:13px;line-height:1.65;color:#cbd5e1;"></div>
+    </div>
+
     <div class="ent-grid-3" id="hydrolink-adapters-grid" style="margin-bottom:14px;"></div>
 
     <div class="diag-layout">
@@ -3647,6 +3669,7 @@
 }</textarea>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
             <button type="button" class="primary" onclick="ingestHydroLinkJsonPayload()">✅ Validate &amp; Ingest Payload</button>
+            <button type="button" id="btnPullLiveBridge" onclick="pullLiveFromHydroBridge()" style="background:#16a34a;color:#fff;border-color:#15803d;font-weight:600;">🔄 Pull Live from Bridge</button>
             <button type="button" onclick="loadPhc493TuyaPreset('normalized')">🧪 Load PHC-493 Normalized Preset</button>
             <button type="button" onclick="loadPhc493TuyaPreset('raw_dps')">🔌 Load Raw Tuya DP Packet (1760 µS/cm)</button>
             <button type="button" onclick="loadSampleFaultPayload()">⚠️ Load Fault Sample</button>
@@ -4758,15 +4781,19 @@
           return { deviceId, slot, readings: out, adapter: 'Gain Express PHC-493 (Tuya)' };
         },
         parseAndValidatePacket(rawJson) {
-          const obj = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+          let cleanedRaw = rawJson;
+          if (typeof cleanedRaw === 'string') {
+            cleanedRaw = cleanedRaw.trim().replace(/^(?:```(?:json)?\s*|json\s+)(?=\{)/i, '').replace(/```\s*$/, '').trim();
+          }
+          const obj = typeof cleanedRaw === 'string' ? JSON.parse(cleanedRaw) : cleanedRaw;
           if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw Error('Packet must be a JSON object.');
 
-          // Auto-detect raw Tuya Cloud / TinyTuya PHC-493 packets
-          if (obj.protocol === 'tuya-phc493-v1' || obj.dps || Array.isArray(obj.status) || Array.isArray(obj.result?.status)) {
+          // Auto-detect raw Tuya Cloud / TinyTuya PHC-493 packets (skip if already normalized into readings{})
+          if (!obj.readings && (obj.protocol === 'tuya-phc493-v1' || obj.dps || Array.isArray(obj.status) || Array.isArray(obj.result?.status))) {
             const norm = this.normalizeTuyaPhc493(obj);
             return this.parseAndValidatePacket({
               deviceId: norm.deviceId,
-              protocol: 'tuya-phc493-v1',
+              protocol: 'tuya-normalized-v1',
               slot: norm.slot,
               readings: norm.readings
             });
@@ -12908,5 +12935,132 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Offline cache unavailable', e));
     }
   </script>
+
+<script>
+// === Hydro Studio 107 Platinum — Local Bridge Pull + v2 Multi-Zone Separate Storage ===
+(function() {
+  const STORAGE_KEY = 'hydro_studio_v2_zones';
+  const BRIDGE_URL = 'http://localhost:8765/latest';
+
+  function defaultStore() {
+    return {
+      schemaVersion: '2.0',
+      zones: {
+        'tent-2x2': { label: '2×2 Tent', reservoir: null, environment: null, lighting: null },
+        'tent-4x4': { label: '4×4 Tent', reservoir: null, environment: null, lighting: null }
+      }
+    };
+  }
+
+  function loadStore() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultStore(); }
+    catch { return defaultStore(); }
+  }
+
+  function saveStore(s) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  }
+
+  function updateDomain(zoneId, domain, payload) {
+    const s = loadStore();
+    if (!s.zones[zoneId]) s.zones[zoneId] = { label: zoneId, reservoir: null, environment: null, lighting: null };
+    s.zones[zoneId][domain] = {
+      source: payload.source,
+      mode: payload.mode,
+      timestamp: payload.timestamp || new Date().toISOString(),
+      readings: Object.assign({}, payload.readings)
+    };
+    saveStore(s);
+    if (typeof window.hsRenderZone === 'function') window.hsRenderZone();
+  }
+
+  window.hsRenderZone = function() {
+    const sel = document.getElementById('hsZoneSelect');
+    const out = document.getElementById('hsZoneReadout');
+    if (!sel || !out) return;
+    const z = (loadStore().zones || {})[sel.value] || {};
+    const fmt = iso => iso ? new Date(iso).toLocaleString() : '—';
+    const badge = mode => mode === 'manual'
+      ? '<span style="background:#b45309;color:#fff;padding:1px 6px;border-radius:4px;font-size:11px;margin-right:4px;">MANUAL</span>'
+      : '<span style="background:#15803d;color:#fff;padding:1px 6px;border-radius:4px;font-size:11px;margin-right:4px;">LIVE</span>';
+    const res = z.reservoir, env = z.environment, lgt = z.lighting;
+    out.innerHTML =
+      '<div><strong>Reservoir:</strong> ' + (res
+        ? badge(res.mode) + 'pH <b>' + (res.readings.resPh ?? '--') + '</b> | EC <b>' + (res.readings.resEc ?? '--') + '</b> | Temp <b>' + (res.readings.waterTempF ?? '--') + '°F</b> <span style="color:#94a3b8;">(' + res.source + ' · ' + fmt(res.timestamp) + ')</span>'
+        : '<span style="color:#94a3b8;">No data yet</span>') + '</div>' +
+      '<div><strong>Environment:</strong> ' + (env
+        ? badge(env.mode) + 'Air <b>' + (env.readings.airTempF ?? '--') + '°F</b> | RH <b>' + (env.readings.rhPct ?? '--') + '%</b> | VPD <b>' + (env.readings.vpdKpa ?? '--') + ' kPa</b> <span style="color:#94a3b8;">(' + env.source + ' · ' + fmt(env.timestamp) + ')</span>'
+        : '<span style="color:#94a3b8;">No data yet</span>') + '</div>' +
+      '<div><strong>Lighting:</strong> ' + (lgt
+        ? badge(lgt.mode) + 'PPFD <b>' + (lgt.readings.ppfd ?? '--') + '</b> µmol/m²/s | DLI <b>' + (lgt.readings.dli ?? '--') + '</b> mol/m²/d <span style="color:#94a3b8;">(' + lgt.source + ' · ' + fmt(lgt.timestamp) + ')</span>'
+        : '<span style="color:#94a3b8;">No PPFD recorded yet</span>') + '</div>';
+  };
+
+  window.hsSaveManualPpfd = function() {
+    const sel = document.getElementById('hsZoneSelect');
+    const ppfdEl = document.getElementById('hsPpfdInput');
+    const hrsEl = document.getElementById('hsHoursInput');
+    if (!sel || !ppfdEl) return;
+    const ppfd = Number(ppfdEl.value);
+    const hours = Number(hrsEl ? hrsEl.value : 18) || 18;
+    if (!Number.isFinite(ppfd) || ppfd <= 0) return;
+    const dli = Number((ppfd * hours * 0.0036).toFixed(1));
+    updateDomain(sel.value, 'lighting', {
+      source: 'photone-s23-manual',
+      mode: 'manual',
+      readings: { ppfd: ppfd, photoperiodHours: hours, dli: dli }
+    });
+  };
+
+  window.pullLiveFromHydroBridge = async function() {
+    const statusEl = document.getElementById('hydrolink-ingest-status');
+    const sel = document.getElementById('hsZoneSelect');
+    const zoneId = sel ? sel.value : 'tent-2x2';
+    if (statusEl) statusEl.textContent = '⏳ Fetching live readings from ' + BRIDGE_URL + '...';
+    try {
+      const resp = await fetch(BRIDGE_URL, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const packet = await resp.json();
+      const inputEl = document.getElementById('hydrolink-json-input');
+      if (inputEl) inputEl.value = JSON.stringify(packet, null, 2);
+      const r = packet.readings || {};
+      if (r.resPh != null || r.resEc != null || r.waterTempF != null) {
+        updateDomain(zoneId, 'reservoir', {
+          source: packet.deviceId || 'phc493-local-tuya',
+          mode: 'live',
+          timestamp: packet.timestamp,
+          readings: { resPh: r.resPh, resEc: r.resEc, waterTempF: r.waterTempF }
+        });
+      }
+      if (r.airTempF != null || r.rhPct != null || r.vpdKpa != null) {
+        updateDomain(zoneId, 'environment', {
+          source: 'aci-controller-79',
+          mode: 'live',
+          timestamp: packet.timestamp,
+          readings: { airTempF: r.airTempF, rhPct: r.rhPct, vpdKpa: r.vpdKpa }
+        });
+      }
+      if (packet.lighting && packet.lighting.mode === 'live') {
+        updateDomain(zoneId, 'lighting', {
+          source: packet.lighting.source || 'rs485-par-sensor',
+          mode: 'live',
+          timestamp: packet.lighting.timestamp || packet.timestamp,
+          readings: packet.lighting.readings
+        });
+      }
+      if (typeof window.ingestHydroLinkJsonPayload === 'function') {
+        window.ingestHydroLinkJsonPayload();
+      }
+      if (statusEl) statusEl.textContent = '✅ Pulled live from HydroBridge (' + zoneId + ') at ' + new Date().toLocaleTimeString();
+    } catch (err) {
+      if (statusEl) statusEl.textContent = '⚠️ Bridge unreachable (' + err.message + '). Make sure phc493_bridge.py is running.';
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', window.hsRenderZone);
+  if (document.readyState !== 'loading') window.hsRenderZone();
+})();
+</script>
+
 </body>
 </html>
