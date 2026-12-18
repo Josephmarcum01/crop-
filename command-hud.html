@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydro Studio – Cultivation Command Ticker</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #010409;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .hs-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e6edf3;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .hs-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8b949e;
+      padding-right: 10px;
+      border-right: 1px solid #21262d;
+    }
+    .hs-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3fb950;
+      box-shadow: 0 0 8px #3fb950;
+    }
+    .hs-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #161b22;
+    }
+    .hs-group--water { border-left: 3px solid #38bdf8; }
+    .hs-group--tent  { border-left: 3px solid #34d399; }
+    .hs-group-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #8b949e;
+      margin-right: 4px;
+    }
+    .hs-metric {
+      display: flex;
+      flex-direction: column;
+      min-width: 64px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #0d1117;
+    }
+    .hs-metric-label {
+      font-size: 10px;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hs-metric-val {
+      font-size: 17px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .hs-metric-unit {
+      font-size: 11px;
+      font-weight: 500;
+      color: #8b949e;
+      margin-left: 2px;
+    }
+    .ok   { color: #3fb950; }
+    .warn { color: #d29922; }
+    .bad  { color: #f85149; }
+  </style>
+</head>
+<body>
+  <div class="hs-hud" id="hs-command-hud">
+    <div class="hs-status">
+      <span class="hs-dot" id="hs-dot"></span>
+      <span id="hs-mode">LIVE</span>
+    </div>
+
+    <!-- WATER GROUP -->
+    <div class="hs-group hs-group--water">
+      <span class="hs-group-label">Water</span>
+      <div class="hs-metric">
+        <span class="hs-metric-label">pH</span>
+        <span class="hs-metric-val ok" id="m-ph">--</span>
+      </div>
+      <div class="hs-metric">
+        <span class="hs-metric-label">EC</span>
+        <span class="hs-metric-val ok" id="m-ec">--<span class="hs-metric-unit">mS</span></span>
+      </div>
+      <div class="hs-metric">
+        <span class="hs-metric-label">Temp</span>
+        <span class="hs-metric-val ok" id="m-wtemp">--<span class="hs-metric-unit">°F</span></span>
+      </div>
+    </div>
+
+    <!-- TENT ENVIRONMENT GROUP -->
+    <div class="hs-group hs-group--tent">
+      <span class="hs-group-label">Tent</span>
+      <div class="hs-metric">
+        <span class="hs-metric-label">PPFD</span>
+        <span class="hs-metric-val" id="m-ppfd">--<span class="hs-metric-unit">µmol</span></span>
+      </div>
+      <div class="hs-metric">
+        <span class="hs-metric-label">Temp</span>
+        <span class="hs-metric-val ok" id="m-atemp">--<span class="hs-metric-unit">°F</span></span>
+      </div>
+      <div class="hs-metric">
+        <span class="hs-metric-label">Humidity</span>
+        <span class="hs-metric-val ok" id="m-rh">--<span class="hs-metric-unit">%</span></span>
+      </div>
+      <div class="hs-metric">
+        <span class="hs-metric-label">VPD</span>
+        <span class="hs-metric-val ok" id="m-vpd">--<span class="hs-metric-unit">kPa</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BRIDGE_URL = "http://localhost:8765/latest";
+
+    function setStatus(el, val, okMin, okMax, warnMargin) {
+      el.classList.remove("ok", "warn", "bad");
+      if (val == null) return;
+      if (val >= okMin && val <= okMax) el.classList.add("ok");
+      else if (val >= okMin - warnMargin && val <= okMax + warnMargin) el.classList.add("warn");
+      else el.classList.add("bad");
+    }
+
+    async function refreshHydroHud() {
+      try {
+        const res = await fetch(BRIDGE_URL, { cache: "no-store" });
+        const data = await res.json();
+        const r = data.readings || {};
+
+        // Water (PHC-493)
+        const phEl = document.getElementById("m-ph");
+        phEl.textContent = r.resPh != null ? Number(r.resPh).toFixed(2) : "--";
+        setStatus(phEl, r.resPh, 5.5, 6.2, 0.3);
+
+        const ecEl = document.getElementById("m-ec");
+        ecEl.innerHTML = (r.resEc != null ? Number(r.resEc).toFixed(2) : "--") + '<span class="hs-metric-unit">mS</span>';
+        setStatus(ecEl, r.resEc, 1.0, 2.0, 0.3);
+
+        const wtEl = document.getElementById("m-wtemp");
+        wtEl.innerHTML = (r.waterTempF != null ? Number(r.waterTempF).toFixed(1) : "--") + '<span class="hs-metric-unit">°F</span>';
+        setStatus(wtEl, r.waterTempF, 64, 70, 3);
+
+        // Tent (AC Infinity + future PPFD)
+        const ppfdEl = document.getElementById("m-ppfd");
+        ppfdEl.innerHTML = (r.ppfd != null ? Math.round(r.ppfd) : "--") + '<span class="hs-metric-unit">µmol</span>';
+
+        const atEl = document.getElementById("m-atemp");
+        atEl.innerHTML = (r.airTempF != null ? Number(r.airTempF).toFixed(1) : "--") + '<span class="hs-metric-unit">°F</span>';
+        setStatus(atEl, r.airTempF, 68, 78, 4);
+
+        const rhEl = document.getElementById("m-rh");
+        rhEl.innerHTML = (r.rhPct != null ? Number(r.rhPct).toFixed(1) : "--") + '<span class="hs-metric-unit">%</span>';
+        setStatus(rhEl, r.rhPct, 50, 68, 8);
+
+        const vpdEl = document.getElementById("m-vpd");
+        vpdEl.innerHTML = (r.vpdKpa != null ? Number(r.vpdKpa).toFixed(2) : "--") + '<span class="hs-metric-unit">kPa</span>';
+        setStatus(vpdEl, r.vpdKpa, 0.8, 1.2, 0.25);
+
+        const mode = (data.aci && data.aci.mode) ? data.aci.mode.toUpperCase() : "LIVE";
+        document.getElementById("hs-mode").textContent = mode;
+        const dot = document.getElementById("hs-dot");
+        dot.style.background = mode === "LIVE" ? "#3fb950" : "#d29922";
+        dot.style.boxShadow = mode === "LIVE" ? "0 0 8px #3fb950" : "0 0 8px #d29922";
+      } catch {
+        document.getElementById("hs-mode").textContent = "OFFLINE";
+        const dot = document.getElementById("hs-dot");
+        dot.style.background = "#f85149";
+        dot.style.boxShadow = "0 0 8px #f85149";
+      }
+    }
+
+    refreshHydroHud();
+    setInterval(refreshHydroHud, 15000);
+  </script>
+</body>
+</html>
