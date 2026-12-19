@@ -105,7 +105,6 @@ class ACInfinityClient:
         )
         dev_data = dev_resp.json()
 
-        # Re-authenticate once if token expired or was rejected
         if dev_data.get("code") != 200:
             self.token = None
             self.login()
@@ -185,7 +184,6 @@ def aci_poll_loop():
 
 
 def load_phc493_meter():
-    """Load PHC-493 config gracefully without crashing the entire bridge."""
     if not os.path.exists("devices.json"):
         return None, None, "devices.json not found in bridge folder."
 
@@ -307,7 +305,7 @@ def main():
     threading.Thread(target=phc493_poll_loop, daemon=True).start()
     threading.Thread(target=aci_poll_loop, daemon=True).start()
 
-    print(f"HydroLink bridge v2 started.")
+    print("HydroLink bridge v2 started.")
     print(f"HTTP endpoint ready at http://localhost:{HTTP_PORT}/latest")
     print("Press Ctrl+C to stop.")
 

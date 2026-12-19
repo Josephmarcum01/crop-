@@ -18,10 +18,9 @@
       justify-content: flex-end;
     }
 
-    /* Sticky dock positioned directly above the 8-slot favorites bar */
     .hs-command-dock {
       position: sticky;
-      bottom: 64px; /* Adjust to match your 8-slot favorites nav bar height */
+      bottom: 64px;
       z-index: 900;
       padding: 8px 12px;
       background: rgba(1, 4, 9, 0.94);
@@ -134,9 +133,7 @@
       background: #1c2128;
     }
 
-    a.hs-metric.is-stale {
-      opacity: 0.55;
-    }
+    a.hs-metric.is-stale { opacity: 0.55; }
 
     .hs-metric-label {
       font-size: 10px;
@@ -172,7 +169,6 @@
       padding-right: 4px;
     }
 
-    /* Placeholder styling for your 8-slot favorites navigation bar */
     .hs-favorites-bar {
       position: sticky;
       bottom: 0;
@@ -200,7 +196,6 @@
   </style>
 </head>
 <body>
-  <!-- Sticky Cultivation Command Center Dock -->
   <div class="hs-command-dock" id="hs-command-dock">
     <div class="hs-hud" id="hs-command-hud">
       <div class="hs-brand">
@@ -208,7 +203,6 @@
       </div>
 
       <div class="hs-groups">
-        <!-- RESERVOIR GROUP (PHC-493) -->
         <div class="hs-group hs-group--water" id="grp-phc">
           <div class="hs-group-head">
             <span class="hs-group-label">Reservoir</span>
@@ -231,7 +225,6 @@
           </a>
         </div>
 
-        <!-- TENT ENVIRONMENT GROUP (AC INFINITY) -->
         <div class="hs-group hs-group--tent" id="grp-aci">
           <div class="hs-group-head">
             <span class="hs-group-label">Tent Env</span>
@@ -262,7 +255,6 @@
     <div class="hs-footnote" id="hs-footnote">Connecting to HydroLink bridge (localhost:8765)...</div>
   </div>
 
-  <!-- Demo 8-slot favorites navigation bar (replace with your existing nav bar) -->
   <nav class="hs-favorites-bar" aria-label="Favorites">
     <a class="hs-fav-slot" href="#slot-1">Slot 1</a>
     <a class="hs-fav-slot" href="#slot-2">Slot 2</a>
@@ -297,7 +289,7 @@
         } else if (!isFresh(sensorObj, staleSec)) {
           state = "stale";
         } else {
-          state = sensorObj.mode; // "live" or "cached" or "stale"
+          state = sensorObj.mode;
         }
       }
 
@@ -330,7 +322,6 @@
         const phcStale = phcState === "stale" || phcState === "offline";
         const aciStale = aciState === "stale" || aciState === "offline";
 
-        // Reservoir (PHC-493)
         const phEl = document.getElementById("m-ph");
         phEl.textContent = r.resPh != null ? Number(r.resPh).toFixed(2) : "--";
         setStatus(phEl, r.resPh, 5.5, 6.2, 0.3, phcStale);
@@ -343,7 +334,6 @@
         wtEl.innerHTML = (r.waterTempF != null ? Number(r.waterTempF).toFixed(1) : "--") + '<span class="hs-metric-unit">°F</span>';
         setStatus(wtEl, r.waterTempF, 64, 70, 3, phcStale);
 
-        // Tent Environment (AC Infinity + future PPFD)
         const ppfdEl = document.getElementById("m-ppfd");
         ppfdEl.textContent = r.ppfd != null ? Math.round(r.ppfd) : "--";
 
