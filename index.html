@@ -13410,30 +13410,22 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
   </div>
 </div>
 
-<script>
-(function() {
-  const BRIDGE_URL = "http://localhost:8765/latest";
-  const DEFAULT_STALE_SEC = 180;
+<script type="module">
+  import { TelemetryStore } from "./js/telemetry.js";
 
-  function isFresh(sensor, staleSec) {
-    if (!sensor || !sensor.lastUpdatedEpoch) return false;
-    return ((Date.now() / 1000) - sensor.lastUpdatedEpoch) <= staleSec;
-  }
-
-  function applyBadge(prefix, sensor, staleSec) {
+  function applyBadge(prefix, state) {
     const dot = document.getElementById("hud-dot-" + prefix);
     const lbl = document.getElementById("hud-st-" + prefix);
     const grp = document.getElementById("hud-grp-" + prefix);
-    let state = "offline";
-    if (sensor && sensor.mode) {
-      state = sensor.mode === "offline"
-        ? "offline"
-        : (isFresh(sensor, staleSec) ? sensor.mode : "stale");
-    }
+    const isStale = state === "stale" || state === "offline";
+
     if (dot) dot.className = "hs-hud-dot " + state;
     if (lbl) lbl.textContent = state.toUpperCase();
-    if (grp) grp.querySelectorAll("button.hs-hud-tile").forEach(b => b.classList.toggle("is-stale", state === "stale" || state === "offline"));
-    return state;
+    if (grp) {
+      grp.querySelectorAll("button.hs-hud-tile")
+        .forEach(b => b.classList.toggle("is-stale", isStale));
+    }
+    return isStale;
   }
 
   function setTile(id, text, val, okMin, okMax, margin, stale) {
@@ -13447,62 +13439,34 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
     else el.classList.add("bad");
   }
 
-  async function refreshCommandDock() {
-    try {
-      const res = await fetch(BRIDGE_URL, { cache: "no-store" });
-      const d = await res.json();
-      const r = d.readings || {};
-      const staleSec = d.staleAfterSeconds || DEFAULT_STALE_SEC;
+  function renderHud(state) {
+    const { readings: r, status, meta } = state;
+    const phcStale = applyBadge("phc", status.phc);
+    const aciStale = applyBadge("aci", status.aci);
 
-     const phcSt = applyBadge("phc", d.phc, staleSec);
-      const aciSt = applyBadge("aci", d.aci, staleSec);
-      const phcStale = phcSt === "stale" || phcSt === "offline";
-      const aciStale = aciSt === "stale" || aciSt === "offline";
+    setTile("hud-ph",  r.resPh != null      ? r.resPh.toFixed(2)             : "--", r.resPh,      5.5, 6.2, 0.3,  phcStale);
+    setTile("hud-ec",  r.resEc != null      ? r.resEc.toFixed(2)             : "--", r.resEc,      1.0, 2.0, 0.3,  phcStale);
+    setTile("hud-wt",  r.waterTempF != null ? `${r.waterTempF.toFixed(1)}°F` : "--", r.waterTempF, 64,  70,  3,    phcStale);
 
-      // Auto-trigger a fresh pull when either group goes stale (max once every 60s)
-      const nowMs = Date.now();
-      window._lastAutoPullMs = window._lastAutoPullMs || 0;
-      if ((phcStale || aciStale) && (nowMs - window._lastAutoPullMs > 60000)) {
-        window._lastAutoPullMs = nowMs;
-        // Click the existing "Pull Live Bridge (Res/Env)" button if it's on the page,
-        // otherwise hit the bridge refresh endpoint directly
-        const pullBtn = Array.from(document.querySelectorAll("button"))
-          .find(b => /Pull Live Bridge/i.test(b.textContent));
-        if (pullBtn) {
-          pullBtn.click();
-        } else {
-          fetch("http://localhost:8765/latest?refresh=1", { cache: "no-store" })
-            .catch(() => {});
-        }
-      }
+    setTile("hud-at",  r.airTempF != null   ? `${r.airTempF.toFixed(1)}°F`   : "--", r.airTempF,   68,  78,  4,    aciStale);
+    setTile("hud-lt",  r.lungTempF != null  ? `${r.lungTempF.toFixed(1)}°F`  : "--", r.lungTempF,  64,  75,  4,    aciStale);
+    setTile("hud-rh",  r.rhPct != null      ? `${r.rhPct.toFixed(1)}%`       : "--", r.rhPct,      50,  68,  8,    aciStale);
+    setTile("hud-vpd", r.vpdKpa != null     ? `${r.vpdKpa.toFixed(2)} kPa`   : "--", r.vpdKpa,     0.8, 1.2, 0.25, aciStale);
 
-      setTile("hud-ph",  r.resPh != null ? Number(r.resPh).toFixed(2) : "--", r.resPh, 5.5, 6.2, 0.3, phcStale);
-      setTile("hud-ec",  r.resEc != null ? Number(r.resEc).toFixed(2) : "--", r.resEc, 1.0, 2.0, 0.3, phcStale);
-      setTile("hud-wt",  r.waterTempF != null ? Number(r.waterTempF).toFixed(1) + "°F" : "--", r.waterTempF, 64, 70, 3, phcStale);
-
-const lungVal = r.lungTempF ?? (d.aci && d.aci.lungTempF);
-      setTile("hud-at",  r.airTempF != null ? Number(r.airTempF).toFixed(1) + "°F" : "--", r.airTempF, 68, 78, 4, aciStale);
-      setTile("hud-lt",  lungVal != null ? Number(lungVal).toFixed(1) + "°F" : "--", lungVal, 64, 75, 4, aciStale);
-      setTile("hud-rh",  r.rhPct != null ? Number(r.rhPct).toFixed(1) + "%" : "--", r.rhPct, 50, 68, 8, aciStale);
-      setTile("hud-vpd", r.vpdKpa != null ? Number(r.vpdKpa).toFixed(2) + " kPa" : "--", r.vpdKpa, 0.8, 1.2, 0.25, aciStale);
-
-      const foot = document.getElementById("hud-foot");
-      if (foot) {
-        const pt = d.phc && d.phc.lastUpdated ? d.phc.lastUpdated.slice(11) : "—";
-        const at = d.aci && d.aci.lastUpdated ? d.aci.lastUpdated.slice(11) : "—";
+    const foot = document.getElementById("hud-foot");
+    if (foot) {
+      if (!state.connected) {
+        foot.textContent = state.lastError || "Bridge offline";
+      } else {
+        const pt = meta.phc?.lastUpdated ? meta.phc.lastUpdated.slice(11) : "—";
+        const at = meta.aci?.lastUpdated ? meta.aci.lastUpdated.slice(11) : "—";
         foot.textContent = `PHC ${pt} · ACI ${at}`;
       }
-    } catch {
-      applyBadge("phc", { mode: "offline" }, DEFAULT_STALE_SEC);
-      applyBadge("aci", { mode: "offline" }, DEFAULT_STALE_SEC);
-      const foot = document.getElementById("hud-foot");
-      if (foot) foot.textContent = "Bridge offline";
     }
   }
 
-  refreshCommandDock();
-  setInterval(refreshCommandDock, 15000);
-})();
+  TelemetryStore.subscribe(renderHud);
+  TelemetryStore.start();
 </script>
 <!-- === Hydro Studio 107 — Customizable Daily Auto-Report Scheduler === -->
 <style>
