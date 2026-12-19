@@ -2187,7 +2187,7 @@
   </header>
 
   <!-- SAVED RECORDS & NAVIGATION RIBBON -->
-  <div class="history">
+  <div class="history" id="reporting-ribbon" hidden>
     <label for="history">Saved records</label>
     <select id="history"></select>
     <button type="button" id="prev" aria-label="Previous date">‹</button>
@@ -2235,7 +2235,7 @@
 
       <!-- REQUESTED DROPDOWN GROUP FOR HISTORY, OBSERVATION REVIEW & JOURNAL -->
       <button type="button" class="sb-group-btn" onclick="toggleSidebarGroup('sb-grp-records')">
-        <span>📂 Records &amp; Logs</span><span style="margin-left:auto;">▾</span>
+        <span>📊 Reporting &amp; Logs</span><span style="margin-left:auto;">▾</span>
       </button>
       <div id="sb-grp-records" class="sb-sublist">
         <button type="button" class="sb-item" id="sb-history" aria-pressed="false" onclick="workspace('history')">📅 Continuous grow history</button>
@@ -6062,7 +6062,10 @@
     }
 
     function workspace(name) {
-      for (const k of ALL_WORKSPACES) {
+      for (const k of ALL_WORKSPACES) const repRibbon = $('reporting-ribbon');
+      if (repRibbon) {
+        repRibbon.hidden = !['log', 'history', 'review'].includes(name);
+      }{
         const tabBtn = $('tab-' + k);
         if (tabBtn) { tabBtn.setAttribute('aria-pressed', String(k === name)); tabBtn.setAttribute('aria-selected', String(k === name)); }
         const sbBtn = $('sb-' + k);
@@ -12929,9 +12932,10 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
     initDashDragAndDrop();
     initDiagnostics();
     const loaded = load();
+    db.active = today(); // Always open on today's date instead of last saved session
     render();
     if (loaded) save();
-    workspace('dashboard');
+    workspace('home'); // Open to the Command Hub instead of jumping straight into a report
   </script>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
