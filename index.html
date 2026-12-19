@@ -13465,6 +13465,8 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
 const lungVal = r.lungTempF ?? (d.aci && d.aci.lungTempF);
       setTile("hud-at",  r.airTempF != null ? Number(r.airTempF).toFixed(1) + "°F" : "--", r.airTempF, 68, 78, 4, aciStale);
       setTile("hud-lt",  lungVal != null ? Number(lungVal).toFixed(1) + "°F" : "--", lungVal, 64, 75, 4, aciStale);
+      setTile("hud-rh",  r.rhPct != null ? Number(r.rhPct).toFixed(1) + "%" : "--", r.rhPct, 50, 68, 8, aciStale);
+      setTile("hud-vpd", r.vpdKpa != null ? Number(r.vpdKpa).toFixed(2) + " kPa" : "--", r.vpdKpa, 0.8, 1.2, 0.25, aciStale);
 
       const foot = document.getElementById("hud-foot");
       if (foot) {
