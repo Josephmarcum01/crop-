@@ -13231,6 +13231,255 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
   if (document.readyState !== 'loading') window.hsRenderQuickLinks();
 })();
 </script>
+<!-- === Cultivation Command Center Sticky Bottom HUD (v3 · local-http-v2) === -->
+<!-- Paste this entire block right before </body> in your index.html -->
+<style>
+  body { padding-bottom: 84px !important; }
+  #hs-command-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    padding: 6px 12px;
+    background: rgba(8, 16, 22, 0.94);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #1e3540;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45);
+  }
+  .hs-hud {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #0d1920;
+    border: 1px solid #274656;
+    border-radius: 10px;
+  }
+  .hs-hud-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #e8f5ef;
+    white-space: nowrap;
+  }
+  .hs-hud-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .hs-hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #11222b;
+  }
+  .hs-hud-group--water { border-left: 3px solid #38bdf8; }
+  .hs-hud-group--tent  { border-left: 3px solid #34d399; }
+  .hs-hud-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 68px;
+  }
+  .hs-hud-glabel {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8faab5;
+  }
+  .hs-hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8faab5;
+  }
+  .hs-hud-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .hs-hud-dot.live    { background: #34d399; box-shadow: 0 0 6px #34d399; }
+  .hs-hud-dot.cached,
+  .hs-hud-dot.stale   { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+  .hs-hud-dot.offline { background: #f87171; box-shadow: 0 0 6px #f87171; }
+  button.hs-hud-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 64px;
+    min-height: 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #0d1920;
+    border: 1px solid #1e3540;
+    color: #e8f5ef;
+    cursor: pointer;
+    text-align: left;
+  }
+  button.hs-hud-tile:hover {
+    border-color: #34d399;
+    background: #13252f;
+  }
+  button.hs-hud-tile.is-stale { opacity: 0.55; }
+  .hs-hud-tlabel {
+    font-size: 9.5px;
+    color: #8faab5;
+    text-transform: uppercase;
+  }
+  .hs-hud-tval {
+    font-size: 14px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .hs-hud-tval.ok    { color: #34d399; }
+  .hs-hud-tval.warn  { color: #fbbf24; }
+  .hs-hud-tval.bad   { color: #f87171; }
+  .hs-hud-tval.muted { color: #8faab5; }
+  .hs-hud-foot {
+    font-size: 10px;
+    color: #8faab5;
+    white-space: nowrap;
+  }
+</style>
+
+<div id="hs-command-dock" class="no-print">
+  <div class="hs-hud">
+    <span class="hs-hud-title">Command Center</span>
+
+    <div class="hs-hud-groups">
+      <div class="hs-hud-group hs-hud-group--water" id="hud-grp-phc">
+        <div class="hs-hud-head">
+          <span class="hs-hud-glabel">Reservoir</span>
+          <span class="hs-hud-pill"><span class="hs-hud-dot" id="hud-dot-phc"></span><span id="hud-st-phc">WAIT</span></span>
+        </div>
+        <button type="button" class="hs-hud-tile" onclick="workspace('log')">
+          <span class="hs-hud-tlabel">pH</span>
+          <span class="hs-hud-tval muted" id="hud-ph">--</span>
+        </button>
+        <button type="button" class="hs-hud-tile" onclick="workspace('log')">
+          <span class="hs-hud-tlabel">EC</span>
+          <span class="hs-hud-tval muted" id="hud-ec">--</span>
+        </button>
+        <button type="button" class="hs-hud-tile" onclick="workspace('log')">
+          <span class="hs-hud-tlabel">Water</span>
+          <span class="hs-hud-tval muted" id="hud-wt">--</span>
+        </button>
+      </div>
+
+      <div class="hs-hud-group hs-hud-group--tent" id="hud-grp-aci">
+        <div class="hs-hud-head">
+          <span class="hs-hud-glabel">Tent Env</span>
+          <span class="hs-hud-pill"><span class="hs-hud-dot" id="hud-dot-aci"></span><span id="hud-st-aci">WAIT</span></span>
+        </div>
+        <button type="button" class="hs-hud-tile" onclick="workspace('hydrolink')">
+          <span class="hs-hud-tlabel">Air</span>
+          <span class="hs-hud-tval muted" id="hud-at">--</span>
+        </button>
+        <button type="button" class="hs-hud-tile" onclick="workspace('hydrolink')">
+          <span class="hs-hud-tlabel">RH</span>
+          <span class="hs-hud-tval muted" id="hud-rh">--</span>
+        </button>
+        <button type="button" class="hs-hud-tile" onclick="workspace('hydrolink')">
+          <span class="hs-hud-tlabel">VPD</span>
+          <span class="hs-hud-tval muted" id="hud-vpd">--</span>
+        </button>
+      </div>
+    </div>
+
+    <span class="hs-hud-foot" id="hud-foot">Connecting to localhost:8765...</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  const BRIDGE_URL = "http://localhost:8765/latest";
+  const DEFAULT_STALE_SEC = 180;
+
+  function isFresh(sensor, staleSec) {
+    if (!sensor || !sensor.lastUpdatedEpoch) return false;
+    return ((Date.now() / 1000) - sensor.lastUpdatedEpoch) <= staleSec;
+  }
+
+  function applyBadge(prefix, sensor, staleSec) {
+    const dot = document.getElementById("hud-dot-" + prefix);
+    const lbl = document.getElementById("hud-st-" + prefix);
+    const grp = document.getElementById("hud-grp-" + prefix);
+    let state = "offline";
+    if (sensor && sensor.mode) {
+      state = sensor.mode === "offline"
+        ? "offline"
+        : (isFresh(sensor, staleSec) ? sensor.mode : "stale");
+    }
+    if (dot) dot.className = "hs-hud-dot " + state;
+    if (lbl) lbl.textContent = state.toUpperCase();
+    if (grp) grp.querySelectorAll("button.hs-hud-tile").forEach(b => b.classList.toggle("is-stale", state === "stale" || state === "offline"));
+    return state;
+  }
+
+  function setTile(id, text, val, okMin, okMax, margin, stale) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = "hs-hud-tval";
+    if (val == null || stale) { el.classList.add("muted"); return; }
+    if (val >= okMin && val <= okMax) el.classList.add("ok");
+    else if (val >= okMin - margin && val <= okMax + margin) el.classList.add("warn");
+    else el.classList.add("bad");
+  }
+
+  async function refreshCommandDock() {
+    try {
+      const res = await fetch(BRIDGE_URL, { cache: "no-store" });
+      const d = await res.json();
+      const r = d.readings || {};
+      const staleSec = d.staleAfterSeconds || DEFAULT_STALE_SEC;
+
+      const phcSt = applyBadge("phc", d.phc, staleSec);
+      const aciSt = applyBadge("aci", d.aci, staleSec);
+      const phcStale = phcSt === "stale" || phcSt === "offline";
+      const aciStale = aciSt === "stale" || aciSt === "offline";
+
+      setTile("hud-ph",  r.resPh != null ? Number(r.resPh).toFixed(2) : "--", r.resPh, 5.5, 6.2, 0.3, phcStale);
+      setTile("hud-ec",  r.resEc != null ? Number(r.resEc).toFixed(2) : "--", r.resEc, 1.0, 2.0, 0.3, phcStale);
+      setTile("hud-wt",  r.waterTempF != null ? Number(r.waterTempF).toFixed(1) + "°F" : "--", r.waterTempF, 64, 70, 3, phcStale);
+
+      setTile("hud-at",  r.airTempF != null ? Number(r.airTempF).toFixed(1) + "°F" : "--", r.airTempF, 68, 78, 4, aciStale);
+      setTile("hud-rh",  r.rhPct != null ? Number(r.rhPct).toFixed(1) + "%" : "--", r.rhPct, 50, 68, 8, aciStale);
+      setTile("hud-vpd", r.vpdKpa != null ? Number(r.vpdKpa).toFixed(2) + " kPa" : "--", r.vpdKpa, 0.8, 1.2, 0.25, aciStale);
+
+      const foot = document.getElementById("hud-foot");
+      if (foot) {
+        const pt = d.phc && d.phc.lastUpdated ? d.phc.lastUpdated.slice(11) : "—";
+        const at = d.aci && d.aci.lastUpdated ? d.aci.lastUpdated.slice(11) : "—";
+        foot.textContent = `PHC ${pt} · ACI ${at}`;
+      }
+    } catch {
+      applyBadge("phc", { mode: "offline" }, DEFAULT_STALE_SEC);
+      applyBadge("aci", { mode: "offline" }, DEFAULT_STALE_SEC);
+      const foot = document.getElementById("hud-foot");
+      if (foot) foot.textContent = "Bridge offline";
+    }
+  }
+
+  refreshCommandDock();
+  setInterval(refreshCommandDock, 15000);
+})();
+</script>
 
 </body>
 </html>
