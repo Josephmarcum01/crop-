@@ -13454,10 +13454,27 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       const r = d.readings || {};
       const staleSec = d.staleAfterSeconds || DEFAULT_STALE_SEC;
 
-      const phcSt = applyBadge("phc", d.phc, staleSec);
+     const phcSt = applyBadge("phc", d.phc, staleSec);
       const aciSt = applyBadge("aci", d.aci, staleSec);
       const phcStale = phcSt === "stale" || phcSt === "offline";
       const aciStale = aciSt === "stale" || aciSt === "offline";
+
+      // Auto-trigger a fresh pull when either group goes stale (max once every 60s)
+      const nowMs = Date.now();
+      window._lastAutoPullMs = window._lastAutoPullMs || 0;
+      if ((phcStale || aciStale) && (nowMs - window._lastAutoPullMs > 60000)) {
+        window._lastAutoPullMs = nowMs;
+        // Click the existing "Pull Live Bridge (Res/Env)" button if it's on the page,
+        // otherwise hit the bridge refresh endpoint directly
+        const pullBtn = Array.from(document.querySelectorAll("button"))
+          .find(b => /Pull Live Bridge/i.test(b.textContent));
+        if (pullBtn) {
+          pullBtn.click();
+        } else {
+          fetch("http://localhost:8765/latest?refresh=1", { cache: "no-store" })
+            .catch(() => {});
+        }
+      }
 
       setTile("hud-ph",  r.resPh != null ? Number(r.resPh).toFixed(2) : "--", r.resPh, 5.5, 6.2, 0.3, phcStale);
       setTile("hud-ec",  r.resEc != null ? Number(r.resEc).toFixed(2) : "--", r.resEc, 1.0, 2.0, 0.3, phcStale);
