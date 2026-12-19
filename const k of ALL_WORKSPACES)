@@ -6070,6 +6070,10 @@
         const panel = $(PANEL_IDS[k]);
         if (panel) panel.hidden = k !== name;
       }
+        const repRibbon = $('reporting-ribbon');
+       if (repRibbon) {
+       repRibbon.hidden = !['log', 'history', 'review'].includes(name);
+       }
 
       // Sync the Records & Logs dropdown selector
       const recDrop = $('records-nav-dropdown');
