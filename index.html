@@ -38,7 +38,7 @@
       --radius-md: 10px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+- { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     [hidden], .hidden { display: none !important; }
 
     body {
@@ -1820,7 +1820,7 @@
       .print-weekly #weekly-print th:nth-child(2) { width: 24%; }
       .print-weekly #weekly-print td, .print-weekly #weekly-print th { padding: 4px; font-size: 9px; }
       .print-weekly #weekly-print h1 { font-size: 20px; }
-      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+- { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }
   
     /* =========================================================================
@@ -4982,7 +4982,7 @@
     window.HydroEngines = HydroEngines;
 
     const $ = id => document.getElementById(id), KEY = 'hydro-log-v7', slots = ['on', 'mid', 'off'];
-    const env = const env = [['temp', 'Air temp (°F)'], ['lung', 'Lung room temp (°F)'], ['rh', 'RH (%)'], ['vpd', 'VPD (kPa)'], ['co2', 'CO₂ (ppm)'], ['leaf', 'Leaf temp (°F)'], ['ppfd', 'PPFD (µmol/m²/s)'], ['dli', 'DLI (mol/m²/d)']];
+    const env = [['temp', 'Air temp (°F)'], ['lung', 'Lung room temp (°F)'], ['rh', 'RH (%)'], ['vpd', 'VPD (kPa)'], ['co2', 'CO₂ (ppm)'], ['leaf', 'Leaf temp (°F)'], ['ppfd', 'PPFD (µmol/m²/s)'], ['dli', 'DLI (mol/m²/d)']];
     const res = [['level', 'Volume (L)'], ['ph', 'pH'], ['ec', 'EC (mS/cm)'], ['ppm', 'PPM (calc)', 1], ['temp', 'Temperature (°F)'], ['do', 'Dissolved O₂ (mg/L)'], ['added', 'Water added (L)']];
     const rw = [['dry', 'Dry block'], ['unplanted', 'Unplanted, wet/drained'], ['planted', 'Planted, wet/drained'], ['mass', 'Est. plant mass', 1], ['pct', 'Plant % of total', 1], ['retained', 'Reference water', 1], ['volume', 'Block volume (cm³)']];
     const sub = [['pre', 'Pre total weight (g)'], ['post', 'Post total weight (g)'], ['vwcpre', 'VWC pre (%)'], ['vwcpost', 'VWC post (%)'], ['delta', 'VWC change (pp)', 1], ['ec', 'Pore-water EC (mS/cm)'], ['temp', 'Root temp (°F)'], ['times', 'Pre/post times', 'text']];
@@ -5491,7 +5491,7 @@
 
       for (const s of ['target', ...slots]) {
         read('env-rh-' + s, 0, 100);
-        read('env-temp-' + s, -459.67, 250);read('env-lung-' + s, -459.67, 250);
+        read('env-temp-' + s, -459.67, 250);
         read('env-leaf-' + s, -459.67, 250);
         for (const k of ['vpd', 'co2', 'ppfd', 'dli']) read('env-' + k + '-' + s);
       }
@@ -7432,9 +7432,9 @@
         const hiddenArr = Array.isArray(parsed.hiddenBuiltinStrains) ? parsed.hiddenBuiltinStrains : [];
 
         if (!confirm(`Restore Master Backup?
-• ${Object.keys(validatedRecords.records).length} Daily Measurement Date(s)
-• ${rawJournal.length} Photo & Equipment Journal Entries
-• ${customArr.length} Custom Strain(s) & ${hiddenArr.length} Hidden Strain preference(s)
+- ${Object.keys(validatedRecords.records).length} Daily Measurement Date(s)
+- ${rawJournal.length} Photo & Equipment Journal Entries
+- ${customArr.length} Custom Strain(s) & ${hiddenArr.length} Hidden Strain preference(s)
 
 Matching dates/IDs will be updated while keeping non-conflicting local items.`)) {
           return;
@@ -13231,7 +13231,8 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
   if (document.readyState !== 'loading') window.hsRenderQuickLinks();
 })();
 </script>
-<!-- === Cultivation Command Center Sticky Bottom HUD (v4 · local-http-v2 + lungTempF) === -->
+<!-- === Cultivation Command Center Sticky Bottom HUD (v3 · local-http-v2) === -->
+<!-- Paste this entire block right before </body> in your index.html -->
 <style>
   body { padding-bottom: 84px !important; }
   #hs-command-dock {
@@ -13380,7 +13381,10 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
         </button>
       </div>
 
-      <div class="hs-hud-group hs-hud-group--tent" id="hud-grp-aci">
+      <div class="hs-hud-group hs-hud-group--tent" id="hud-grp-aci"> <button type="button" class="hs-hud-tile" onclick="workspace('hydrolink')">
+  <span class="hs-hud-tlabel">Lung</span>
+  <span class="hs-hud-tval muted" id="hud-lt">--</span>
+</button>
         <div class="hs-hud-head">
           <span class="hs-hud-glabel">Tent Env</span>
           <span class="hs-hud-pill"><span class="hs-hud-dot" id="hud-dot-aci"></span><span id="hud-st-aci">WAIT</span></span>
@@ -13388,10 +13392,6 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
         <button type="button" class="hs-hud-tile" onclick="workspace('hydrolink')">
           <span class="hs-hud-tlabel">Air</span>
           <span class="hs-hud-tval muted" id="hud-at">--</span>
-        </button>
-        <button type="button" class="hs-hud-tile" onclick="workspace('hydrolink')">
-          <span class="hs-hud-tlabel">Lung</span>
-          <span class="hs-hud-tval muted" id="hud-lt">--</span>
         </button>
         <button type="button" class="hs-hud-tile" onclick="workspace('hydrolink')">
           <span class="hs-hud-tlabel">RH</span>
@@ -13461,9 +13461,7 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
       setTile("hud-ec",  r.resEc != null ? Number(r.resEc).toFixed(2) : "--", r.resEc, 1.0, 2.0, 0.3, phcStale);
       setTile("hud-wt",  r.waterTempF != null ? Number(r.waterTempF).toFixed(1) + "°F" : "--", r.waterTempF, 64, 70, 3, phcStale);
 
-      const lungVal = r.lungTempF ?? (d.aci && d.aci.lungTempF);
       setTile("hud-at",  r.airTempF != null ? Number(r.airTempF).toFixed(1) + "°F" : "--", r.airTempF, 68, 78, 4, aciStale);
-      setTile("hud-lt",  lungVal != null ? Number(lungVal).toFixed(1) + "°F" : "--", lungVal, 64, 75, 4, aciStale);
       setTile("hud-rh",  r.rhPct != null ? Number(r.rhPct).toFixed(1) + "%" : "--", r.rhPct, 50, 68, 8, aciStale);
       setTile("hud-vpd", r.vpdKpa != null ? Number(r.vpdKpa).toFixed(2) + " kPa" : "--", r.vpdKpa, 0.8, 1.2, 0.25, aciStale);
 
@@ -13485,8 +13483,7 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
   setInterval(refreshCommandDock, 15000);
 })();
 </script>
-
-<!-- === Hydro Studio 107 — Customizable Daily Auto-Report Scheduler (with lungTempF) === -->
+<!-- === Hydro Studio 107 — Customizable Daily Auto-Report Scheduler === -->
 <style>
   #hs-sched-modal {
     position: fixed;
@@ -13657,8 +13654,6 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
         if (r.resEc != null) rec.fields['res-ec-' + targetCol] = Number(r.resEc).toFixed(2);
         if (r.waterTempF != null) rec.fields['res-temp-' + targetCol] = Number(r.waterTempF).toFixed(1);
         if (r.airTempF != null) rec.fields['env-temp-' + targetCol] = Number(r.airTempF).toFixed(1);
-        const lungVal = r.lungTempF ?? (packet.aci && packet.aci.lungTempF);
-        if (lungVal != null) rec.fields['env-lung-' + targetCol] = Number(lungVal).toFixed(1);
         if (r.rhPct != null) rec.fields['env-rh-' + targetCol] = Number(r.rhPct).toFixed(1);
         if (r.vpdKpa != null) rec.fields['env-vpd-' + targetCol] = Number(r.vpdKpa).toFixed(2);
 
@@ -13701,6 +13696,7 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
     });
   }
 
+  // Add a compact "⏰ Schedule" button to the bottom HUD dock if present
   function mountDockButton() {
     const hud = document.querySelector('#hs-command-dock .hs-hud');
     if (!hud || document.getElementById('hs-sched-open-btn')) return;
@@ -13716,8 +13712,6 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
   mountDockButton();
   setInterval(checkSchedule, 30000);
 })();
-</script>
-</body>
 </script>
 </body>
 </html>
