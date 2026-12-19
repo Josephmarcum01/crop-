@@ -13480,6 +13480,235 @@ Matching dates/IDs will be updated while keeping non-conflicting local items.`))
   setInterval(refreshCommandDock, 15000);
 })();
 </script>
+<!-- === Hydro Studio 107 — Customizable Daily Auto-Report Scheduler === -->
+<style>
+  #hs-sched-modal {
+    position: fixed;
+    right: 16px;
+    bottom: 86px;
+    z-index: 960;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    background: #0d1920;
+    border: 1px solid #34d399;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    color: #e8f5ef;
+    font-size: 12px;
+  }
+  .hs-sched-row {
+    display: grid;
+    grid-template-columns: 1fr 82px 28px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .hs-sched-row input, .hs-sched-row select {
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    min-height: 30px;
+  }
+</style>
 
+<div id="hs-sched-modal" class="no-print" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="color:#6ee7b7;font-size:13px;">⏰ Auto-Prefill Schedule</strong>
+    <button type="button" onclick="hsToggleSchedModal(false)" style="min-height:24px;padding:1px 7px;font-size:11px;">✕</button>
+  </div>
+  <label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;cursor:pointer;font-weight:700;">
+    <input type="checkbox" id="hs-sched-enabled" onchange="hsSaveSchedConfig()" style="width:15px;height:15px;accent-color:#10b981;" />
+    <span>Enable automatic live pulls</span>
+  </label>
+  <div id="hs-sched-rows"></div>
+  <div style="display:flex;gap:6px;margin-top:8px;">
+    <button type="button" onclick="hsAddSchedSlot()" style="flex:1;min-height:30px;font-size:11.5px;">+ Add Time</button>
+    <button type="button" class="primary" onclick="hsRunAutoPrefill('manual')" style="flex:1;min-height:30px;font-size:11.5px;">Run Pull Now</button>
+  </div>
+  <div id="hs-sched-status" style="margin-top:7px;font-size:11px;color:#8faab5;"></div>
+</div>
+
+<script>
+(function() {
+  const SCHED_KEY = 'hydro_studio_auto_schedule_v1';
+  const LAST_RUN_KEY = 'hydro_studio_auto_last_run_v1';
+  const BRIDGE_URL = 'http://localhost:8765/latest';
+
+  const DEFAULT_CONFIG = {
+    enabled: true,
+    slots: [
+      { time: '08:00', target: 'on' },
+      { time: '12:00', target: 'mid' },
+      { time: '20:00', target: 'off' },
+      { time: '00:00', target: 'off' }
+    ]
+  };
+
+  function loadCfg() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SCHED_KEY));
+      if (s && Array.isArray(s.slots)) return s;
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  }
+
+  function saveCfg(cfg) {
+    localStorage.setItem(SCHED_KEY, JSON.stringify(cfg));
+  }
+
+  function loadLastRuns() {
+    try { return JSON.parse(localStorage.getItem(LAST_RUN_KEY)) || {}; }
+    catch { return {}; }
+  }
+
+  function saveLastRuns(map) {
+    localStorage.setItem(LAST_RUN_KEY, JSON.stringify(map));
+  }
+
+  function setSchedStatus(msg) {
+    const el = document.getElementById('hs-sched-status');
+    if (el) el.textContent = msg;
+  }
+
+  window.hsToggleSchedModal = function(forceOpen) {
+    const m = document.getElementById('hs-sched-modal');
+    if (!m) return;
+    const show = typeof forceOpen === 'boolean' ? forceOpen : m.hidden;
+    m.hidden = !show;
+    if (show) renderSchedUI();
+  };
+
+  function renderSchedUI() {
+    const cfg = loadCfg();
+    const en = document.getElementById('hs-sched-enabled');
+    if (en) en.checked = !!cfg.enabled;
+
+    const wrap = document.getElementById('hs-sched-rows');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    cfg.slots.forEach((slot, idx) => {
+      const row = document.createElement('div');
+      row.className = 'hs-sched-row';
+      row.innerHTML = `
+        <input type="time" value="${slot.time}" onchange="hsUpdateSchedSlot(${idx}, 'time', this.value)" />
+        <select onchange="hsUpdateSchedSlot(${idx}, 'target', this.value)">
+          <option value="on"  ${slot.target === 'on' ? 'selected' : ''}>On +1h</option>
+          <option value="mid" ${slot.target === 'mid' ? 'selected' : ''}>Midday</option>
+          <option value="off" ${slot.target === 'off' ? 'selected' : ''}>Off +1h</option>
+        </select>
+        <button type="button" onclick="hsRemoveSchedSlot(${idx})" title="Remove" style="min-height:28px;padding:0;color:#fca5a5;">×</button>
+      `;
+      wrap.appendChild(row);
+    });
+  }
+
+  window.hsSaveSchedConfig = function() {
+    const cfg = loadCfg();
+    const en = document.getElementById('hs-sched-enabled');
+    if (en) cfg.enabled = en.checked;
+    saveCfg(cfg);
+    setSchedStatus(cfg.enabled ? 'Schedule active.' : 'Schedule paused.');
+  };
+
+  window.hsUpdateSchedSlot = function(idx, key, val) {
+    const cfg = loadCfg();
+    if (!cfg.slots[idx]) return;
+    cfg.slots[idx][key] = val;
+    saveCfg(cfg);
+    setSchedStatus(`Updated slot ${idx + 1} to ${cfg.slots[idx].time} (${cfg.slots[idx].target}).`);
+  };
+
+  window.hsAddSchedSlot = function() {
+    const cfg = loadCfg();
+    cfg.slots.push({ time: '16:00', target: 'mid' });
+    saveCfg(cfg);
+    renderSchedUI();
+  };
+
+  window.hsRemoveSchedSlot = function(idx) {
+    const cfg = loadCfg();
+    cfg.slots.splice(idx, 1);
+    saveCfg(cfg);
+    renderSchedUI();
+  };
+
+  window.hsRunAutoPrefill = async function(slotKey, targetCol = 'mid') {
+    try {
+      const resp = await fetch(BRIDGE_URL, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const packet = await resp.json();
+      const r = packet.readings || {};
+
+      // Ensure today's date record is active before prefilling
+      if (typeof today === 'function' && typeof selectDate === 'function' && typeof db !== 'undefined') {
+        const dStr = today();
+        if (db.active !== dStr) selectDate(dStr);
+      }
+
+      if (typeof rec !== 'undefined' && rec && rec.fields) {
+        if (r.resPh != null) rec.fields['res-ph-' + targetCol] = Number(r.resPh).toFixed(2);
+        if (r.resEc != null) rec.fields['res-ec-' + targetCol] = Number(r.resEc).toFixed(2);
+        if (r.waterTempF != null) rec.fields['res-temp-' + targetCol] = Number(r.waterTempF).toFixed(1);
+        if (r.airTempF != null) rec.fields['env-temp-' + targetCol] = Number(r.airTempF).toFixed(1);
+        if (r.rhPct != null) rec.fields['env-rh-' + targetCol] = Number(r.rhPct).toFixed(1);
+        if (r.vpdKpa != null) rec.fields['env-vpd-' + targetCol] = Number(r.vpdKpa).toFixed(2);
+
+        if (typeof render === 'function') render();
+        if (typeof save === 'function') save();
+      }
+
+      const stamp = new Date().toLocaleTimeString();
+      setSchedStatus(`✅ Prefilled [${targetCol}] (${slotKey}) at ${stamp}`);
+      if (typeof setStatus === 'function') {
+        setStatus(`Auto-prefilled daily log [${targetCol}] from live bridge at ${stamp}.`);
+      }
+      return true;
+    } catch (err) {
+      setSchedStatus(`⚠️ Pull failed (${err.message})`);
+      return false;
+    }
+  };
+
+  function checkSchedule() {
+    const cfg = loadCfg();
+    if (!cfg.enabled) return;
+
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const curHHMM = `${hh}:${mm}`;
+    const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const runs = loadLastRuns();
+
+    cfg.slots.forEach(slot => {
+      if (slot.time === curHHMM) {
+        const runId = `${dateKey}_${slot.time}_${slot.target}`;
+        if (!runs[runId]) {
+          runs[runId] = true;
+          saveLastRuns(runs);
+          window.hsRunAutoPrefill(slot.time, slot.target);
+        }
+      }
+    });
+  }
+
+  // Add a compact "⏰ Schedule" button to the bottom HUD dock if present
+  function mountDockButton() {
+    const hud = document.querySelector('#hs-command-dock .hs-hud');
+    if (!hud || document.getElementById('hs-sched-open-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'hs-sched-open-btn';
+    btn.type = 'button';
+    btn.textContent = '⏰ Schedule';
+    btn.style.cssText = 'min-height:28px;padding:3px 9px;font-size:11px;border-radius:6px;background:#13252f;border:1px solid #34d399;color:#6ee7b7;font-weight:700;cursor:pointer;';
+    btn.onclick = () => window.hsToggleSchedModal();
+    hud.appendChild(btn);
+  }
+
+  mountDockButton();
+  setInterval(checkSchedule, 30000);
+})();
+</script>
 </body>
 </html>
